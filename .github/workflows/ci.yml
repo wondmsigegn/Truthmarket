@@ -55,7 +55,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
       - if: always() && hashFiles('server/package-lock.json') == ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: server-package-lock, path: server/package-lock.json }
 
   server-mongo:
@@ -105,5 +105,5 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
       - if: always() && hashFiles('client/package-lock.json') == ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: client-package-lock, path: client/package-lock.json }
