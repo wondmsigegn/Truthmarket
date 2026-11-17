@@ -43,7 +43,7 @@ Seed logins: admin `admin@truthmarket.local` / `ChangeMe12345` (change it), sell
         3. one atomic update: PENDING_PAYMENT -> FUNDS_HELD_IN_ESCROW  (runs once, however many times Chapa retries)
         4. ledger (internal listed price 10,000 ETB, rates 10% / 5% in this example; the shipped defaults are 9% / 9%): buyer paid 10,500 = seller commission 1,000 + buyer fee 500 (both held, not yet earned)
            + seller net 9,000 (locked). The buyer and the seller never see these parts, only their own single amount. Rates come from the database and are copied onto the order.
-    Seller hands over the account  -> TRANSFERRED, 48 hour inspection window starts
+    Seller hands over the account  -> TRANSFERRED, the 78 hour inspection window starts
     Buyer confirms, or the window ends with no dispute (background job)  -> COMPLETED: seller's 9,000 released, Truth Market revenue 1,500 recognised
     Buyer reports a problem -> DISPUTED, funds stay locked until an admin releases or refunds
 

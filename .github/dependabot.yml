@@ -1,6 +1,17 @@
-# GitHub opens a pull request when a library has a security fix. Review and merge it (CI must pass first).
 version: 2
 updates:
-  - { package-ecosystem: npm, directory: /server, schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: npm, directory: /client, schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }
+  - package-ecosystem: npm
+    directory: /server
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+  - package-ecosystem: npm
+    directory: /client
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
