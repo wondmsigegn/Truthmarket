@@ -22,7 +22,7 @@ jobs:
     name: No secrets in the repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Look for committed secrets
         run: |
           set -u
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: server } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: "${{ env.NODE_VERSION }}" }
       - name: Install dependencies (npm ci when a lockfile is committed)
@@ -80,7 +80,7 @@ jobs:
       CHAPA_SECRET_KEY: CHASECK_TEST-ci-not-a-real-key
       CHAPA_WEBHOOK_SECRET: ci-only-webhook-secret
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: "${{ env.NODE_VERSION }}" }
       - run: |
@@ -93,7 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: client } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: "${{ env.NODE_VERSION }}" }
       - name: Install dependencies (npm ci when a lockfile is committed)
