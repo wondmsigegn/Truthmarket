@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* `dark:` utilities follow the .dark class on <html> (set by ThemeProvider), not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Figtree", "Noto Sans Ethiopic", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ------------------------------------------------------------------
+   Dark theme layer. Light is the Tailwind default used by every
+   component; dark remaps those same utilities, so one class on <html>
+   re-themes the whole app (header, marketplace, cards, forms, modals,
+   admin). Unlayered CSS beats Tailwind's layers, so no !important.
+   Palette: page #0A1424, surface #151F33, raised #1F2B44, line #2A3650.
+   ------------------------------------------------------------------ */
+.dark { color-scheme: dark; }
+
+/* surfaces */
+.dark .bg-white { background-color: #151F33; }
+.dark body.bg-white { background-color: #0A1424; }
+.dark .bg-white\/95 { background-color: rgb(10 20 36 / 0.95); }
+.dark .bg-slate-50, .dark .hover\:bg-slate-50:hover { background-color: #1A2640; }
+.dark .bg-slate-100, .dark .hover\:bg-slate-100:hover { background-color: #1F2B44; }
+.dark .bg-slate-200 { background-color: #2A3650; }
+.dark .bg-slate-300 { background-color: #3b4a68; }
+.dark .bg-blue-50 { background-color: #14224a; }
+.dark .bg-blue-100 { background-color: #1b2d63; }
+.dark .bg-red-50, .dark .hover\:bg-red-50:hover { background-color: #34171a; }
+.dark .bg-red-100 { background-color: #4a1c1f; }
+.dark .bg-emerald-50 { background-color: #0c2b21; }
+.dark .bg-emerald-100 { background-color: #0f3d2c; }
+.dark .bg-amber-100 { background-color: #3d2e0a; }
+
+/* the black "ink" buttons and badges become light chips in dark mode */
+.dark .bg-slate-900, .dark .hover\:bg-slate-900:hover { background-color: #e2e8f0; color: #0f172a; }
+.dark .bg-slate-900.text-white, .dark .hover\:bg-slate-900:hover.hover\:text-white, .dark .hover\:text-white:hover { color: #0f172a; }
+.dark .hover\:bg-slate-700:hover { background-color: #f8fafc; }
+
+/* text */
+.dark .text-slate-900 { color: #f1f5f9; }
+.dark .text-slate-700 { color: #cbd5e1; }
+.dark .text-slate-600 { color: #b4c0d3; }
+.dark .text-slate-500 { color: #94a3b8; }
+.dark .text-blue-700, .dark .text-blue-800 { color: #8db0ff; }
+.dark .text-red-600, .dark .text-red-700, .dark .text-red-800 { color: #fca5a5; }
+.dark .text-emerald-700, .dark .text-emerald-800 { color: #6ee7b7; }
+.dark .text-amber-800, .dark .text-amber-900 { color: #fcd34d; }
+
+/* borders, dividers, rings */
+.dark .border-slate-900, .dark .hover\:border-slate-900:hover { border-color: #3b4a68; }
+.dark .border-slate-300 { border-color: #3b4a68; }
+.dark .border-slate-200, .dark .divide-slate-200 > :not(:last-child) { border-color: #2A3650; }
+.dark .border-slate-100 { border-color: #1f2a42; }
+.dark .border-red-200 { border-color: #7f1d1d; }
+.dark .border-emerald-300 { border-color: #065f46; }
+.dark .ring-slate-200 { --tw-ring-color: #2A3650; }
+.dark .hover\:border-blue-600:hover, .dark .border-blue-600 { border-color: #4f7dff; }
+.dark .hover\:border-blue-400:hover { border-color: #3b64d8; }
+
+/* form fields */
+.dark input, .dark select, .dark textarea { color-scheme: dark; }
+.dark input::placeholder, .dark textarea::placeholder { color: #64748b; }
+.dark .accent-blue-600 { accent-color: #4f7dff; }
+
+/* Cross-fade for the whole page, only while the user flips the switch (ThemeProvider adds .theme-switching for
+   ~300ms). It is not on during normal use, so hover and layout animations stay as they are, and first load never flashes. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, fill .25s ease, stroke .25s ease, box-shadow .25s ease, outline-color .25s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+}
+
+/* the amber notice and badge colours in dark mode (price badge "Fair", KYC gate) */
+.dark .border-amber-500 { border-color: #b45309; }
+
+/* a long Amharic word must never push a card or button wider than the screen */
+html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
+
+/* ------------------------------------------------------------------
+   Gold accent. Components were written with Tailwind's blue as the one accent colour; remapping the blue
+   utilities here turns the whole app navy + gold without touching each component. Gold buttons use dark text.
+   ------------------------------------------------------------------ */
+:root { --gold: #B8861B; --gold-ink: #1A1405; --gold-text: #8A6212; --gold-soft: #F4E6BD; --gold-line: #B8902F; }
+.dark { --gold: #E8B93C; --gold-text: #E8B93C; --gold-soft: rgb(232 185 60 / 0.14); }
+
+.bg-blue-600, .hover\:bg-blue-700:hover, .bg-blue-700 { background-color: var(--gold); }
+.bg-blue-600.text-white, .hover\:bg-blue-700.text-white, .bg-blue-700.text-white { color: var(--gold-ink); }
+.text-blue-600, .text-blue-700, .text-blue-800, .hover\:text-blue-700:hover { color: var(--gold-text); }
+.dark .text-blue-700, .dark .text-blue-800 { color: var(--gold-text); }
+.bg-blue-50, .bg-blue-100, .dark .bg-blue-50, .dark .bg-blue-100 { background-color: var(--gold-soft); }
+.border-blue-600, .hover\:border-blue-600:hover, .dark .border-blue-600, .dark .hover\:border-blue-600:hover { border-color: var(--gold); }
+.hover\:border-blue-400:hover, .dark .hover\:border-blue-400:hover { border-color: var(--gold); }
+.accent-blue-600, .dark .accent-blue-600 { accent-color: var(--gold); }
+.focus\:ring-blue-600:focus, .focus-visible\:ring-blue-600:focus-visible { --tw-ring-color: var(--gold); }
+.dark .bg-slate-900.text-white { background-color: var(--gold); color: var(--gold-ink); }
+
+/* header: serif wordmark over a gold rule */
+.tm-logo { font-family: 'Cormorant Garamond', Georgia, 'Noto Sans Ethiopic', serif; font-weight: 700; letter-spacing: .01em; color: var(--gold-text); }
+.tm-rule { border-bottom: 2px solid var(--gold-line); }
+
+/* cards on the account, dashboard and inbox pages */
+.tm-card { border: 1px solid var(--tm-line, #E2E8F0); border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 24px -14px rgb(16 24 40 / .3); }
+.dark .tm-card { --tm-line: #2A3650; background: linear-gradient(135deg, #151F33, #1A2640); box-shadow: 0 14px 30px -16px rgb(0 0 0 / .8); }
+.tm-tile { border-radius: 1.25rem; border: 1px solid var(--tm-line, #E2E8F0); padding: 1rem; }
+.dark .tm-tile { --tm-line: #2A3650; background: #111B2E; }
+
+/* the raised gold Sell button in the tab bar and the floating quick button */
+.tm-fab { background: linear-gradient(135deg, #F7D46A, #D49A1B); color: #1A1405; box-shadow: 0 10px 26px -6px rgb(232 185 60 / .7); }
+.tm-bar { background: #FFFFFF; }
+.dark .tm-bar { background: linear-gradient(180deg, #111B2E, #0B1426); border-color: #25324B; }

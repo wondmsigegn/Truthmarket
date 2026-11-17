@@ -1,0 +1,65 @@
+# Render Blueprint for Truth Market (Node API + static React site). Database: MongoDB Atlas (not hosted by Render).
+# Secrets are marked sync: false: Render asks you for them in the dashboard; they are never stored in this file.
+services:
+  - type: web
+    name: truth-market-api
+    runtime: node
+    rootDir: server
+    plan: starter            # a persistent disk (needed for encrypted ID photos) is not available on the free plan
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: kyc-storage
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: KYC_STORAGE_DIR, value: /var/data/kyc }
+      - { key: COMMISSION_RATE, value: "0.09" }
+      - { key: BUYER_FEE_RATE, value: "0.09" }
+      - { key: ENABLE_LIVE_PAYMENTS, value: "false" }
+      - { key: AUTO_PAYOUTS, value: "false" }
+      - { key: EMAIL_PROVIDER, value: "console" } # set to resend + add RESEND_API_KEY / EMAIL_FROM to send email
+      - { key: REPORT_AUTO_HIDE, value: "3" }
+      - { key: NEW_ACCOUNT_HOLD_HOURS, value: "24" }
+      - { key: AUTO_REFUNDS, value: "false" }
+      - { key: AUTO_PAYOUT_MAX_ETB, value: "20000" }
+      - { key: CHAPA_TRANSFER_APPROVAL_SECRET, sync: false }
+      - { key: SMS_PROVIDER, value: afromessage }
+      - { key: MONGODB_URI, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: CLIENT_ORIGIN, sync: false }        # https://your-site.example
+      - { key: CLIENT_URL, sync: false }           # same address
+      - { key: PUBLIC_API_URL, sync: false }       # https://truth-market-api.onrender.com
+      - { key: CHAPA_SECRET_KEY, sync: false }     # CHASECK_TEST-... first
+      - { key: CHAPA_WEBHOOK_SECRET, sync: false }
+      - { key: KYC_ENCRYPTION_KEY, sync: false }
+      - { key: KYC_HASH_KEY, sync: false }
+      - { key: AFROMESSAGE_TOKEN, sync: false }
+      - { key: AFROMESSAGE_IDENTIFIER_ID, sync: false }
+      - { key: AFROMESSAGE_SENDER_NAME, sync: false }
+      - { key: ANTHROPIC_API_KEY, sync: false }
+      - { key: INSPECTION_HOURS, value: "78" }      # seller's money stays locked this long after the handover
+      - { key: KYC_AUTO_APPROVE, value: "false" }    # keep false: an admin reviews every National ID
+      - { key: AUTO_RELEASE, value: "safe" }         # safe = auto-release only when safety checks pass; off = always manual
+      - { key: AUTO_RELEASE_MAX_ETB, value: "0" }     # 0 = no amount limit; set e.g. 20000 to make bigger orders wait for an admin
+      - { key: LISTING_AUTO_APPROVE, value: "true" } # false = approve every listing by hand
+      - { key: TWOFA_ENC_KEY, sync: false }         # long random string; set ONCE and never change (encrypts 2FA secrets)
+      - { key: TELEGRAM_BOT_TOKEN, sync: false }    # optional: alerts for disputes, receipts, KYC, withdrawals, errors
+      - { key: TELEGRAM_ADMIN_CHAT_ID, sync: false }
+      - { key: SENTRY_DSN, sync: false }            # optional
+
+  # OPTIONAL: skip this block if the client is hosted on Vercel (recommended: client/vercel.json adds the security headers and CSP,
+  # which a Render static site does not).
+  - type: web
+    name: truth-market-web
+    runtime: static
+    rootDir: client
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      - { key: VITE_API_URL, sync: false }         # https://truth-market-api.onrender.com/api
+    routes:
+      - { type: rewrite, source: /*, destination: /index.html }   # React Router deep links
