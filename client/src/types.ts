@@ -309,6 +309,7 @@ export interface RevenueTransaction {
   seller: string;
   priceETB: number;
   buyerFeeRate: number;
+  buyerFeeFlat?: boolean;
   buyerFeeETB: number;
   buyerTotalETB: number;
   sellerCommissionRate: number;

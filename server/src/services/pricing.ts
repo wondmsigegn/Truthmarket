@@ -2,7 +2,7 @@ import { computeBreakdown } from './money';
 import type { Rates } from './settings';
 
 type Viewer = { id?: string; role?: string } | undefined;
-type Priced = { priceETB: number; sellerNetETB?: number; seller?: unknown };
+type Priced = { priceETB: number; sellerNetETB?: number | null; seller?: unknown };
 
 const idOf = (r: unknown): string => String(r && typeof r === 'object' && '_id' in r ? (r as { _id?: unknown })._id : r);
 
