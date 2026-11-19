@@ -8,7 +8,7 @@ const schema = new Schema(
     en: { type: String, required: true, maxlength: 400 },
     link: { type: String, maxlength: 80, default: '/orders' },
     read: { type: Boolean, default: false },
-    createdAt: { type: Date, default: Date.now, index: true },
+    createdAt: { type: Date, default: Date.now },
   },
   { timestamps: false },
 );
