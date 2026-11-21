@@ -190,7 +190,7 @@ export default function OrdersPage() {
               <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                 <div className="flex justify-between gap-2">
                   <dt className="font-bold">{isBuyer ? 'You paid' : 'You receive'}</dt>
-                  <dd className="font-extrabold tabular-nums">{formatETB(isBuyer ? orderTotal(o) : o.priceETB)}</dd>
+                  <dd className="font-extrabold tabular-nums">{formatETB(isBuyer ? orderTotal(o) : (o.sellerEscrowETB || o.priceETB))}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-slate-600">{isBuyer ? 'Seller' : 'Buyer'}</dt>
