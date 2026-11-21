@@ -8,7 +8,7 @@ export const ORDER_STATUS_META: Record<OrderStatus, { label: string; tone: strin
   DISPUTED: { label: 'Dispute open', tone: 'bg-red-100 text-red-800', help: 'The funds stay locked while Truth Market reviews the problem.' },
   CANCELLED: { label: 'Cancelled', tone: 'bg-slate-200 text-slate-700', help: 'This order was not paid and the account is available again.' },
   REFUND_REQUIRED: { label: 'Refund in progress', tone: 'bg-red-100 text-red-800', help: 'The payment could not be matched to an available account. Truth Market refunds you.' },
-  REFUNDED: { label: 'Refunded', tone: 'bg-slate-200 text-slate-700', help: 'The payment was returned to the buyer.' },
+  REFUNDED: { label: 'Refunded', tone: 'bg-slate-200 text-slate-700', help: 'This sale was cancelled and the buyer is owed a full refund. If it has not reached the buyer yet, Truth Market will contact them.' },
 };
 
 export const isClosed = (s: OrderStatus) => ['COMPLETED', 'CANCELLED', 'REFUNDED'].includes(s);

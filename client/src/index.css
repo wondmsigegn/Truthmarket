@@ -46,6 +46,7 @@ html {
 .dark .bg-emerald-50 { background-color: #0c2b21; }
 .dark .bg-emerald-100 { background-color: #0f3d2c; }
 .dark .bg-amber-100 { background-color: #3d2e0a; }
+.dark .bg-amber-50 { background-color: #3d2e0a; }
 
 /* the black "ink" buttons and badges become light chips in dark mode */
 .dark .bg-slate-900, .dark .hover\:bg-slate-900:hover { background-color: #e2e8f0; color: #0f172a; }
