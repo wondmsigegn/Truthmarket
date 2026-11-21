@@ -298,7 +298,7 @@ export async function decideKyc(adminId: string, userId: string, decision: Decis
 /** Admin only: the decrypted details for a review. Every view is written to the audit trail. */
 export async function openForReview(adminId: string, userId: string) {
   if (!isValidObjectId(userId)) throw new ApiError(400, 'Invalid user id');
-  const u = (await User.findById(userId).select('+kyc.idNumberEnc name email phone kyc').lean()) as (KycUser & { name: string; email: string }) | null;
+  const u = (await User.findById(userId).select('+kyc.idNumberEnc').lean()) as (KycUser & { name: string; email: string }) | null;
   if (!u || !u.kyc || u.kyc.status === 'none') throw new ApiError(404, 'No identity submission for this user');
   await User.updateOne({ _id: userId }, { $push: { 'kyc.audit': { $each: [audit('viewed', adminId)], $slice: -50 } } });
   return {
