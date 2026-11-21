@@ -64,7 +64,7 @@ export default function DashboardPage() {
     Promise.all([
       api<{ wallet: Wallet; withdrawals: WithdrawalRow[] }>('/wallet'),
       api<SellerEarnings>('/wallet/earnings'),
-      api<{ items: { status: string }[] }>('/listings?mine=true&limit=100'),
+      api<{ items: { status: string }[] }>('/listings?mine=true&limit=50'),
     ])
       .then(([w, e, l]) => {
         if (!live) return;
