@@ -148,6 +148,9 @@ export const config = {
     apiKey: process.env.ANTHROPIC_API_KEY ?? '',
     model: process.env.ASSISTANT_MODEL ?? 'claude-haiku-5-5',
     maxOutputTokens: 600,
+    /** Optional second provider: a Google Gemini key (free key from Google AI Studio). Used only when there is no Anthropic key. */
+    geminiKey: process.env.GEMINI_API_KEY ?? '',
+    geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
   },
 
   chapa: {

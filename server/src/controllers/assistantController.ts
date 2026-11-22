@@ -21,13 +21,45 @@ function systemPrompt(lang: 'en' | 'am'): string {
   ].join('\n');
 }
 
+/** Asks Google Gemini (used only when no Anthropic key is set). The key stays on the server. */
+async function askGemini(system: string, turns: { role: 'user' | 'assistant'; content: string }[]): Promise<string> {
+  let r: Response;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.assistant.geminiModel)}:generateContent`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(25_000),
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': config.assistant.geminiKey },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: system }] },
+        contents: turns.map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 1024 },
+      }),
+    });
+  } catch (e) {
+    console.error('Assistant request failed', (e as Error).message);
+    throw new ApiError(502, 'The assistant could not be reached. Please try again.');
+  }
+  const data = (await r.json().catch(() => ({}))) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  if (!r.ok) {
+    console.error('Assistant provider error', r.status);
+    throw new ApiError(502, 'The assistant is unavailable right now.');
+  }
+  const reply = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim();
+  if (!reply) throw new ApiError(502, 'The assistant gave no answer. Please try again.');
+  return reply;
+}
+
 /** POST /api/assistant { lang, messages } -> { reply }. The Anthropic key never leaves the server. */
 export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
-  if (!config.assistant.apiKey) throw new ApiError(503, 'The assistant is not switched on yet.');
+  if (!config.assistant.apiKey && !config.assistant.geminiKey) throw new ApiError(503, 'The assistant is not switched on yet.');
   const { lang, messages } = bodySchema.parse(req.body);
   // The API needs the conversation to start with a user turn.
   const turns = messages[0].role === 'user' ? messages : messages.slice(1);
   if (turns.length === 0) throw new ApiError(400, 'Invalid conversation');
+  if (!config.assistant.apiKey) {
+    res.json({ reply: await askGemini(systemPrompt(lang), turns) });
+    return;
+  }
 
   let r: Response;
   try {
