@@ -143,7 +143,7 @@ export default function SellListingPage() {
     setLinkMsg('');
     setLinkAvatar('');
     try {
-      const r = await api<{ platform: Platform; handle: string; found: boolean; title?: string; avatarUrl?: string; subscribers?: number; avgViews?: number; engagementRate?: number; note?: string }>('/listings/lookup', { method: 'POST', body: { url } });
+      const r = await api<{ platform: Platform; handle: string; found: boolean; title?: string; avatarUrl?: string; subscribers?: number; avgViews?: number; engagementRate?: number; ageMonths?: number; note?: string }>('/listings/lookup', { method: 'POST', body: { url } });
       setF((s) => ({
         ...s,
         platform: r.platform,
@@ -153,6 +153,7 @@ export default function SellListingPage() {
         subscribers: r.subscribers !== undefined ? String(r.subscribers) : s.subscribers,
         avgViews: r.avgViews !== undefined ? String(r.avgViews) : s.avgViews,
         engagementRate: r.engagementRate !== undefined ? String(r.engagementRate) : s.engagementRate,
+        ageMonths: r.ageMonths !== undefined ? String(r.ageMonths) : s.ageMonths,
       }));
       setLinkAvatar(r.avatarUrl ?? '');
       if (r.found) setLinkMsg(`✓ ${PLATFORM_META[r.platform].label}: ${(r.subscribers ?? 0).toLocaleString('en-US')} ${t('followers read from the platform. We check them again when you submit.')}`);

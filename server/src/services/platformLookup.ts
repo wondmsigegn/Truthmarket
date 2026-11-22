@@ -53,7 +53,7 @@ export function parseListingLink(raw: string): ParsedLink | null {
     if (first.startsWith('@')) name = first.slice(1);
     else if (first === 'c' || first === 'user') name = seg[1] ?? '';
     else if (first === 'channel' && /^UC[\w-]{20,24}$/.test(seg[1] ?? '')) name = seg[1];
-    return /^[a-z0-9._-]{3,30}$/i.test(name) || /^UC[\w-]{20,24}$/.test(name) ? { platform: 'youtube', handle: name.toLowerCase() } : null;
+    return /^[a-z0-9._-]{3,30}$/i.test(name) || /^UC[\w-]{20,24}$/.test(name) ? { platform: 'youtube', handle: /^UC[\w-]{20,24}$/.test(name) ? name : name.toLowerCase() } : null;
   }
   if (host === 'instagram.com') {
     return !IG_SKIP.has(first.toLowerCase()) && /^[a-z0-9._]{1,30}$/i.test(first) ? { platform: 'instagram', handle: first.toLowerCase() } : null;
@@ -152,6 +152,79 @@ export async function fetchTelegramChannel(handle: string): Promise<TelegramLook
     const page = parseTelegramPage(main.html);
     if (!page) return { kind: 'not_channel' };
     return { kind: 'ok', ...page, avgViews: preview.status === 200 ? parseTelegramPreviewViews(preview.html) : undefined };
+  } catch {
+    return { kind: 'error' };
+  }
+}
+
+// ---------- YouTube (official Data API v3, free key in YOUTUBE_API_KEY) ----------
+export interface YoutubeChannel {
+  title: string;
+  avatarUrl?: string;
+  subscribers: number;
+  /** Lifetime views divided by number of videos. This is an average over the whole channel, not the recent average. */
+  avgViews?: number;
+  ageMonths: number;
+  handle?: string;
+}
+export type YoutubeLookup = ({ kind: 'ok' } & YoutubeChannel) | { kind: 'not_found' } | { kind: 'hidden' } | { kind: 'no_key' } | { kind: 'error' };
+
+const YT_AVATAR_HOSTS = ['yt3.ggpht.com', 'yt3.googleusercontent.com', 'lh3.googleusercontent.com'];
+const YT_ID = /^UC[\w-]{20,24}$/;
+const YT_NAME = /^[a-z0-9._-]{3,30}$/i;
+
+/** Reads the answer of channels.list (part=snippet,statistics). Returns null when there is no channel, 'hidden' when the owner hides the subscriber count. */
+export function parseYoutubeChannel(json: unknown, now: number = Date.now()): YoutubeChannel | 'hidden' | null {
+  type Thumb = { url?: string };
+  const item = (json as { items?: Array<{ snippet?: { title?: string; customUrl?: string; publishedAt?: string; thumbnails?: { high?: Thumb; medium?: Thumb; default?: Thumb } }; statistics?: { subscriberCount?: string; viewCount?: string; videoCount?: string; hiddenSubscriberCount?: boolean } }> } | null)?.items?.[0];
+  if (!item) return null;
+  const sn = item.snippet ?? {};
+  const st = item.statistics ?? {};
+  if (st.hiddenSubscriberCount) return 'hidden';
+  const subscribers = Number(st.subscriberCount);
+  if (!Number.isFinite(subscribers) || subscribers < 0) return null;
+  const views = Number(st.viewCount);
+  const videos = Number(st.videoCount);
+  const avgViews = videos > 0 && Number.isFinite(views) ? Math.round(views / videos) : undefined;
+  const published = Date.parse(sn.publishedAt ?? '');
+  const ageMonths = Number.isFinite(published) ? Math.min(240, Math.max(0, Math.round((now - published) / (30.44 * 86_400_000)))) : 0;
+  let avatarUrl: string | undefined;
+  const raw = sn.thumbnails?.high?.url ?? sn.thumbnails?.medium?.url ?? sn.thumbnails?.default?.url;
+  if (raw && raw.length <= 300) {
+    try {
+      const u = new URL(raw);
+      if (u.protocol === 'https:' && YT_AVATAR_HOSTS.includes(u.hostname)) avatarUrl = u.toString();
+    } catch { /* ignore a bad picture address */ }
+  }
+  const custom = (sn.customUrl ?? '').replace(/^@/, '').toLowerCase();
+  return {
+    title: String(sn.title ?? '').slice(0, 120),
+    avatarUrl,
+    subscribers: Math.round(subscribers),
+    avgViews,
+    ageMonths,
+    handle: YT_NAME.test(custom) ? custom : undefined,
+  };
+}
+
+export async function fetchYoutubeChannel(handle: string): Promise<YoutubeLookup> {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) return { kind: 'no_key' };
+  // The automated tests must never call the real YouTube.
+  if (process.env.NODE_ENV === 'test') return { kind: 'error' };
+  const isId = YT_ID.test(handle);
+  if (!isId && !YT_NAME.test(handle)) return { kind: 'error' };
+  const tries = isId ? [`id=${encodeURIComponent(handle)}`] : [`forHandle=${encodeURIComponent('@' + handle)}`, `forUsername=${encodeURIComponent(handle)}`];
+  try {
+    for (const q of tries) {
+      // Fixed host; the key is only ever sent from the server and never logged.
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&${q}&key=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(6000), redirect: 'manual' });
+      if (res.status !== 200) return { kind: 'error' };
+      const parsed = parseYoutubeChannel(await res.json());
+      if (parsed === 'hidden') return { kind: 'hidden' };
+      if (parsed) return { kind: 'ok', ...parsed };
+    }
+    return { kind: 'not_found' };
   } catch {
     return { kind: 'error' };
   }

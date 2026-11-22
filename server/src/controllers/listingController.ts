@@ -12,7 +12,7 @@ import { User } from '../models/User';
 import { grossBoundsFromBuyerTotal, grossForNet } from '../services/money';
 import { shapeListingPrice } from '../services/pricing';
 import { sendTelegramToAdmins } from '../services/notify';
-import { fetchTelegramChannel, parseListingLink } from '../services/platformLookup';
+import { fetchTelegramChannel, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
 import { decodeJpegDataUrl, faviconUrl } from '../services/photo';
 import { getRates } from '../services/settings';
 import { ApiError, asyncHandler } from '../utils/http';
@@ -275,6 +275,17 @@ export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
   const { url } = z.object({ url: z.string().trim().min(3).max(300) }).parse(req.body);
   const link = parseListingLink(url);
   if (!link) throw new ApiError(400, 'Paste the link to your Telegram, YouTube, Instagram, TikTok or Facebook page. For a website, choose Website below and type its address.');
+  if (link.platform === 'youtube') {
+    const yt = await fetchYoutubeChannel(link.handle);
+    if (yt.kind === 'ok') {
+      const engagementRate = yt.avgViews !== undefined ? Math.min(100, Math.round((yt.avgViews / Math.max(1, yt.subscribers)) * 1000) / 10) : undefined;
+      res.json({ ...link, handle: yt.handle ?? link.handle, found: true, title: yt.title, avatarUrl: yt.avatarUrl, subscribers: yt.subscribers, avgViews: yt.avgViews, engagementRate, ageMonths: yt.ageMonths });
+      return;
+    }
+    if (yt.kind === 'not_found') throw new ApiError(422, 'This YouTube channel was not found. Check the link.');
+    res.json({ ...link, found: false, note: yt.kind === 'error' ? 'unreachable' : 'manual_numbers' });
+    return;
+  }
   if (link.platform !== 'telegram') {
     res.json({ ...link, found: false, note: 'manual_numbers' });
     return;
@@ -326,6 +337,20 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
         body.engagementRate = Math.min(100, Math.round((tg.avgViews / Math.max(1, tg.subscribers)) * 1000) / 10);
       }
       Object.assign(lookedUp, { avatarUrl: tg.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
+    }
+  }
+  // For YouTube the numbers and picture come from the official YouTube API (when the key is set), not from what the seller typed.
+  if (body.platform === 'youtube' && parsedBody.handle) {
+    const yt = await fetchYoutubeChannel(parsedBody.handle.replace(/^@/, ''));
+    if (yt.kind === 'ok') {
+      body.subscribers = yt.subscribers;
+      if (yt.avgViews !== undefined) {
+        body.avgViews = yt.avgViews;
+        body.engagementRate = Math.min(100, Math.round((yt.avgViews / Math.max(1, yt.subscribers)) * 1000) / 10);
+      }
+      body.ageMonths = yt.ageMonths;
+      if (yt.handle) body.handle = yt.handle;
+      Object.assign(lookedUp, { avatarUrl: yt.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
     }
   }
   // A website without its own picture gets the site's logo (favicon) from a public icon service. We only store the address.
