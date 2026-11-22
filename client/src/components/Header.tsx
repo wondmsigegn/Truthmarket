@@ -199,6 +199,12 @@ export default function Header() {
           )}
         </div>
       </div>
+
+      {/* phones: language + dark/light switch always visible under the header */}
+      <div className="tm-mobile-prefs mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 pb-2 md:hidden">
+        <LanguageToggle />
+        <ThemeToggle />
+      </div>
     </header>
   );
 }
