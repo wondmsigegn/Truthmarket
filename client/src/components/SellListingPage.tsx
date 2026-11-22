@@ -317,7 +317,7 @@ export default function SellListingPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Sell a channel, account or website</h1>
-      <p className="mt-1 text-sm text-slate-600">The buyer pays through Chapa and your money is locked in escrow for you. It is released when the buyer confirms, or automatically {inspectionHours} hours after you hand over the account if there is no problem.</p>
+      <p className="mt-1 hidden text-sm text-slate-600 sm:block">The buyer pays through Chapa and your money is locked in escrow for you. It is released when the buyer confirms, or automatically {inspectionHours} hours after you hand over the account if there is no problem.</p>
 
 
       {blocked && (
@@ -418,8 +418,8 @@ export default function SellListingPage() {
           </div>
         </section>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="text-sm font-bold sm:col-span-2">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:gap-4">
+          <label className="text-sm font-bold col-span-2">
             {isSite ? 'Website or app name' : 'Listing title'}
             <input className={field} value={f.title} onChange={(e) => set('title', e.target.value)} maxLength={120} required placeholder={isSite ? 'e.g. Addis Jobs Board' : 'e.g. Addis News Daily'} />
           </label>
@@ -498,7 +498,7 @@ export default function SellListingPage() {
                 <input className={field} type="number" min={0} max={420} inputMode="numeric" value={f.domainAgeMonths} onChange={(e) => set('domainAgeMonths', e.target.value)} />
               </label>
 
-              <div className="sm:col-span-2">
+              <div className="col-span-2">
                 <label htmlFor="tech" className="text-sm font-bold">
                   Tech stack
                 </label>
@@ -538,7 +538,7 @@ export default function SellListingPage() {
                 </div>
               </div>
 
-              <fieldset className="rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:col-span-2">
+              <fieldset className="rounded-2xl border border-slate-200 bg-slate-50 p-3 col-span-2">
                 <legend className="px-1 text-sm font-bold">Domain and hosting handover</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-sm font-bold">
@@ -549,7 +549,7 @@ export default function SellListingPage() {
                     Hosting provider
                     <input className={field} value={f.hostingProvider} onChange={(e) => set('hostingProvider', e.target.value)} maxLength={60} placeholder="e.g. Vercel, Hostinger, DigitalOcean" />
                   </label>
-                  <label className="text-sm font-bold sm:col-span-2">
+                  <label className="text-sm font-bold col-span-2">
                     How will hosting, DNS and server access be handed over?
                     <textarea className={field} rows={2} maxLength={500} value={f.hostingNotes} onChange={(e) => set('hostingNotes', e.target.value)} placeholder="e.g. I will transfer the Vercel project and the MongoDB Atlas cluster to your accounts and push the domain with the auth code." />
                   </label>
@@ -577,28 +577,28 @@ export default function SellListingPage() {
                 Account age (months)
                 <input className={field} type="number" min={0} max={240} inputMode="numeric" value={f.ageMonths} onChange={(e) => set('ageMonths', e.target.value)} />
               </label>
-              <label className="flex items-center gap-2 text-sm font-bold sm:col-span-2">
+              <label className="flex items-center gap-2 text-sm font-bold col-span-2">
                 <input type="checkbox" checked={f.monetized} onChange={(e) => set('monetized', e.target.checked)} className="h-4 w-4 accent-blue-600" />
                 The account is monetized (earns money from the platform)
               </label>
             </>
           )}
 
-          <label className="text-sm font-bold sm:col-span-2">
+          <label className="text-sm font-bold col-span-2">
             Description
-            <textarea className={field} rows={4} maxLength={2000} value={f.description} onChange={(e) => set('description', e.target.value)} placeholder={isSite ? 'What the site does, who uses it, how it earns, what is included in the sale.' : 'Audience, content style, countries, anything a buyer should know.'} />
+            <textarea className={field} rows={3} maxLength={2000} value={f.description} onChange={(e) => set('description', e.target.value)} placeholder={isSite ? 'What the site does, who uses it, how it earns, what is included in the sale.' : 'Audience, content style, countries, anything a buyer should know.'} />
           </label>
         </div>
 
         <fieldset>
           <legend className="text-sm font-bold">{isSite ? 'What will you hand over?' : 'How will you transfer it?'}</legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {transferOptions.map((m) => (
-              <label key={m} className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${f.transferMethods.includes(m) ? 'border-blue-600 bg-blue-50' : 'border-slate-300 hover:border-blue-400'}`}>
+              <label key={m} className={`flex cursor-pointer gap-2 rounded-xl border p-2.5 transition sm:gap-3 sm:p-3 ${f.transferMethods.includes(m) ? 'border-blue-600 bg-blue-50' : 'border-slate-300 hover:border-blue-400'}`}>
                 <input type="checkbox" checked={f.transferMethods.includes(m)} onChange={() => toggleMethod(m)} className="mt-1 h-4 w-4 shrink-0 accent-blue-600" />
                 <span>
                   <span className="block text-sm font-bold">{TRANSFER_META[m].label}</span>
-                  <span className="block text-xs text-slate-600">{TRANSFER_META[m].hint}</span>
+                  <span className="hidden text-xs text-slate-600 sm:block">{TRANSFER_META[m].hint}</span>
                 </span>
               </label>
             ))}
