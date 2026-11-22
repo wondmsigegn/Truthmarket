@@ -278,8 +278,7 @@ export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
   if (link.platform === 'youtube') {
     const yt = await fetchYoutubeChannel(link.handle);
     if (yt.kind === 'ok') {
-      const engagementRate = yt.avgViews !== undefined ? Math.min(100, Math.round((yt.avgViews / Math.max(1, yt.subscribers)) * 1000) / 10) : undefined;
-      res.json({ ...link, handle: yt.handle ?? link.handle, found: true, title: yt.title, avatarUrl: yt.avatarUrl, subscribers: yt.subscribers, avgViews: yt.avgViews, engagementRate, ageMonths: yt.ageMonths });
+      res.json({ ...link, handle: yt.handle ?? link.handle, found: true, title: yt.title, avatarUrl: yt.avatarUrl, subscribers: yt.subscribers, avgViews: yt.avgViews, ageMonths: yt.ageMonths });
       return;
     }
     if (yt.kind === 'not_found') throw new ApiError(422, 'This YouTube channel was not found. Check the link.');
@@ -344,10 +343,8 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
     const yt = await fetchYoutubeChannel(parsedBody.handle.replace(/^@/, ''));
     if (yt.kind === 'ok') {
       body.subscribers = yt.subscribers;
-      if (yt.avgViews !== undefined) {
-        body.avgViews = yt.avgViews;
-        body.engagementRate = Math.min(100, Math.round((yt.avgViews / Math.max(1, yt.subscribers)) * 1000) / 10);
-      }
+      // Engagement is not read for YouTube: lifetime views / subscribers is not a real engagement rate, so the seller states it.
+      if (yt.avgViews !== undefined) body.avgViews = yt.avgViews;
       body.ageMonths = yt.ageMonths;
       if (yt.handle) body.handle = yt.handle;
       Object.assign(lookedUp, { avatarUrl: yt.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
