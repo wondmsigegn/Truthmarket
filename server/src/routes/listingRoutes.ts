@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import {
-  claimProof, createListing, deleteListing, getProof, getListing, getListings, getStats, lookupLink, updateListingStatus,
+  claimProof, createListing, deleteListing, getProof, getListing, getListings, getAvatar, getStats, lookupLink, updateListingStatus,
 } from '../controllers/listingController';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/auth';
 import { requireKyc } from '../middleware/kycMiddleware';
@@ -12,6 +12,7 @@ router.get('/', optionalAuth, getListings);
 router.get('/stats', requireAuth, requireAdmin, getStats); // must stay above "/:id"
 router.get('/:id', optionalAuth, getListing);
 router.get('/:id/proof', requireAuth, getProof);
+router.get('/:id/avatar', getAvatar);
 router.post('/:id/proof-claimed', requireAuth, claimProof);
 // Selling needs a completed National ID + phone check.
 // Reading a pasted profile link calls the platform, so it is limited per IP and needs a verified seller.

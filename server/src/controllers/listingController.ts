@@ -13,6 +13,7 @@ import { grossBoundsFromBuyerTotal, grossForNet } from '../services/money';
 import { shapeListingPrice } from '../services/pricing';
 import { sendTelegramToAdmins } from '../services/notify';
 import { fetchTelegramChannel, parseListingLink } from '../services/platformLookup';
+import { decodeJpegDataUrl, faviconUrl } from '../services/photo';
 import { getRates } from '../services/settings';
 import { ApiError, asyncHandler } from '../utils/http';
 
@@ -82,6 +83,8 @@ const createSchema = z
     website: websiteSchema.optional(),
     priceETB: z.number().int().min(100).max(100_000_000),
     transferMethods: z.array(z.enum(TRANSFER_METHODS)).min(1).max(TRANSFER_METHODS.length),
+    // Optional picture from the seller: a small JPEG as a data URL (the app shrinks it to 256x256 first).
+    photoData: z.string().max(90_000).optional(),
   })
   .superRefine((b, ctx) => {
     const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
@@ -286,11 +289,34 @@ export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
   res.json({ ...link, found: false, note: 'unreachable' });
 });
 
+/** GET /api/listings/:id/avatar - the picture the seller uploaded. Public, but only for listings that are live. */
+export const getAvatar = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!isValidObjectId(id)) throw new ApiError(400, 'Invalid listing id');
+  const l = await Listing.findById(id).select('+photo status');
+  const photo = (l as unknown as { photo?: Buffer } | null)?.photo;
+  if (!l || l.status !== 'active' || !photo) throw new ApiError(404, 'Picture not found');
+  res.set({
+    'Content-Type': 'image/jpeg',
+    'X-Content-Type-Options': 'nosniff',
+    // The site and the API are on different addresses, so the picture must be allowed to load across them.
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+    'Cache-Control': 'public, max-age=300',
+  });
+  res.send(Buffer.from(photo));
+});
+
 /** POST /api/listings - always created as `pending`; an admin must approve it. */
 export const createListing = asyncHandler(async (req: Request, res: Response) => {
-  const body = buildListingDoc(createSchema.parse(req.body));
+  const { photoData, ...parsedBody } = createSchema.parse(req.body);
+  const body = buildListingDoc(parsedBody);
+  let photoBuf: Buffer | null = null;
+  if (photoData) {
+    photoBuf = decodeJpegDataUrl(photoData);
+    if (!photoBuf) throw new ApiError(400, 'The picture must be a small JPEG. Try another picture.');
+  }
   // For Telegram the numbers and the picture are read from the public channel page, not taken from what the seller typed.
-  const lookedUp: { avatarUrl?: string; metricsSource?: 'platform'; metricsFetchedAt?: Date } = {};
+  const lookedUp: { avatarUrl?: string; metricsSource?: 'platform'; metricsFetchedAt?: Date; photo?: Buffer; hasPhoto?: boolean } = {};
   if (body.platform === 'telegram') {
     const tg = await fetchTelegramChannel(body.handle);
     if (tg.kind === 'ok') {
@@ -302,6 +328,12 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
       Object.assign(lookedUp, { avatarUrl: tg.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
     }
   }
+  // A website without its own picture gets the site's logo (favicon) from a public icon service. We only store the address.
+  if (body.platform === 'website') {
+    const icon = faviconUrl(body.handle);
+    if (icon) lookedUp.avatarUrl = icon;
+  }
+  if (photoBuf) Object.assign(lookedUp, { photo: photoBuf, hasPhoto: true });
   // The seller types the amount they want to RECEIVE. The listed (gross) price is derived from it with the current seller rate.
   const rates = await getRates();
   const sellerNetETB = body.priceETB;
@@ -327,7 +359,7 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
   if (config.listingAutoApprove) {
     void sendTelegramToAdmins(`🆕 New listing is live (auto-approved): ${body.platform} ${body.handle}, ${body.priceETB} ETB.`).catch(() => undefined);
   }
-  const { proofCode, ...publicDoc } = (typeof listing.toObject === 'function' ? listing.toObject() : listing) as Record<string, unknown>;
+  const { proofCode, photo: _photo, ...publicDoc } = (typeof listing.toObject === 'function' ? listing.toObject() : listing) as Record<string, unknown>;
   res.status(201).json({ listing: shapeListingPrice(publicDoc as unknown as { priceETB: number; sellerNetETB?: number; seller?: unknown }, rates, req.user), proofCode });
 });
 

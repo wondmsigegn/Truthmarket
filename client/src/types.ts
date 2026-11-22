@@ -148,6 +148,8 @@ export interface Listing {
   handle: string;
   /** Optional profile picture. Cards fall back to the handle's initials when it is missing or fails to load. */
   avatarUrl?: string;
+  /** True when the seller uploaded a picture; it is loaded from /listings/:id/avatar. */
+  hasPhoto?: boolean;
   category: Category;
   description: string;
   subscribers: number;

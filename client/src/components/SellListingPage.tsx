@@ -16,6 +16,35 @@ import {
 const field =
   'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
 
+/** Shrinks a chosen picture to a 256x256 JPEG (about 20 KB) so it uploads quickly on a phone. */
+async function shrinkPhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => bad(new Error('unreadable'));
+      i.src = url;
+    });
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const ctx = side ? document.createElement('canvas').getContext('2d') : null;
+    if (!ctx) throw new Error('unreadable');
+    const canvas = ctx.canvas;
+    canvas.width = 256;
+    canvas.height = 256;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+    return canvas.toDataURL('image/jpeg', 0.82);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function withPhoto<T extends object>(body: T, photo: string) {
+  return photo ? { ...body, photoData: photo } : body;
+}
+
 interface FormState {
   platform: Platform;
   title: string;
@@ -85,6 +114,8 @@ export default function SellListingPage() {
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkMsg, setLinkMsg] = useState('');
   const [linkAvatar, setLinkAvatar] = useState('');
+  const [photo, setPhoto] = useState('');
+  const [photoMsg, setPhotoMsg] = useState('');
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
   const meta = PLATFORM_META[f.platform];
@@ -167,6 +198,16 @@ export default function SellListingPage() {
     if (s > 0 && v >= 0) set('engagementRate', Math.min(100, (v / s) * 100).toFixed(1));
   }
 
+  async function pickPhoto(file: File | undefined) {
+    if (!file) return;
+    setPhotoMsg('');
+    try {
+      setPhoto(await shrinkPhoto(file));
+    } catch {
+      setPhotoMsg(t('This picture could not be read. Try another one.'));
+    }
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
@@ -182,7 +223,7 @@ export default function SellListingPage() {
     try {
       const r = await api<{ listing: Listing; proofCode?: string }>('/listings', {
         method: 'POST',
-        body: isSite
+        body: withPhoto(isSite
           ? {
               platform: f.platform,
               title: f.title,
@@ -217,7 +258,7 @@ export default function SellListingPage() {
               monetized: f.monetized,
               priceETB: Math.round(price),
               transferMethods: f.transferMethods,
-            },
+            }, photo),
       });
       setCreated(r.listing);
       setProofCode(r.proofCode ?? '');
@@ -260,7 +301,7 @@ export default function SellListingPage() {
           </section>
         )}
         <div className="mt-6 flex justify-center gap-3">
-          <button onClick={() => { setCreated(null); setF(EMPTY); }} className="rounded-xl border-2 border-slate-900 px-5 py-2.5 text-sm font-bold hover:bg-slate-900 hover:text-white">
+          <button onClick={() => { setCreated(null); setF(EMPTY); setPhoto(''); }} className="rounded-xl border-2 border-slate-900 px-5 py-2.5 text-sm font-bold hover:bg-slate-900 hover:text-white">
             List another
           </button>
           <Link to="/" className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700">
@@ -342,6 +383,29 @@ export default function SellListingPage() {
             ))}
           </div>
         </fieldset>
+
+        <section className="flex items-center gap-3 rounded-2xl border border-slate-200 p-3">
+          {photo ? (
+            <img src={photo} alt="" className="h-16 w-16 shrink-0 rounded-2xl border border-slate-200 object-cover" />
+          ) : (
+            <span aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-slate-100 text-2xl">📷</span>
+          )}
+          <div className="min-w-0 flex-1 text-sm">
+            <label className="block cursor-pointer font-bold text-blue-700">
+              {photo ? t('Change picture') : t('Add a profile picture')}
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+            </label>
+            <p className="text-xs text-slate-600">
+              {isSite ? t('Optional. If you skip it, the website logo is used.') : t('Optional. Use the same picture as your account so buyers can recognise it.')}
+            </p>
+            {photo && (
+              <button type="button" onClick={() => setPhoto('')} className="mt-1 text-xs font-bold text-red-600">
+                {t('Remove')}
+              </button>
+            )}
+            {photoMsg && <p role="status" className="text-xs font-semibold text-red-600">{photoMsg}</p>}
+          </div>
+        </section>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-bold sm:col-span-2">

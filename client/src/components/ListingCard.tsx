@@ -51,7 +51,10 @@ function Stat({ icon, label, value, hint }: { icon: ReactNode; label: string; va
 function Avatar({ listing, gradient, size = 'h-14 w-14' }: { listing: Listing; gradient: string; size?: string }) {
   const initials = listing.handle.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || '?';
   // Only http(s) pictures are shown, so a stored "javascript:" or "data:" address can never run.
-  const src = listing.avatarUrl && /^https?:\/\//i.test(listing.avatarUrl) ? listing.avatarUrl : null;
+  const apiBase = (import.meta.env.VITE_API_URL as string | undefined) || '/api';
+  const src = listing.hasPhoto
+    ? `${apiBase}/listings/${listing._id}/avatar`
+    : listing.avatarUrl && /^https?:\/\//i.test(listing.avatarUrl) ? listing.avatarUrl : null;
   return src ? (
     <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className={`${size} shrink-0 rounded-2xl border border-slate-200 object-cover`} />
   ) : (

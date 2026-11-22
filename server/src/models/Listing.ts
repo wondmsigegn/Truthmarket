@@ -62,6 +62,9 @@ const listingSchema = new Schema(
     avatarUrl: { type: String, trim: true, maxlength: 300 },
     metricsSource: { type: String, enum: ['seller', 'platform'], default: 'seller' },
     metricsFetchedAt: Date,
+    /** A picture the seller uploaded (small JPEG). Never sent with the listing; served by GET /listings/:id/avatar. */
+    hasPhoto: { type: Boolean, default: false },
+    photo: { type: Buffer, select: false },
     priceETB: { type: Number, required: true, min: 100, max: 100_000_000, validate: Number.isInteger },
     /** What the seller asked to receive. priceETB is the internal gross price derived from it; only admins ever see priceETB. */
     sellerNetETB: { type: Number, min: 1, validate: Number.isInteger },
