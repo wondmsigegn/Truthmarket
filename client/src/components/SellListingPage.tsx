@@ -115,6 +115,7 @@ export default function SellListingPage() {
   const [linkMsg, setLinkMsg] = useState('');
   const [linkAvatar, setLinkAvatar] = useState('');
   const [photo, setPhoto] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const [photoMsg, setPhotoMsg] = useState('');
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
@@ -212,6 +213,7 @@ export default function SellListingPage() {
     e.preventDefault();
     setError('');
     if (blocked) return setError('Verify your National ID and phone number before you sell.');
+    if (!agreed) return setError('Tick the box to confirm that you own this and have permission to sell it.');
     if (isSite) {
       if (!f.url.trim()) return setError('Enter the website address, for example example.com.');
       if (f.techStack.length === 0) return setError('Add at least one technology used to build the site.');
@@ -345,6 +347,29 @@ export default function SellListingPage() {
       )}
 
       <form onSubmit={submit} className="mt-6 space-y-6" noValidate>
+        <fieldset className="tm-step rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <legend className="text-xs font-extrabold uppercase tracking-widest text-slate-500">{t('Select platform')}</legend>
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {PLATFORMS.map((p) => (
+              <label key={p} className={`cursor-pointer rounded-2xl border px-1 py-3 text-center text-xs font-bold transition ${f.platform === p ? 'border-blue-600 bg-blue-50 text-slate-900 ring-2 ring-blue-600' : 'border-slate-300 hover:border-blue-600'}`}>
+                <input type="radio" name="platform" value={p} checked={f.platform === p} onChange={() => pickPlatform(p)} className="sr-only" />
+                <span className="flex flex-col items-center gap-1.5">
+                  <PlatformIcon platform={p} />
+                  {PLATFORM_META[p].label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <section className="tm-step space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-extrabold uppercase tracking-wide">{t('Channel information')}</h2>
+              <p className="text-xs text-slate-600">{t('Paste your link, add a picture and the details buyers need')}</p>
+            </div>
+            <span className="shrink-0 rounded-full border border-blue-600 px-3 py-1 text-xs font-extrabold tracking-widest text-blue-700">STEP 01</span>
+          </div>
         <section className="rounded-2xl border border-slate-300 bg-slate-50 p-4">
           <label className="text-sm font-bold">
             {t('Paste the link to your account')}
@@ -369,20 +394,6 @@ export default function SellListingPage() {
           {linkMsg && <p role="status" className="mt-2 text-xs font-semibold text-slate-600">{linkMsg}</p>}
         </section>
 
-        <fieldset>
-          <legend className="text-sm font-bold">Platform</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {PLATFORMS.map((p) => (
-              <label key={p} className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-bold transition ${f.platform === p ? 'border-blue-600 bg-blue-50 text-slate-900 ring-2 ring-blue-600' : 'border-slate-300 hover:border-blue-600'}`}>
-                <input type="radio" name="platform" value={p} checked={f.platform === p} onChange={() => pickPlatform(p)} className="sr-only" />
-                <span className="inline-flex items-center gap-2">
-                  <PlatformIcon platform={p} />
-                  {PLATFORM_META[p].label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
         <section className="flex items-center gap-3 rounded-2xl border border-slate-200 p-3">
           {photo ? (
@@ -594,6 +605,12 @@ export default function SellListingPage() {
           </div>
         </fieldset>
 
+        </section>
+
+        <div className="flex items-center justify-between gap-3 px-1">
+          <h2 className="text-sm font-extrabold uppercase tracking-wide">{t('Pricing details')}</h2>
+          <span className="shrink-0 rounded-full border border-emerald-600 px-3 py-1 text-xs font-extrabold tracking-widest text-emerald-700">STEP 02</span>
+        </div>
         <section aria-labelledby="price-h" className="rounded-2xl border-[1.5px] border-slate-900 bg-slate-50 p-4">
           <h2 id="price-h" className="text-sm font-bold">
             Price
@@ -619,13 +636,21 @@ export default function SellListingPage() {
           <p className="mt-2 text-sm text-slate-600">Enter exactly what you want to be paid. This is the amount you will receive when the sale is completed.</p>
         </section>
 
+        <section className="tm-step rounded-3xl border border-amber-500 bg-white p-4 shadow-sm sm:p-6">
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
+            <span>{t('I confirm that I am the rightful owner of this channel, account or website and I have full permission to sell it.')}</span>
+          </label>
+          <p className="mt-3 border-t border-slate-200 pt-3 text-xs font-semibold text-emerald-700">{t('Our platform handles all buyer communication and payment through escrow.')}</p>
+        </section>
+
         {error && (
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy || blocked} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60">
-          {busy ? 'Submitting...' : 'Submit for review'}
+        <button type="submit" disabled={busy || blocked} className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-600 px-4 py-4 text-base font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60">
+          {busy ? 'Submitting...' : 'List now  →'}
         </button>
       </form>
     </main>
