@@ -57,12 +57,12 @@ export default function AssistantWidget() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="tm-assistant"
-        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] left-3 md:bottom-4 md:left-auto md:right-3 z-40 inline-flex items-center gap-2 rounded-full border-[1.5px] border-slate-900 bg-white px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_0_#0f172a] transition active:scale-95 dark:shadow-[3px_3px_0_0_#2f6bff] md:bottom-5 md:right-5"
+        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-3 md:bottom-4 md:right-3 z-40 inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-slate-900 bg-white text-sm md:h-auto md:w-auto md:px-4 md:py-2.5 font-extrabold shadow-[3px_3px_0_0_#0f172a] transition active:scale-95 dark:shadow-[3px_3px_0_0_#2f6bff] md:bottom-5 md:right-5"
       >
-        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2 md:h-4 md:w-4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 5h16v11H9l-5 4z" /><path d="M8.500 9.500h7M8.500 12.500h4" />
         </svg>
-        {t('Ask assistant')}
+        <span className="sr-only md:not-sr-only">{t('Ask assistant')}</span>
       </button>
 
       {open && (
