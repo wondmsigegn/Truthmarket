@@ -372,6 +372,7 @@ export const AM: Record<string, string> = {
   'Remove from saved': 'ከተቀመጡት አስወግድ',
   'Saved only': 'የተቀመጡት ብቻ',
   'Min followers': 'ዝቅተኛ ተከታዮች',
+  'Filters': 'ማጣሪያዎች',
   'ID verified': 'መታወቂያ ተረጋግጧል',
   'sales': 'ሽያጮች',
   'since': 'ከ',

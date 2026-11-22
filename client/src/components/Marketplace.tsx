@@ -51,6 +51,7 @@ export default function Marketplace() {
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
   const [minAudience, setMinAudience] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
   const { ids: savedIds, toggle: toggleSaved } = useFavorites();
   const [reporting, setReporting] = useState<Listing | null>(null);
   const [sort, setSort] = useState<SortValue>('newest');
@@ -171,6 +172,8 @@ export default function Marketplace() {
   }
 
   const sellerId = (l: Listing) => (typeof l.seller === 'string' ? l.seller : l.seller._id);
+  const hideOnPhone = showFilters ? '' : 'hidden md:block';
+  const activeFilters = [category, minPrice, maxPrice, minAudience, siteType, tech, minTraffic].filter(Boolean).length + (verifiedOnly ? 1 : 0) + (savedOnly ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
   const tabBase = 'shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-bold transition-colors sm:px-4';
 
   return (
@@ -191,8 +194,8 @@ export default function Marketplace() {
         </p>
       </div>
 
-      <div className="sticky top-[3.4rem] z-20 -mx-4 mt-4 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur sm:top-[3.6rem] md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none">
-      <div className="no-scrollbar flex snap-x gap-2 overflow-x-auto md:pb-1" role="tablist" aria-label={t('Platform filter')}>
+      <div className="mt-4">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('Platform filter')}>
         <button
           role="tab"
           aria-selected={!platform}
@@ -217,15 +220,26 @@ export default function Marketplace() {
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        <input
-          type="search"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder={isSite ? t('Search name, domain or technology') : t('Search name or @handle')}
-          aria-label={t('Search listings')}
-          className={`${field} sm:col-span-2`}
-        />
-        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t('Category')} className={field}>
+        <div className="flex gap-2 sm:col-span-2">
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={isSite ? t('Search name, domain or technology') : t('Search name or @handle')}
+            aria-label={t('Search listings')}
+            className={`${field} min-w-0 flex-1`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            aria-expanded={showFilters}
+            className="shrink-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold md:hidden"
+          >
+            {t('Filters')}
+            {activeFilters > 0 ? ` (${activeFilters})` : ''}
+          </button>
+        </div>
+        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t('Category')} className={`${field} ${hideOnPhone}`}>
           <option value="">{t('All categories')}</option>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -233,9 +247,11 @@ export default function Marketplace() {
             </option>
           ))}
         </select>
-        <input type="number" min={0} inputMode="numeric" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder={t('Min ETB')} aria-label="Minimum price" className={field} />
-        <input type="number" min={0} inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder={t('Max ETB')} aria-label="Maximum price" className={field} />
-        <select value={sort} onChange={(e) => setSort(e.target.value as SortValue)} aria-label={t('Sort')} className={field}>
+        <div className={`grid grid-cols-2 gap-3 sm:col-span-2 md:contents ${showFilters ? '' : 'hidden'}`}>
+          <input type="number" min={0} inputMode="numeric" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder={t('Min ETB')} aria-label="Minimum price" className={field} />
+          <input type="number" min={0} inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder={t('Max ETB')} aria-label="Maximum price" className={field} />
+        </div>
+        <select value={sort} onChange={(e) => setSort(e.target.value as SortValue)} aria-label={t('Sort')} className={`${field} ${hideOnPhone}`}>
           {sorts.map((s) => (
             <option key={s.value} value={s.value}>
               {t(s.label)}
@@ -244,7 +260,7 @@ export default function Marketplace() {
         </select>
       </div>
       {isSite && (
-        <fieldset className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+        <fieldset className={`mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 ${showFilters ? '' : 'hidden md:block'}`}>
           <legend className="px-1 text-xs font-bold uppercase tracking-wide text-slate-500">{t('Website filters')}</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             <select value={siteType} onChange={(e) => setSiteType(e.target.value)} aria-label="Site type" className={field}>
@@ -276,7 +292,7 @@ export default function Marketplace() {
           </div>
         </fieldset>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className={`mt-3 flex-wrap items-center gap-x-5 gap-y-2 ${showFilters ? 'flex' : 'hidden md:flex'}`}>
         <label className="inline-flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} className="h-4 w-4 accent-blue-600" />
           {t('Verified only')}
