@@ -48,14 +48,14 @@ function Stat({ icon, label, value, hint }: { icon: ReactNode; label: string; va
   );
 }
 
-function Avatar({ listing, gradient }: { listing: Listing; gradient: string }) {
+function Avatar({ listing, gradient, size = 'h-14 w-14' }: { listing: Listing; gradient: string; size?: string }) {
   const initials = listing.handle.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || '?';
   // Only http(s) pictures are shown, so a stored "javascript:" or "data:" address can never run.
   const src = listing.avatarUrl && /^https?:\/\//i.test(listing.avatarUrl) ? listing.avatarUrl : null;
   return src ? (
-    <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-14 w-14 shrink-0 rounded-2xl border border-slate-200 object-cover" />
+    <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className={`${size} shrink-0 rounded-2xl border border-slate-200 object-cover`} />
   ) : (
-    <span aria-hidden="true" style={{ background: gradient }} className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-lg font-extrabold text-white">
+    <span aria-hidden="true" style={{ background: gradient }} className={`grid ${size} shrink-0 place-items-center rounded-2xl text-lg font-extrabold text-white`}>
       {initials}
     </span>
   );
@@ -77,9 +77,71 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
   const isNew = isNewListing(listing.createdAt);
   const canBuy = !isOwn && listing.status === 'active';
   const btnStyle: CSSProperties | undefined = canBuy ? { background: theme.action } : undefined;
+  const summary = site
+    ? `${formatCompact(site.monthlyVisits)} ${t('Visits / month')} · ${formatAge(site.domainAgeMonths)}`
+    : `${formatCompact(listing.subscribers)} ${t(meta.audienceLabel)} · ${formatCompact(listing.avgViews)} ${t('views')} · ${listing.engagementRate.toFixed(1)}%`;
 
   return (
-    <article className="relative flex overflow-hidden rounded-2xl border-[1.5px] border-slate-900 bg-white shadow-[3px_3px_0_0_#0f172a] transition hover:-translate-y-0.5 dark:shadow-[3px_3px_0_0_#2f6bff]">
+    <>
+    {/* tm-compact-card: phones show a slim row so about four listings fit on one screen */}
+    <article className="tm-compact-card relative flex overflow-hidden rounded-xl border-[1.5px] border-slate-900 bg-white shadow-[2px_2px_0_0_#0f172a] dark:shadow-[2px_2px_0_0_#2f6bff] sm:hidden">
+      <div style={{ background: theme.strip }} className="flex w-6 shrink-0 items-center justify-center text-white" title={label}>
+        <PlatformIcon platform={listing.platform} mono className="h-3.5 w-3.5" />
+      </div>
+      <div className="min-w-0 flex-1 p-2.5">
+        <div className="flex items-center gap-2.5">
+          <Avatar listing={listing} gradient={theme.action} size="h-10 w-10" />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              {isNew && <span className="shrink-0 rounded bg-blue-600 px-1 py-0.5 text-[9px] font-extrabold text-white">{t('NEW')}</span>}
+              <Link to={`/listing/${listing._id}`} className="min-w-0 truncate text-sm font-extrabold hover:underline">{displayHandle(listing.platform, listing.handle)}</Link>
+              {listing.verified && (
+                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 fill-current text-emerald-600" aria-label={t('Verified')} role="img">
+                  <path d="M10 1.500l2.200 1.700 2.700-.1.900 2.600 2.200 1.600-.9 2.600.9 2.600-2.200 1.600-.9 2.600-2.700-.1L10 18.500l-2.200-1.700-2.700.1-.9-2.600L2 12.700l.9-2.600L2 7.500l2.200-1.600.9-2.600 2.700.1zm-1 11l4.700-4.700-1.100-1.100L9 10.400 7.400 8.800 6.300 9.900z" />
+                </svg>
+              )}
+            </div>
+            <p className="truncate text-[11px] font-semibold text-slate-500">{summary}</p>
+          </div>
+          {onToggleSave && !isOwn && (
+            <button
+              type="button"
+              onClick={() => onToggleSave(listing)}
+              aria-pressed={saved}
+              aria-label={saved ? t('Remove from saved') : t('Save listing')}
+              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border transition ${saved ? 'border-red-300 bg-red-50 text-red-600' : 'border-slate-200 bg-white/90 text-slate-500'}`}
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.500-7.500-10A4.500 4.500 0 0112 7a4.500 4.500 0 017.500 3c0 5.500-7.500 10-7.500 10z" /></svg>
+            </button>
+          )}
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
+          <div className="min-w-0">
+            <p className="text-lg font-extrabold leading-none tabular-nums">{formatETB(listing.priceETB)}</p>
+            <p className="mt-1 truncate text-[10px] font-semibold text-slate-500">
+              {typeof listing.seller !== 'string' && listing.seller.verifiedSeller && <span className="text-emerald-700">✓ {t('ID verified')} · </span>}
+              {sellerName}
+              {onReport && !isOwn && (
+                <button type="button" onClick={() => onReport(listing)} className="ml-1.5 underline underline-offset-2">{t('Report')}</button>
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!canBuy}
+            onClick={() => onBuy(listing)}
+            style={btnStyle}
+            aria-label={canBuy ? `${t('Buy with escrow')}: ${listing.title}` : undefined}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-extrabold text-white shadow-sm active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+          >
+            {canBuy && <Cart />}
+            {isOwn ? t('Your listing') : listing.status === 'active' ? t('Buy') : t('Unavailable')}
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <article className="relative hidden overflow-hidden rounded-2xl border-[1.5px] border-slate-900 bg-white shadow-[3px_3px_0_0_#0f172a] transition hover:-translate-y-0.5 dark:shadow-[3px_3px_0_0_#2f6bff] sm:flex">
       {/* Left accent strip: icon on top, platform name reading upwards */}
       <div style={{ background: theme.strip }} className="flex w-9 shrink-0 flex-col items-center gap-3 py-3 text-white sm:w-10">
         <PlatformIcon platform={listing.platform} mono className="h-4 w-4" />
@@ -208,5 +270,6 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
         </div>
       </div>
     </article>
+    </>
   );
 }
