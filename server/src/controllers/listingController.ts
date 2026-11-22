@@ -12,6 +12,7 @@ import { User } from '../models/User';
 import { grossBoundsFromBuyerTotal, grossForNet } from '../services/money';
 import { shapeListingPrice } from '../services/pricing';
 import { sendTelegramToAdmins } from '../services/notify';
+import { fetchTelegramChannel, parseListingLink } from '../services/platformLookup';
 import { getRates } from '../services/settings';
 import { ApiError, asyncHandler } from '../utils/http';
 
@@ -266,9 +267,41 @@ export const getListing = asyncHandler(async (req: Request, res: Response) => {
   res.json({ listing: shapeListingPrice(hideProof(withRating(listing), req.user?.role === 'admin'), await getRates(), req.user) });
 });
 
+/** POST /api/listings/lookup - reads a pasted profile link: platform and username, and for public Telegram channels the numbers and picture. */
+export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
+  const { url } = z.object({ url: z.string().trim().min(3).max(300) }).parse(req.body);
+  const link = parseListingLink(url);
+  if (!link) throw new ApiError(400, 'Paste the link to your Telegram, YouTube, Instagram, TikTok or Facebook page. For a website, choose Website below and type its address.');
+  if (link.platform !== 'telegram') {
+    res.json({ ...link, found: false, note: 'manual_numbers' });
+    return;
+  }
+  const tg = await fetchTelegramChannel(link.handle);
+  if (tg.kind === 'ok') {
+    const engagementRate = tg.avgViews !== undefined ? Math.min(100, Math.round((tg.avgViews / Math.max(1, tg.subscribers)) * 1000) / 10) : undefined;
+    res.json({ ...link, found: true, title: tg.title, avatarUrl: tg.avatarUrl, subscribers: tg.subscribers, avgViews: tg.avgViews, engagementRate });
+    return;
+  }
+  if (tg.kind === 'not_channel') throw new ApiError(422, 'This Telegram link is not a public channel or group (it may be private, a bot, or a person).');
+  res.json({ ...link, found: false, note: 'unreachable' });
+});
+
 /** POST /api/listings - always created as `pending`; an admin must approve it. */
 export const createListing = asyncHandler(async (req: Request, res: Response) => {
   const body = buildListingDoc(createSchema.parse(req.body));
+  // For Telegram the numbers and the picture are read from the public channel page, not taken from what the seller typed.
+  const lookedUp: { avatarUrl?: string; metricsSource?: 'platform'; metricsFetchedAt?: Date } = {};
+  if (body.platform === 'telegram') {
+    const tg = await fetchTelegramChannel(body.handle);
+    if (tg.kind === 'ok') {
+      body.subscribers = tg.subscribers;
+      if (tg.avgViews !== undefined) {
+        body.avgViews = tg.avgViews;
+        body.engagementRate = Math.min(100, Math.round((tg.avgViews / Math.max(1, tg.subscribers)) * 1000) / 10);
+      }
+      Object.assign(lookedUp, { avatarUrl: tg.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
+    }
+  }
   // The seller types the amount they want to RECEIVE. The listed (gross) price is derived from it with the current seller rate.
   const rates = await getRates();
   const sellerNetETB = body.priceETB;
@@ -283,6 +316,7 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
   if (today >= config.listingDailyLimit) throw new ApiError(429, `You can add up to ${config.listingDailyLimit} listings per day. Try again tomorrow.`);
   const listing = await Listing.create({
     ...body,
+    ...lookedUp,
     seller: req.user!.id,
     status: config.listingAutoApprove ? 'active' : 'pending',
     ...(config.listingAutoApprove ? { approvedAt: new Date() } : {}),

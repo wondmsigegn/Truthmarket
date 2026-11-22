@@ -1,6 +1,7 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import {
-  claimProof, createListing, deleteListing, getProof, getListing, getListings, getStats, updateListingStatus,
+  claimProof, createListing, deleteListing, getProof, getListing, getListings, getStats, lookupLink, updateListingStatus,
 } from '../controllers/listingController';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/auth';
 import { requireKyc } from '../middleware/kycMiddleware';
@@ -13,6 +14,9 @@ router.get('/:id', optionalAuth, getListing);
 router.get('/:id/proof', requireAuth, getProof);
 router.post('/:id/proof-claimed', requireAuth, claimProof);
 // Selling needs a completed National ID + phone check.
+// Reading a pasted profile link calls the platform, so it is limited per IP and needs a verified seller.
+const lookupLimit = rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many link checks. Wait a minute and try again.' } });
+router.post('/lookup', requireAuth, requireKyc, lookupLimit, lookupLink);
 router.post('/', requireAuth, requireKyc, createListing);
 router.patch('/:id/status', requireAuth, requireAdmin, updateListingStatus);
 router.delete('/:id', requireAuth, requireAdmin, deleteListing);

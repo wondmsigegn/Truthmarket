@@ -58,6 +58,10 @@ const listingSchema = new Schema(
     ageMonths: { type: Number, default: 0, min: 0, max: 240 },
     monetized: { type: Boolean, default: false },
     verified: { type: Boolean, default: false },
+    /** Profile picture and numbers read from the platform itself (Telegram). Set only by the server, never by the seller. */
+    avatarUrl: { type: String, trim: true, maxlength: 300 },
+    metricsSource: { type: String, enum: ['seller', 'platform'], default: 'seller' },
+    metricsFetchedAt: Date,
     priceETB: { type: Number, required: true, min: 100, max: 100_000_000, validate: Number.isInteger },
     /** What the seller asked to receive. priceETB is the internal gross price derived from it; only admins ever see priceETB. */
     sellerNetETB: { type: Number, min: 1, validate: Number.isInteger },

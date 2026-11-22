@@ -81,6 +81,10 @@ export default function SellListingPage() {
   const [proofCode, setProofCode] = useState('');
   const [proofSent, setProofSent] = useState(false);
   const [techInput, setTechInput] = useState('');
+  const [linkInput, setLinkInput] = useState('');
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkMsg, setLinkMsg] = useState('');
+  const [linkAvatar, setLinkAvatar] = useState('');
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
   const meta = PLATFORM_META[f.platform];
@@ -98,6 +102,36 @@ export default function SellListingPage() {
     setTechInput('');
   }
   const removeTech = (t: string) => set('techStack', f.techStack.filter((x) => x !== t));
+
+  // Paste a profile link: the platform and username are filled in; for public Telegram channels the numbers and picture too.
+  async function readLink() {
+    const url = linkInput.trim();
+    if (!url) return;
+    setLinkBusy(true);
+    setLinkMsg('');
+    setLinkAvatar('');
+    try {
+      const r = await api<{ platform: Platform; handle: string; found: boolean; title?: string; avatarUrl?: string; subscribers?: number; avgViews?: number; engagementRate?: number; note?: string }>('/listings/lookup', { method: 'POST', body: { url } });
+      setF((s) => ({
+        ...s,
+        platform: r.platform,
+        transferMethods: s.platform === r.platform ? s.transferMethods : [],
+        handle: r.handle,
+        title: s.title || r.title || '',
+        subscribers: r.subscribers !== undefined ? String(r.subscribers) : s.subscribers,
+        avgViews: r.avgViews !== undefined ? String(r.avgViews) : s.avgViews,
+        engagementRate: r.engagementRate !== undefined ? String(r.engagementRate) : s.engagementRate,
+      }));
+      setLinkAvatar(r.avatarUrl ?? '');
+      if (r.found) setLinkMsg(`✓ ${PLATFORM_META[r.platform].label}: ${(r.subscribers ?? 0).toLocaleString('en-US')} ${t('followers read from the platform. We check them again when you submit.')}`);
+      else if (r.note === 'manual_numbers') setLinkMsg(t('Platform and username filled in. This platform does not show follower numbers publicly, so type them below.'));
+      else setLinkMsg(t('Could not read the page right now. Type the numbers below.'));
+    } catch (err) {
+      setLinkMsg(errorMessage(err));
+    } finally {
+      setLinkBusy(false);
+    }
+  }
   const revenueETB = (Number(f.monthlyRevenue) || 0) * (f.revenueCurrency === 'USD' ? usdToEtb : 1);
 
   const estimate = useMemo(
@@ -270,6 +304,30 @@ export default function SellListingPage() {
       )}
 
       <form onSubmit={submit} className="mt-6 space-y-6" noValidate>
+        <section className="rounded-2xl border border-slate-300 bg-slate-50 p-4">
+          <label className="text-sm font-bold">
+            {t('Paste the link to your account')}
+            <div className="mt-1.5 flex gap-2">
+              <input
+                className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
+                value={linkInput}
+                onChange={(e) => setLinkInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void readLink(); } }}
+                maxLength={300}
+                inputMode="url"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="https://t.me/my_channel"
+              />
+              <button type="button" onClick={() => void readLink()} disabled={linkBusy || !linkInput.trim()} className="shrink-0 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                {linkBusy ? t('Reading...') : t('Read link')}
+              </button>
+            </div>
+          </label>
+          {linkAvatar && <img src={linkAvatar} alt="" referrerPolicy="no-referrer" className="mt-3 h-14 w-14 rounded-2xl border border-slate-200 object-cover" />}
+          {linkMsg && <p role="status" className="mt-2 text-xs font-semibold text-slate-600">{linkMsg}</p>}
+        </section>
+
         <fieldset>
           <legend className="text-sm font-bold">Platform</legend>
           <div className="mt-2 flex flex-wrap gap-2">

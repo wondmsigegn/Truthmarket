@@ -1,0 +1,158 @@
+/**
+ * Reads a pasted profile link: which platform and username it points to, and (Telegram only) the public numbers.
+ * Telegram publishes channel pages at https://t.me/<name> with no login, so we read those. TikTok, Instagram and
+ * Facebook give numbers only to logged-in users and block scrapers, so for them we only take the username from the link.
+ * The server only ever fetches https://t.me/..., a fixed host, so a pasted link can never make it call another address.
+ */
+export type LinkPlatform = 'telegram' | 'youtube' | 'instagram' | 'tiktok' | 'facebook';
+export interface ParsedLink {
+  platform: LinkPlatform;
+  handle: string;
+}
+export type TelegramLookup =
+  | { kind: 'ok'; title: string; avatarUrl?: string; subscribers: number; avgViews?: number }
+  | { kind: 'not_channel' }
+  | { kind: 'error' };
+
+const TG_HANDLE = /^[a-z][a-z0-9_]{3,31}$/i;
+const IG_SKIP = new Set(['p', 'reel', 'reels', 'stories', 'explore', 'accounts', 'tv', 'direct', 'about']);
+const FB_SKIP = new Set(['profile.php', 'groups', 'pages', 'watch', 'marketplace', 'events', 'sharer', 'sharer.php', 'share', 'login', 'photo', 'photo.php', 'people', 'story.php', 'permalink.php', 'hashtag']);
+
+export function parseListingLink(raw: string): ParsedLink | null {
+  let text = (raw ?? '').trim();
+  if (!text || text.length > 300) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = 'https://' + text;
+  let u: URL;
+  try {
+    u = new URL(text);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.username || u.password) return null;
+  const host = u.hostname.toLowerCase().replace(/^(www|m|mobile|web)\./, '');
+  const seg = u.pathname
+    .split('/')
+    .filter(Boolean)
+    .map((s) => {
+      try {
+        return decodeURIComponent(s);
+      } catch {
+        return s;
+      }
+    });
+  const first = seg[0] ?? '';
+
+  if (host === 't.me' || host === 'telegram.me' || host === 'telegram.dog') {
+    const name = first === 's' ? seg[1] ?? '' : first;
+    if (name.startsWith('+') || name === 'joinchat') return null; // private invite links
+    return TG_HANDLE.test(name) ? { platform: 'telegram', handle: name.toLowerCase() } : null;
+  }
+  if (host === 'youtube.com') {
+    let name = '';
+    if (first.startsWith('@')) name = first.slice(1);
+    else if (first === 'c' || first === 'user') name = seg[1] ?? '';
+    else if (first === 'channel' && /^UC[\w-]{20,24}$/.test(seg[1] ?? '')) name = seg[1];
+    return /^[a-z0-9._-]{3,30}$/i.test(name) || /^UC[\w-]{20,24}$/.test(name) ? { platform: 'youtube', handle: name.toLowerCase() } : null;
+  }
+  if (host === 'instagram.com') {
+    return !IG_SKIP.has(first.toLowerCase()) && /^[a-z0-9._]{1,30}$/i.test(first) ? { platform: 'instagram', handle: first.toLowerCase() } : null;
+  }
+  if (host === 'tiktok.com') {
+    return first.startsWith('@') && /^[a-z0-9._]{2,24}$/i.test(first.slice(1)) ? { platform: 'tiktok', handle: first.slice(1).toLowerCase() } : null;
+  }
+  if (host === 'facebook.com' || host === 'fb.com') {
+    return !FB_SKIP.has(first.toLowerCase()) && /^[a-z0-9.]{5,50}$/i.test(first) ? { platform: 'facebook', handle: first.toLowerCase() } : null;
+  }
+  return null;
+}
+
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_m, d: string) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+const AVATAR_HOSTS = ['telesco.pe', 'cdn-telegram.org', 'telegram-cdn.org', 't.me'];
+
+/** Only https pictures from Telegram's own picture hosts are kept; Telegram's default logo is not a profile picture. */
+export function safeTelegramAvatar(src: string | undefined): string | undefined {
+  if (!src) return undefined;
+  try {
+    const u = new URL(decodeEntities(src));
+    if (u.protocol !== 'https:') return undefined;
+    if (!AVATAR_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))) return undefined;
+    if (/t_logo|\/img\//i.test(u.pathname)) return undefined;
+    return u.toString().slice(0, 300);
+  } catch {
+    return undefined;
+  }
+}
+
+function meta(html: string, prop: string): string | undefined {
+  const m = html.match(new RegExp(`<meta[^>]+property="${prop}"[^>]+content="([^"]*)"`, 'i'));
+  return m ? decodeEntities(m[1]).trim() : undefined;
+}
+
+/** Reads https://t.me/<name>: the title, the picture and the exact subscriber/member count. */
+export function parseTelegramPage(html: string): { title: string; avatarUrl?: string; subscribers: number } | null {
+  const extra = html.match(/<div class="tgme_page_extra">\s*([^<]+?)\s*<\/div>/i);
+  const count = extra ? extra[1].match(/([\d][\d\s.,]*?)\s*(?:subscribers?|members?)/i) : null;
+  if (!count) return null; // a person, a bot, a private or missing page
+  const subscribers = parseInt(count[1].replace(/\D/g, ''), 10);
+  if (!Number.isFinite(subscribers)) return null;
+  const title = (meta(html, 'og:title') ?? '').replace(/^Telegram: (Contact|View|Join) /i, '').slice(0, 120);
+  return { title, avatarUrl: safeTelegramAvatar(meta(html, 'og:image')), subscribers };
+}
+
+function parseViews(s: string): number | null {
+  const m = s.trim().match(/^([\d][\d.,]*)\s*([kKmM])?$/);
+  if (!m) return null;
+  if (!m[2]) return parseInt(m[1].replace(/\D/g, ''), 10);
+  const n = parseFloat(m[1].replace(',', '.'));
+  return Number.isFinite(n) ? Math.round(n * (m[2].toLowerCase() === 'm' ? 1_000_000 : 1_000)) : null;
+}
+
+/** https://t.me/s/<name> is the public preview: the average views of the last posts, when the channel has the preview on. */
+export function parseTelegramPreviewViews(html: string): number | undefined {
+  const all: number[] = [];
+  for (const m of html.matchAll(/class="tgme_widget_message_views">\s*([^<]+?)\s*</g)) {
+    const v = parseViews(m[1]);
+    if (v !== null && v >= 0) all.push(v);
+  }
+  const last = all.slice(-20);
+  return last.length ? Math.round(last.reduce((a, b) => a + b, 0) / last.length) : undefined;
+}
+
+async function getHtml(url: string): Promise<{ status: number; html: string }> {
+  const res = await fetch(url, {
+    redirect: 'manual',
+    signal: AbortSignal.timeout(6000),
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; TruthMarketBot/1.0)', accept: 'text/html' },
+  });
+  const html = res.status === 200 ? (await res.text()).slice(0, 800_000) : '';
+  return { status: res.status, html };
+}
+
+export async function fetchTelegramChannel(handle: string): Promise<TelegramLookup> {
+  if (!TG_HANDLE.test(handle)) return { kind: 'error' };
+  // The automated tests must never call the real Telegram.
+  if (process.env.NODE_ENV === 'test') return { kind: 'error' };
+  try {
+    const [main, preview] = await Promise.all([
+      getHtml(`https://t.me/${handle}`),
+      getHtml(`https://t.me/s/${handle}`).catch(() => ({ status: 0, html: '' })),
+    ]);
+    if (main.status !== 200) return { kind: 'error' };
+    const page = parseTelegramPage(main.html);
+    if (!page) return { kind: 'not_channel' };
+    return { kind: 'ok', ...page, avgViews: preview.status === 200 ? parseTelegramPreviewViews(preview.html) : undefined };
+  } catch {
+    return { kind: 'error' };
+  }
+}
