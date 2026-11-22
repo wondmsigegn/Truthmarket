@@ -77,20 +77,18 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
   const isNew = isNewListing(listing.createdAt);
   const canBuy = !isOwn && listing.status === 'active';
   const btnStyle: CSSProperties | undefined = canBuy ? { background: theme.action } : undefined;
-  const summary = site
-    ? `${formatCompact(site.monthlyVisits)} ${t('Visits / month')} · ${formatAge(site.domainAgeMonths)}`
-    : `${formatCompact(listing.subscribers)} ${t(meta.audienceLabel)} · ${formatCompact(listing.avgViews)} ${t('views')} · ${listing.engagementRate.toFixed(1)}%`;
 
   return (
     <>
-    {/* tm-compact-card: phones show a slim row so about four listings fit on one screen */}
-    <article className="tm-compact-card relative flex overflow-hidden rounded-xl border-[1.5px] border-slate-900 bg-white shadow-[2px_2px_0_0_#0f172a] dark:shadow-[2px_2px_0_0_#2f6bff] sm:hidden">
-      <div style={{ background: theme.strip }} className="flex w-6 shrink-0 items-center justify-center text-white" title={label}>
+    {/* tm-phone-card: phones show a tighter card (about 2-3 per screen) */}
+    <article className="tm-phone-card relative flex overflow-hidden rounded-2xl border-[1.5px] border-slate-900 bg-white shadow-[2px_2px_0_0_#0f172a] dark:shadow-[2px_2px_0_0_#2f6bff] sm:hidden">
+      <div style={{ background: theme.strip }} className="flex w-8 shrink-0 flex-col items-center gap-2 py-2.5 text-white">
         <PlatformIcon platform={listing.platform} mono className="h-3.5 w-3.5" />
+        <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] [rotate:180deg] [writing-mode:vertical-rl]">{label}</span>
       </div>
       <div className="min-w-0 flex-1 p-2.5">
-        <div className="flex items-center gap-2.5">
-          <Avatar listing={listing} gradient={theme.action} size="h-10 w-10" />
+        <div className="flex items-start gap-2.5">
+          <Avatar listing={listing} gradient={theme.action} size="h-12 w-12" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               {isNew && <span className="shrink-0 rounded bg-blue-600 px-1 py-0.5 text-[9px] font-extrabold text-white">{t('NEW')}</span>}
@@ -101,7 +99,17 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
                 </svg>
               )}
             </div>
-            <p className="truncate text-[11px] font-semibold text-slate-500">{summary}</p>
+            {href ? (
+              <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700">
+                {t('Open on {platform}', { platform: label })} <External />
+              </a>
+            ) : (
+              <p className="truncate text-[11px] font-semibold text-slate-500">{label}</p>
+            )}
+            <div className="mt-1 flex flex-wrap items-center gap-1">
+              <span className="rounded border border-slate-300 px-1.5 py-0.5 text-[10px] font-semibold">{t(listing.category)}</span>
+              {listing.monetized && !site && <span className="rounded border border-emerald-300 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">{t('Monetized')}</span>}
+            </div>
           </div>
           {onToggleSave && !isOwn && (
             <button
@@ -115,9 +123,28 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
             </button>
           )}
         </div>
-        <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
+        <div className="mt-2 grid grid-cols-3 rounded-xl bg-slate-50 py-1.5 text-center">
+          {(site
+            ? [
+                [formatCompact(site.monthlyVisits), t('Visits / month')],
+                [site.monthlyRevenueETB > 0 ? `${formatCompact(site.monthlyRevenueETB)} ETB` : t('None'), t('Revenue / month')],
+                [formatAge(site.domainAgeMonths), t('Domain age')],
+              ]
+            : [
+                [formatCompact(listing.subscribers), t(meta.audienceLabel)],
+                [formatCompact(listing.avgViews), t(meta.viewsLabel)],
+                [`${listing.engagementRate.toFixed(1)}%`, t('Engagement')],
+              ]
+          ).map(([v, l]) => (
+            <div key={l} className="min-w-0 border-l border-slate-200 px-1 first:border-l-0">
+              <p className="truncate text-sm font-extrabold tabular-nums">{v}</p>
+              <p className="truncate text-[10px] font-semibold text-slate-500">{l}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-lg font-extrabold leading-none tabular-nums">{formatETB(listing.priceETB)}</p>
+            <p className="text-xl font-extrabold leading-none tabular-nums">{formatETB(listing.priceETB)}</p>
             <p className="mt-1 truncate text-[10px] font-semibold text-slate-500">
               {typeof listing.seller !== 'string' && listing.seller.verifiedSeller && <span className="text-emerald-700">✓ {t('ID verified')} · </span>}
               {sellerName}
@@ -132,7 +159,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
             onClick={() => onBuy(listing)}
             style={btnStyle}
             aria-label={canBuy ? `${t('Buy with escrow')}: ${listing.title}` : undefined}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-4 text-sm font-extrabold text-white shadow-sm active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-5 text-sm font-extrabold text-white shadow-sm active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
           >
             {canBuy && <Cart />}
             {isOwn ? t('Your listing') : listing.status === 'active' ? t('Buy') : t('Unavailable')}
