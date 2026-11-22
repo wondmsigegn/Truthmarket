@@ -161,7 +161,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
           </div>
         )}
 
-        <ul className="mt-3 flex flex-wrap gap-1 text-[11px] text-slate-600" aria-label={t('Transfer methods')}>
+        <ul className="mt-3 hidden flex-wrap gap-1 text-[11px] text-slate-600 sm:flex" aria-label={t('Transfer methods')}>
           {listing.transferMethods.map((m) => (
             <li key={m} title={TRANSFER_META[m].hint} className="rounded bg-blue-50 px-1.5 py-0.5 font-medium text-blue-800">{TRANSFER_META[m].label}</li>
           ))}
