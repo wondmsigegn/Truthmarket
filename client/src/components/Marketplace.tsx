@@ -174,16 +174,16 @@ export default function Marketplace() {
   const sellerId = (l: Listing) => (typeof l.seller === 'string' ? l.seller : l.seller._id);
   const hideOnPhone = showFilters ? '' : 'hidden md:block';
   const activeFilters = [category, minPrice, maxPrice, minAudience, siteType, tech, minTraffic].filter(Boolean).length + (verifiedOnly ? 1 : 0) + (savedOnly ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
-  const tabBase = 'shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-bold transition-colors sm:px-4';
+  const tabBase = 'shrink-0 snap-start whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-bold transition-colors sm:px-4 sm:py-2 sm:text-sm';
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6">
+    <main className="tm-top-tight mx-auto w-full max-w-7xl px-4 py-3 sm:py-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="text-lg font-extrabold tracking-tight sm:text-3xl">
             {isSite ? t('Websites & web apps') : t('Verified channels, accounts & websites')}
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="hidden text-sm text-slate-600 sm:block">
             {isSite
               ? t('Traffic, revenue and tech stack shown up front. Domain, hosting and code are handed over under escrow. Prices in Ethiopian Birr.')
               : t('Every purchase is protected by escrow. Prices in Ethiopian Birr.')}
@@ -195,7 +195,7 @@ export default function Marketplace() {
       </div>
 
       <div className="mt-4">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('Platform filter')}>
+      <div className="flex flex-wrap gap-1.5 sm:gap-2" role="tablist" aria-label={t('Platform filter')}>
         <button
           role="tab"
           aria-selected={!platform}
