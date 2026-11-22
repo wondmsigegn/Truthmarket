@@ -50,7 +50,7 @@ export default function Header() {
     }`;
 
   return (
-    <header className="tm-rule sticky top-0 z-30 bg-white/95 backdrop-blur">
+    <header className="tm-rule z-30 bg-white/95 backdrop-blur md:sticky md:top-0">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
         <Link to="/" className="shrink-0" aria-label="Truth Market home">
           <Logo />
