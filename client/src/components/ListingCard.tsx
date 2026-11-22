@@ -39,8 +39,8 @@ function Stat({ icon, label, value, hint }: { icon: ReactNode; label: string; va
   return (
     <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-1.5 sm:px-2.5 sm:py-2">
       <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700 sm:grid">{icon}</span>
-      <div className="min-w-0">
-        <p className="truncate text-base font-extrabold leading-tight tabular-nums">{value}</p>
+      <div className="flex min-w-0 items-baseline gap-1.5 sm:block">
+        <p className="shrink-0 text-sm font-extrabold leading-tight tabular-nums sm:shrink sm:truncate sm:text-base">{value}</p>
         <p className="truncate text-[11px] font-semibold text-slate-500">{label}</p>
         {hint && <p className="truncate text-[10px] font-medium text-slate-500">{hint} {t('entered')}</p>}
       </div>
