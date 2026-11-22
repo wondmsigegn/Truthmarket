@@ -37,8 +37,8 @@ function memberSince(iso: string): string {
 function Stat({ icon, label, value, hint }: { icon: ReactNode; label: string; value: string; hint?: string }) {
   const { t } = useI18n();
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-slate-50 px-2.5 py-2">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">{icon}</span>
+    <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-1.5 sm:px-2.5 sm:py-2">
+      <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700 sm:grid">{icon}</span>
       <div className="min-w-0">
         <p className="truncate text-base font-extrabold leading-tight tabular-nums">{value}</p>
         <p className="truncate text-[11px] font-semibold text-slate-500">{label}</p>
@@ -168,12 +168,12 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
         </ul>
 
         {onReport && !isOwn && (
-          <button type="button" onClick={() => onReport(listing)} className="mt-3 self-start text-[11px] font-semibold text-slate-500 underline-offset-2 hover:text-red-700 hover:underline">
+          <button type="button" onClick={() => onReport(listing)} className="mt-2 self-start text-[11px] font-semibold text-slate-500 underline-offset-2 hover:text-red-700 hover:underline">
             {t('Report this listing')}
           </button>
         )}
 
-        <div className="mt-3 flex items-end justify-between gap-3 border-t border-slate-200 pt-3.5">
+        <div className="mt-2.5 flex items-end justify-between gap-3 border-t border-slate-200 pt-3">
           <div className="min-w-0">
             <p className="text-2xl font-extrabold leading-none tabular-nums">{formatETB(listing.priceETB)}</p>
             {isOwn && <p className="mt-1 text-[11px] font-semibold text-slate-500">{t('You receive')}</p>}
