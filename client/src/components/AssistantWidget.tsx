@@ -19,6 +19,17 @@ export default function AssistantWidget() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    api<{ enabled: boolean }>('/assistant/status')
+      .then((s) => alive && setEnabled(Boolean(s.enabled)))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' });
@@ -49,6 +60,9 @@ export default function AssistantWidget() {
       setBusy(false);
     }
   }
+
+  // No AI key on the server: show no button instead of a button that only says "not switched on".
+  if (!enabled) return null;
 
   return (
     <>
