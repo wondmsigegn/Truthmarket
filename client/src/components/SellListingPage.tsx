@@ -317,7 +317,7 @@ export default function SellListingPage() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Sell a channel, account or website</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Sell a channel, account or website')}</h1>
       <p className="mt-1 hidden text-sm text-slate-600 sm:block">The buyer pays through Chapa and your money is locked in escrow for you. It is released when the buyer confirms, or automatically {inspectionHours} hours after you hand over the account if there is no problem.</p>
 
 
@@ -421,25 +421,25 @@ export default function SellListingPage() {
 
         <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:gap-4">
           <label className="text-sm font-bold col-span-2">
-            {isSite ? 'Website or app name' : 'Listing title'}
+            {isSite ? t('Website or app name') : t('Listing title')}
             <input className={field} value={f.title} onChange={(e) => set('title', e.target.value)} maxLength={120} required placeholder={isSite ? 'e.g. Addis Jobs Board' : 'e.g. Addis News Daily'} />
           </label>
 
           {isSite ? (
             <label className="text-sm font-bold">
-              Website address
+              {t('Website address')}
               <input className={field} value={f.url} onChange={(e) => set('url', e.target.value)} maxLength={200} required inputMode="url" autoCapitalize="none" spellCheck={false} placeholder="example.com" />
             </label>
           ) : (
             <label className="text-sm font-bold">
-              Username / handle
+              {t('Username / handle')}
               <input className={field} value={f.handle} onChange={(e) => set('handle', e.target.value)} maxLength={64} required placeholder="@my_channel" />
             </label>
           )}
 
           {isSite ? (
             <label className="text-sm font-bold">
-              Type of site
+              {t('Type of site')}
               <select className={field} value={f.siteType} onChange={(e) => set('siteType', e.target.value as SiteType)}>
                 {SITE_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -451,7 +451,7 @@ export default function SellListingPage() {
           ) : null}
 
           <label className="text-sm font-bold">
-            Category
+            {t('Category')}
             <select className={`${field} capitalize`} value={f.category} onChange={(e) => set('category', e.target.value)}>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -464,16 +464,16 @@ export default function SellListingPage() {
           {isSite ? (
             <>
               <label className="text-sm font-bold">
-                Monthly traffic (visits)
+                {t('Monthly traffic (visits)')}
                 <input className={field} type="number" min={0} inputMode="numeric" value={f.monthlyVisits} onChange={(e) => set('monthlyVisits', e.target.value)} required />
               </label>
               <label className="text-sm font-bold">
-                Monthly pageviews
+                {t('Monthly pageviews')}
                 <input className={field} type="number" min={0} inputMode="numeric" value={f.monthlyPageviews} onChange={(e) => set('monthlyPageviews', e.target.value)} />
               </label>
 
               <div className="text-sm font-bold">
-                <label htmlFor="rev">Monthly revenue</label>
+                <label htmlFor="rev">{t('Monthly revenue')}</label>
                 <div className="mt-1.5 flex gap-2">
                   <input id="rev" className={`${field} mt-0! min-w-0 flex-1`} type="number" min={0} inputMode="decimal" value={f.monthlyRevenue} onChange={(e) => set('monthlyRevenue', e.target.value)} placeholder="0" />
                   <div role="group" aria-label="Revenue currency" className="inline-flex shrink-0 overflow-hidden rounded-xl border border-slate-300">
@@ -495,13 +495,13 @@ export default function SellListingPage() {
                 )}
               </div>
               <label className="text-sm font-bold">
-                Domain age (months)
+                {t('Domain age (months)')}
                 <input className={field} type="number" min={0} max={420} inputMode="numeric" value={f.domainAgeMonths} onChange={(e) => set('domainAgeMonths', e.target.value)} />
               </label>
 
               <div className="col-span-2">
                 <label htmlFor="tech" className="text-sm font-bold">
-                  Tech stack
+                  {t('Tech stack')}
                 </label>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 py-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/20">
                   {f.techStack.map((t) => (
@@ -540,7 +540,7 @@ export default function SellListingPage() {
               </div>
 
               <fieldset className="rounded-2xl border border-slate-200 bg-slate-50 p-3 col-span-2">
-                <legend className="px-1 text-sm font-bold">Domain and hosting handover</legend>
+                <legend className="px-1 text-sm font-bold">{t('Domain and hosting handover')}</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-sm font-bold">
                     Domain registrar
@@ -560,39 +560,39 @@ export default function SellListingPage() {
           ) : (
             <>
               <label className="text-sm font-bold">
-                {meta.audienceLabel}
+                {t(meta.audienceLabel)}
                 <input className={field} type="number" min={0} inputMode="numeric" value={f.subscribers} onChange={(e) => set('subscribers', e.target.value)} required />
               </label>
               <label className="text-sm font-bold">
-                {meta.viewsLabel}
+                {t(meta.viewsLabel)}
                 <input className={field} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} required />
               </label>
               <label className="text-sm font-bold">
-                Engagement rate (%)
+                {t('Engagement rate (%)')}
                 <input className={field} type="number" min={0} max={100} step="0.1" inputMode="decimal" value={f.engagementRate} onChange={(e) => set('engagementRate', e.target.value)} required />
                 <button type="button" onClick={suggestEngagement} className="mt-1 text-xs font-semibold text-blue-700 hover:underline">
-                  Calculate from views
+                  {t('Calculate from views')}
                 </button>
               </label>
               <label className="text-sm font-bold">
-                Account age (months)
+                {t('Account age (months)')}
                 <input className={field} type="number" min={0} max={240} inputMode="numeric" value={f.ageMonths} onChange={(e) => set('ageMonths', e.target.value)} />
               </label>
               <label className="flex items-center gap-2 text-sm font-bold col-span-2">
                 <input type="checkbox" checked={f.monetized} onChange={(e) => set('monetized', e.target.checked)} className="h-4 w-4 accent-blue-600" />
-                The account is monetized (earns money from the platform)
+                {t('The account is monetized (earns money from the platform)')}
               </label>
             </>
           )}
 
           <label className="text-sm font-bold col-span-2">
-            Description
+            {t('Description')}
             <textarea className={field} rows={3} maxLength={2000} value={f.description} onChange={(e) => set('description', e.target.value)} placeholder={isSite ? 'What the site does, who uses it, how it earns, what is included in the sale.' : 'Audience, content style, countries, anything a buyer should know.'} />
           </label>
         </div>
 
         <fieldset>
-          <legend className="text-sm font-bold">{isSite ? 'What will you hand over?' : 'How will you transfer it?'}</legend>
+          <legend className="text-sm font-bold">{isSite ? t('What will you hand over?') : t('How will you transfer it?')}</legend>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {transferOptions.map((m) => (
               <label key={m} className={`flex cursor-pointer gap-2 rounded-xl border p-2.5 transition sm:gap-3 sm:p-3 ${f.transferMethods.includes(m) ? 'border-blue-600 bg-blue-50' : 'border-slate-300 hover:border-blue-400'}`}>
@@ -614,7 +614,7 @@ export default function SellListingPage() {
         </div>
         <section aria-labelledby="price-h" className="rounded-2xl border-[1.5px] border-slate-900 bg-slate-50 p-4">
           <h2 id="price-h" className="text-sm font-bold">
-            Price
+            {t('Price')}
           </h2>
           {estimate ? (
             <div className="mt-2 rounded-xl bg-white p-3 ring-1 ring-slate-200">
@@ -631,10 +631,10 @@ export default function SellListingPage() {
             <p className="mt-2 text-sm text-slate-500">{isSite ? 'Enter your monthly visits or revenue to see an estimated price.' : 'Enter your audience size to see an estimated price.'}</p>
           )}
           <label className="mt-3 block text-sm font-bold">
-            The amount you want to receive (ETB)
+            {t('The amount you want to receive (ETB)')}
             <input className={field} type="number" min={100} inputMode="numeric" value={f.priceETB} onChange={(e) => set('priceETB', e.target.value)} required />
           </label>
-          <p className="mt-2 text-sm text-slate-600">Enter exactly what you want to be paid. This is the amount you will receive when the sale is completed.</p>
+          <p className="mt-2 text-sm text-slate-600">{t('Enter exactly what you want to be paid. This is the amount you will receive when the sale is completed.')}</p>
         </section>
 
         <section className="tm-step rounded-3xl border border-amber-500 bg-white p-4 shadow-sm sm:p-6">
@@ -651,7 +651,7 @@ export default function SellListingPage() {
           </p>
         )}
         <button type="submit" disabled={busy || blocked} className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-600 px-4 py-4 text-base font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60">
-          {busy ? 'Submitting...' : 'List now  →'}
+          {busy ? t('Submitting...') : t('List now  →')}
         </button>
       </form>
     </main>
