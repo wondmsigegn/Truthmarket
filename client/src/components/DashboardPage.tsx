@@ -18,7 +18,7 @@ function Icon({ d }: { d: string }) {
 
 function Tile({ label, value, icon }: { label: string; value: ReactNode; icon: string }) {
   return (
-    <div className="tm-card tm-gold-card tm-blue border-2 border-[var(--blue)] p-4">
+    <div className="tm-gold-card tm-blue tm-fixed rounded-3xl border-2 border-[var(--blue)] bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-bold uppercase leading-tight tracking-wide text-slate-600">{label}</p>
         <span className="text-[var(--blue-text)]"><Icon d={icon} /></span>
@@ -145,7 +145,7 @@ export default function DashboardPage() {
           </div>
           <Link to="/wallet" className="mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-base font-extrabold text-white dark:text-[#050505]">{t('Request a payout')}</Link>
 
-          <section className="tm-card mt-6 border-2 border-[var(--blue)] p-5" aria-labelledby="wd-title">
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="wd-title">
             <h2 id="wd-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Withdrawal analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Your payout requests over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
@@ -158,7 +158,7 @@ export default function DashboardPage() {
             <Link to="/wallet" className="mt-4 inline-block text-sm font-bold text-[var(--blue-text)] hover:underline">{t('Request a payout')} →</Link>
           </section>
 
-          <section className="tm-card mt-6 border-2 border-[var(--blue)] p-5" aria-labelledby="es-title">
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="es-title">
             <h2 id="es-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Earning analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Sales released to you, or still held in escrow, over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
