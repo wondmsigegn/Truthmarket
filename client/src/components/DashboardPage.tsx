@@ -16,24 +16,26 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-function Tile({ label, value, tone, icon }: { label: string; value: ReactNode; tone: string; icon: string }) {
+function Tile({ label, value, icon }: { label: string; value: ReactNode; icon: string }) {
   return (
-    <div className="tm-card p-3.5">
-      <span className={`grid h-9 w-9 place-items-center rounded-xl ${tone}`}><Icon d={icon} /></span>
-      <p className="mt-3 text-xs font-semibold leading-tight text-slate-600">{label}</p>
-      <p className="mt-1 truncate text-2xl font-extrabold tabular-nums">{value}</p>
+    <div className="tm-card tm-gold-card border-2 border-[var(--gold)] p-4">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase leading-tight tracking-wide text-slate-600">{label}</p>
+        <span className="text-[var(--gold-text)]"><Icon d={icon} /></span>
+      </div>
+      <p className="mt-2 truncate text-2xl font-extrabold tabular-nums">{value}</p>
     </div>
   );
 }
 
 function Row({ label, amount, count, tone }: { label: string; amount: number; count: number; tone: string }) {
   return (
-    <div className={`flex items-center justify-between rounded-2xl border px-4 py-3 ${tone}`}>
-      <div>
-        <p className="text-sm font-bold">{label}</p>
-        <p className="text-xl font-extrabold tabular-nums">{formatETB(amount)}</p>
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--gold)] px-4 py-3">
+      <div className="min-w-0">
+        <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>{label}</span>
+        <p className="mt-1 truncate text-xl font-extrabold tabular-nums">{formatETB(amount)}</p>
       </div>
-      <span className="text-lg font-bold tabular-nums">{count}</span>
+      <span className="grid h-9 min-w-9 place-items-center rounded-full border border-[var(--gold)] px-2 text-base font-extrabold tabular-nums text-[var(--gold-text)]">{count}</span>
     </div>
   );
 }
@@ -133,30 +135,18 @@ export default function DashboardPage() {
 
       {!loading && !error && (
         <>
-          <section className="tm-hero mt-5 overflow-hidden rounded-3xl border border-[var(--gold)] bg-gradient-to-br from-[#050505] via-[#111113] to-[#2a1f08] p-5 text-white shadow-lg">
-            <p className="text-sm font-semibold text-[#7DB0FF]">{t('Available balance')}</p>
-            <p className="mt-1 truncate text-4xl font-extrabold tabular-nums text-[#E8B93C]">{formatETB(wallet?.availableETB ?? 0)}</p>
-            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-2xl bg-white/10 p-3">
-                <p className="text-xs text-white/70">{t('Payout in progress')}</p>
-                <p className="mt-0.5 truncate font-extrabold tabular-nums">{formatETB(earn?.totals.pendingPayoutETB ?? 0)}</p>
-              </div>
-              <div className="rounded-2xl bg-white/10 p-3">
-                <p className="text-xs text-white/70">{t('Income')}</p>
-                <p className="mt-0.5 truncate font-extrabold tabular-nums">{formatETB(earn?.totals.netProceedsETB ?? 0)}</p>
-              </div>
-            </div>
-            <Link to="/wallet" className="mt-4 flex min-h-12 items-center justify-center rounded-2xl bg-[#E8B93C] px-5 text-base font-extrabold text-[#1A1405]">{t('Request a payout')}</Link>
-          </section>
-
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            <Tile label={t('On sale now')} value={stats.live} icon="M3 12l9-9 9 9M5 10v10h14V10" tone="bg-[rgb(79_141_255/0.16)] text-[#1D4ED8] dark:text-[#7DB0FF]" />
-            <Tile label={t('Sold accounts')} value={stats.sold} icon="M5 12.5l4.5 4.5L19 7.5" tone="bg-[rgb(232_185_60/0.2)] text-[#8a6410] dark:text-[#E8B93C]" />
-            <Tile label={t('Total listings')} value={stats.total} icon="M4 6h16M4 12h16M4 18h10" tone="bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white/80" />
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Tile label={t('Available balance')} value={formatETB(wallet?.availableETB ?? 0)} icon="M3 7h18v12H3zM3 7l2-3h14l2 3M16 13h2" />
+            <Tile label={t('Income')} value={formatETB(earn?.totals.netProceedsETB ?? 0)} icon="M4 19V9M10 19V5M16 19v-7M22 19H2" />
+            <Tile label={t('Payout in progress')} value={formatETB(earn?.totals.pendingPayoutETB ?? 0)} icon="M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18" />
+            <Tile label={t('On sale now')} value={stats.live} icon="M3 12l9-9 9 9M5 10v10h14V10" />
+            <Tile label={t('Sold accounts')} value={stats.sold} icon="M5 12.5l4.5 4.5L19 7.5" />
+            <Tile label={t('Total listings')} value={stats.total} icon="M4 6h16M4 12h16M4 18h10" />
           </div>
+          <Link to="/wallet" className="mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-[var(--gold)] bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] px-5 text-base font-extrabold text-[#1A1405]">{t('Request a payout')}</Link>
 
-          <section className="tm-card mt-6 border-t-4 border-t-[var(--gold)] p-5" aria-labelledby="wd-title">
-            <h2 id="wd-title" className="text-lg font-extrabold">{t('Withdrawal analytics')}</h2>
+          <section className="tm-card mt-6 border-2 border-[var(--gold)] p-5" aria-labelledby="wd-title">
+            <h2 id="wd-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--gold-text)]">{t('Withdrawal analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Your payout requests over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
               <Row label={t('Paid out')} amount={stats.wd.paidSum} count={stats.wd.paid.length} tone="border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200" />
@@ -168,8 +158,8 @@ export default function DashboardPage() {
             <Link to="/wallet" className="mt-4 inline-block text-sm font-bold text-[var(--gold-text)] hover:underline">{t('Request a payout')} →</Link>
           </section>
 
-          <section className="tm-card mt-6 border-t-4 border-t-[var(--gold)] p-5" aria-labelledby="es-title">
-            <h2 id="es-title" className="text-lg font-extrabold">{t('Earning analytics')}</h2>
+          <section className="tm-card mt-6 border-2 border-[var(--gold)] p-5" aria-labelledby="es-title">
+            <h2 id="es-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--gold-text)]">{t('Earning analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Sales released to you, or still held in escrow, over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
               <Row label={t('Released to you')} amount={stats.es.relSum} count={stats.es.rel.length} tone="border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200" />
