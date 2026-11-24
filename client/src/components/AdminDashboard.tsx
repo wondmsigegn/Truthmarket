@@ -7,6 +7,7 @@ import { orderTotal } from '../lib/money';
 import { ORDER_STATUS_META } from '../lib/orderStatus';
 import { pct } from '../lib/config';
 import KycReviewPanel from './KycReviewPanel';
+import AdminAnalytics from './AdminAnalytics';
 import { PLATFORM_META, TRANSFER_META, SITE_TYPE_LABEL, displayHandle, type EscrowOrder, type Listing, type ListingPage, type ListingStatus } from '../types';
 
 type Tab = ListingStatus | 'orders' | 'identity';
@@ -114,6 +115,8 @@ export default function AdminDashboard() {
           </button>
         ))}
       </div>
+
+      <AdminAnalytics />
 
       <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3" role="tablist">
         {TABS.map((tb) => (

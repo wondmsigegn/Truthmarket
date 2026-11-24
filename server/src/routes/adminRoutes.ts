@@ -6,6 +6,8 @@ import { adminListReports, adminResolveReport } from '../controllers/reportContr
 import { listAudit } from '../controllers/auditController';
 import { suspendSeller } from '../controllers/sellerAdminController';
 import { requireAdmin, requireAuth } from '../middleware/auth';
+import { adminAnalytics } from '../services/adminAnalytics';
+import { asyncHandler } from '../utils/http';
 
 const router = Router();
 
@@ -16,6 +18,10 @@ const router = Router();
  */
 router.use(requireAuth, requireAdmin);
 
+router.get('/analytics', asyncHandler(async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(await adminAnalytics());
+}));
 router.get('/revenue/summary', summary);
 router.get('/revenue/reports', reports);
 router.get('/revenue/transactions', transactions);
