@@ -8,11 +8,20 @@ import type { SellerEarnings, Wallet, WithdrawalRow } from '../types';
 
 const DAY = 24 * 3600 * 1000;
 
-function Tile({ label, value, tone }: { label: string; value: ReactNode; tone: string }) {
+function Icon({ d }: { d: string }) {
   return (
-    <div className="tm-card p-4">
-      <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone}`}>{label}</span>
-      <p className="mt-3 truncate text-2xl font-extrabold tabular-nums">{value}</p>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+function Tile({ label, value, tone, icon }: { label: string; value: ReactNode; tone: string; icon: string }) {
+  return (
+    <div className="tm-card p-3.5">
+      <span className={`grid h-9 w-9 place-items-center rounded-xl ${tone}`}><Icon d={icon} /></span>
+      <p className="mt-3 text-xs font-semibold leading-tight text-slate-600">{label}</p>
+      <p className="mt-1 truncate text-2xl font-extrabold tabular-nums">{value}</p>
     </div>
   );
 }
@@ -39,7 +48,7 @@ function Split({ title, a, b, aLabel, bLabel }: { title: string; a: number; b: n
         <span className="text-slate-600">{title}</span>
         <span className="font-bold">{pa}% {aLabel} · {pb}% {bLabel}</span>
       </div>
-      <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-slate-200" role="img" aria-label={`${pa}% ${aLabel}, ${pb}% ${bLabel}`}>
+      <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10" role="img" aria-label={`${pa}% ${aLabel}, ${pb}% ${bLabel}`}>
         <span className="bg-emerald-500" style={{ width: `${pa}%` }} />
         <span className="bg-amber-400" style={{ width: `${pb}%` }} />
       </div>
@@ -124,35 +133,48 @@ export default function DashboardPage() {
 
       {!loading && !error && (
         <>
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <Tile label={t('Available balance')} value={formatETB(wallet?.availableETB ?? 0)} tone="bg-emerald-100 text-emerald-800" />
-            <Tile label={t('Income')} value={formatETB(earn?.totals.netProceedsETB ?? 0)} tone="bg-amber-100 text-amber-900" />
-            <Tile label={t('Sold accounts')} value={stats.sold} tone="bg-blue-100 text-blue-800" />
-            <Tile label={t('Total listings')} value={stats.total} tone="bg-blue-100 text-blue-800" />
-            <Tile label={t('On sale now')} value={stats.live} tone="bg-emerald-100 text-emerald-800" />
-            <Tile label={t('Payout in progress')} value={formatETB(earn?.totals.pendingPayoutETB ?? 0)} tone="bg-amber-100 text-amber-900" />
+          <section className="tm-hero mt-5 overflow-hidden rounded-3xl border border-[var(--gold)] bg-gradient-to-br from-[#050505] via-[#111113] to-[#2a1f08] p-5 text-white shadow-lg">
+            <p className="text-sm font-semibold text-[#7DB0FF]">{t('Available balance')}</p>
+            <p className="mt-1 truncate text-4xl font-extrabold tabular-nums text-[#E8B93C]">{formatETB(wallet?.availableETB ?? 0)}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-2xl bg-white/10 p-3">
+                <p className="text-xs text-white/70">{t('Payout in progress')}</p>
+                <p className="mt-0.5 truncate font-extrabold tabular-nums">{formatETB(earn?.totals.pendingPayoutETB ?? 0)}</p>
+              </div>
+              <div className="rounded-2xl bg-white/10 p-3">
+                <p className="text-xs text-white/70">{t('Income')}</p>
+                <p className="mt-0.5 truncate font-extrabold tabular-nums">{formatETB(earn?.totals.netProceedsETB ?? 0)}</p>
+              </div>
+            </div>
+            <Link to="/wallet" className="mt-4 flex min-h-12 items-center justify-center rounded-2xl bg-[#E8B93C] px-5 text-base font-extrabold text-[#1A1405]">{t('Request a payout')}</Link>
+          </section>
+
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            <Tile label={t('On sale now')} value={stats.live} icon="M3 12l9-9 9 9M5 10v10h14V10" tone="bg-[rgb(79_141_255/0.16)] text-[#1D4ED8] dark:text-[#7DB0FF]" />
+            <Tile label={t('Sold accounts')} value={stats.sold} icon="M5 12.5l4.5 4.5L19 7.5" tone="bg-[rgb(232_185_60/0.2)] text-[#8a6410] dark:text-[#E8B93C]" />
+            <Tile label={t('Total listings')} value={stats.total} icon="M4 6h16M4 12h16M4 18h10" tone="bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white/80" />
           </div>
 
-          <section className="tm-card mt-6 p-5" aria-labelledby="wd-title">
+          <section className="tm-card mt-6 border-t-4 border-t-[var(--gold)] p-5" aria-labelledby="wd-title">
             <h2 id="wd-title" className="text-lg font-extrabold">{t('Withdrawal analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Your payout requests over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
-              <Row label={t('Paid out')} amount={stats.wd.paidSum} count={stats.wd.paid.length} tone="border-emerald-300 bg-emerald-50 text-emerald-800" />
-              <Row label={t('In progress')} amount={stats.wd.openSum} count={stats.wd.open.length} tone="border-amber-500 bg-amber-100 text-amber-900" />
-              <Row label={t('Rejected')} amount={stats.wd.rejSum} count={stats.wd.rej.length} tone="border-red-200 bg-red-50 text-red-700" />
+              <Row label={t('Paid out')} amount={stats.wd.paidSum} count={stats.wd.paid.length} tone="border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200" />
+              <Row label={t('In progress')} amount={stats.wd.openSum} count={stats.wd.open.length} tone="border-amber-500 bg-amber-100 text-amber-900 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200" />
+              <Row label={t('Rejected')} amount={stats.wd.rejSum} count={stats.wd.rej.length} tone="border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" />
               <Split title={t('Payout progress')} a={stats.wd.paidSum} b={stats.wd.openSum} aLabel={t('Paid out')} bLabel={t('In progress')} />
               {!stats.wd.any && empty}
             </div>
             <Link to="/wallet" className="mt-4 inline-block text-sm font-bold text-[var(--gold-text)] hover:underline">{t('Request a payout')} →</Link>
           </section>
 
-          <section className="tm-card mt-6 p-5" aria-labelledby="es-title">
+          <section className="tm-card mt-6 border-t-4 border-t-[var(--gold)] p-5" aria-labelledby="es-title">
             <h2 id="es-title" className="text-lg font-extrabold">{t('Earning analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Sales released to you, or still held in escrow, over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
-              <Row label={t('Released to you')} amount={stats.es.relSum} count={stats.es.rel.length} tone="border-emerald-300 bg-emerald-50 text-emerald-800" />
-              <Row label={t('In escrow')} amount={stats.es.escSum} count={stats.es.esc.length} tone="border-amber-500 bg-amber-100 text-amber-900" />
-              <Row label={t('Refunded to buyer')} amount={stats.es.refSum} count={stats.es.ref.length} tone="border-red-200 bg-red-50 text-red-700" />
+              <Row label={t('Released to you')} amount={stats.es.relSum} count={stats.es.rel.length} tone="border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200" />
+              <Row label={t('In escrow')} amount={stats.es.escSum} count={stats.es.esc.length} tone="border-amber-500 bg-amber-100 text-amber-900 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200" />
+              <Row label={t('Refunded to buyer')} amount={stats.es.refSum} count={stats.es.ref.length} tone="border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" />
               <Split title={t('Sales progress')} a={stats.es.relSum} b={stats.es.escSum} aLabel={t('Released')} bLabel={t('In escrow')} />
               {!stats.es.any && empty}
             </div>
