@@ -25,7 +25,7 @@ function Group({ title, dot, children }: { title: string; dot: string; children:
         <span className={`h-2.5 w-2.5 rounded-full ${dot}`} aria-hidden="true" />
         {title}
       </h2>
-      <ul className="tm-card mt-2 divide-y divide-slate-200 overflow-hidden">{children}</ul>
+      <ul className="mt-2 divide-y divide-slate-200 overflow-hidden rounded-3xl border-2 border-[var(--blue)] bg-white">{children}</ul>
     </section>
   );
 }
@@ -67,8 +67,8 @@ export default function AccountPage() {
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-6">
-      <section className="tm-card overflow-hidden p-6 text-center">
-        <div className="mx-auto grid h-28 w-28 place-items-center rounded-full border-4 border-slate-200 bg-gradient-to-br from-[#D9C46A] to-[#4FD1B5] text-4xl font-extrabold text-slate-900">{initials(user.name)}</div>
+      <section className="overflow-hidden rounded-3xl border-2 border-[var(--blue)] bg-white p-6 text-center shadow-sm">
+        <div className="mx-auto grid h-28 w-28 place-items-center rounded-full border-4 border-slate-200 bg-gradient-to-br from-[#F7D46A] to-[#D49A1B] text-4xl font-extrabold text-slate-900">{initials(user.name)}</div>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight">{user.name}</h1>
         <p className="mx-auto mt-2 inline-block max-w-full truncate rounded-full border border-slate-200 px-4 py-1.5 text-sm text-slate-600">{user.email}</p>
         <p className="mt-3"><Link to="/verify" className="inline-block rounded-full bg-[var(--gold-soft)] px-3 py-1 text-xs font-bold text-[var(--gold-text)]">{idLabel}</Link></p>

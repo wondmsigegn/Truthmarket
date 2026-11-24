@@ -19,8 +19,8 @@ const STATUS_STYLE: Record<WithdrawalRow['status'], string> = {
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: 'main' }) {
   return (
-    <div className={`rounded-2xl border-[1.5px] p-4 ${tone === 'main' ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}>
-      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</p>
+    <div className={`tm-blue-ui rounded-2xl border-2 border-[var(--blue)] p-4 shadow-sm ${tone === 'main' ? 'bg-[var(--blue)] !text-white dark:!text-[#050505]' : 'bg-white'}`}>
+      <p className={`text-[11px] font-bold uppercase tracking-wide ${tone === 'main' ? 'opacity-80' : 'text-slate-500'}`}>{label}</p>
       <p className="mt-1 truncate text-xl font-extrabold tabular-nums sm:text-2xl">{formatETB(value)}</p>
     </div>
   );
@@ -146,7 +146,7 @@ export default function WalletPage() {
           </Link>
         </section>
       ) : (
-        <form onSubmit={submit} className="mt-6 rounded-2xl border-[1.5px] border-slate-900 bg-white p-5" aria-labelledby="wd-title">
+        <form onSubmit={submit} className="mt-6 rounded-2xl border-2 border-[var(--blue)] bg-white p-5" aria-labelledby="wd-title">
           <h2 id="wd-title" className="text-lg font-extrabold">{t('Withdraw money')}</h2>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
