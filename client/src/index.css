@@ -171,7 +171,3 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
 .from-emerald-500 { --tw-gradient-from: #F7D46A; --tw-gradient-to: #D49A1B; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
 .to-sky-600 { --tw-gradient-to: #D49A1B; }
 .from-emerald-500.text-white { color: #1A1405; }
-
-/* readable text on the dark green and red notice boxes */
-.dark .text-emerald-900 { color: #a7f3d0; }
-.dark .text-red-900 { color: #fecaca; }
