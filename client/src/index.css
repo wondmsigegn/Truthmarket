@@ -128,3 +128,46 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
 .tm-fab { background: linear-gradient(135deg, #F7D46A, #D49A1B); color: #1A1405; box-shadow: 0 10px 26px -6px rgb(232 185 60 / .7); }
 .tm-bar { background: #FFFFFF; }
 .dark .tm-bar { background: linear-gradient(180deg, #111B2E, #0B1426); border-color: #25324B; }
+
+/* ------------------------------------------------------------------
+   Black / white / blue / gold palette. Dark mode is true black (not navy) with white text; blue is the
+   secondary colour (links, selected chips, info boxes, focus); gold stays the main action colour
+   (buttons, logo, Sell button). Later rules win over the navy values above.
+   ------------------------------------------------------------------ */
+:root { --blue: #1D4ED8; --blue-soft: #DBEAFE; --blue-text: #1D4ED8; }
+.dark { --blue: #4F8DFF; --blue-soft: rgb(79 141 255 / 0.16); --blue-text: #7DB0FF; }
+
+.dark .bg-white { background-color: #111113; }
+.dark body.bg-white { background-color: #050505; }
+.dark .bg-white\/95 { background-color: rgb(5 5 5 / 0.95); }
+.dark .bg-slate-50, .dark .hover\:bg-slate-50:hover { background-color: #17171a; }
+.dark .bg-slate-100, .dark .hover\:bg-slate-100:hover { background-color: #1d1d21; }
+.dark .bg-slate-200 { background-color: #27272c; }
+.dark .bg-slate-300 { background-color: #37373e; }
+.dark .text-slate-900 { color: #ffffff; }
+.dark .text-slate-700 { color: #dcdce3; }
+.dark .text-slate-600 { color: #bdbdc8; }
+.dark .text-slate-500 { color: #9a9aa6; }
+.dark .border-slate-900, .dark .hover\:border-slate-900:hover, .dark .border-slate-300 { border-color: #3a3a42; }
+.dark .border-slate-200, .dark .divide-slate-200 > :not(:last-child) { border-color: #27272c; }
+.dark .border-slate-100 { border-color: #1d1d21; }
+.dark .ring-slate-200 { --tw-ring-color: #27272c; }
+.dark .tm-card { --tm-line: #27272c; background: linear-gradient(135deg, #111113, #17171b); box-shadow: 0 14px 30px -16px rgb(0 0 0 / .9); }
+.dark .tm-tile { --tm-line: #27272c; background: #0b0b0d; }
+.dark .tm-bar { background: linear-gradient(180deg, #111113, #08080a); border-color: #27272c; }
+
+/* blue = links, selected chips, info boxes, focus */
+.text-blue-600, .text-blue-700, .text-blue-800, .hover\:text-blue-700:hover,
+.dark .text-blue-700, .dark .text-blue-800 { color: var(--blue-text); }
+.bg-blue-50, .bg-blue-100, .dark .bg-blue-50, .dark .bg-blue-100 { background-color: var(--blue-soft); }
+.border-blue-600, .hover\:border-blue-600:hover, .hover\:border-blue-400:hover,
+.dark .border-blue-600, .dark .hover\:border-blue-600:hover, .dark .hover\:border-blue-400:hover { border-color: var(--blue); }
+.accent-blue-600, .dark .accent-blue-600 { accent-color: var(--blue); }
+.focus\:ring-blue-600:focus, .focus-visible\:ring-blue-600:focus-visible { --tw-ring-color: var(--blue); }
+.focus\:border-blue-600:focus { border-color: var(--blue); }
+/* a gold button keeps a gold edge */
+.bg-blue-600.border-blue-600, .dark .bg-blue-600.border-blue-600 { border-color: var(--gold); }
+/* STEP 01 badge blue, STEP 02 and the "List now" button gold */
+.from-emerald-500 { --tw-gradient-from: #F7D46A; --tw-gradient-to: #D49A1B; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.to-sky-600 { --tw-gradient-to: #D49A1B; }
+.from-emerald-500.text-white { color: #1A1405; }
