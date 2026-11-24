@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useI18n } from '../i18n/I18nContext';
 import { api, errorMessage, qs } from '../api';
 import { formatCompact, formatDate, formatETB } from '../lib/format';
 import { orderTotal } from '../lib/money';
@@ -22,6 +23,7 @@ const TABS: { id: Tab; label: string }[] = [
 const btn = 'rounded-lg px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50';
 
 export default function AdminDashboard() {
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>('pending');
   const [stats, setStats] = useState<Record<string, number>>({});
   const [listings, setListings] = useState<Listing[]>([]);
@@ -83,35 +85,35 @@ export default function AdminDashboard() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Admin dashboard</h1>
-      <p className="text-sm text-slate-600">Review new listings, manage inventory and move escrow orders forward.</p>
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Admin dashboard')}</h1>
+      <p className="text-sm text-slate-600">{t('Review new listings, manage inventory and move escrow orders forward.')}</p>
       <Link to="/admin/revenue" className="mt-3 inline-block rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700">
-        Truth Market Commission &amp; Revenue →
+        {t('Truth Market Commission & Revenue')} →
       </Link>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {TABS.filter((t) => t.id !== 'orders' && t.id !== 'identity').map((t) => (
+        {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => (
           <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`rounded-2xl border p-3 text-left transition ${tab === t.id ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-slate-50 hover:border-slate-900'}`}
+            key={tb.id}
+            onClick={() => setTab(tb.id)}
+            className={`rounded-2xl border p-3 text-left transition ${tab === tb.id ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-slate-50 hover:border-slate-900'}`}
           >
-            <span className="block text-2xl font-extrabold tabular-nums">{stats[t.id] ?? 0}</span>
-            <span className="text-xs font-semibold">{t.label}</span>
+            <span className="block text-2xl font-extrabold tabular-nums">{stats[tb.id] ?? 0}</span>
+            <span className="text-xs font-semibold">{t(tb.label)}</span>
           </button>
         ))}
       </div>
 
       <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3" role="tablist">
-        {TABS.map((t) => (
+        {TABS.map((tb) => (
           <button
-            key={t.id}
+            key={tb.id}
             role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-bold ${tab === t.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
+            aria-selected={tab === tb.id}
+            onClick={() => setTab(tb.id)}
+            className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-bold ${tab === tb.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'}`}
           >
-            {t.label}
+            {t(tb.label)}
           </button>
         ))}
       </div>
@@ -121,10 +123,10 @@ export default function AdminDashboard() {
           {error}
         </p>
       )}
-      {loading && <p className="mt-6 text-sm text-slate-500">Loading...</p>}
+      {loading && <p className="mt-6 text-sm text-slate-500">{t('Loading...')}</p>}
 
-      {!loading && tab !== 'orders' && tab !== 'identity' && listings.length === 0 && <p className="mt-10 text-center text-slate-500">Nothing here.</p>}
-      {!loading && tab === 'orders' && orders.length === 0 && <p className="mt-10 text-center text-slate-500">No escrow orders yet.</p>}
+      {!loading && tab !== 'orders' && tab !== 'identity' && listings.length === 0 && <p className="mt-10 text-center text-slate-500">{t('Nothing here.')}</p>}
+      {!loading && tab === 'orders' && orders.length === 0 && <p className="mt-10 text-center text-slate-500">{t('No escrow orders yet.')}</p>}
 
       {tab === 'identity' && <KycReviewPanel />}
 
@@ -140,7 +142,7 @@ export default function AdminDashboard() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`rounded-md px-2 py-0.5 text-xs font-bold ${meta.badge}`}>{meta.label}</span>
                       <h3 className="truncate text-base font-extrabold">{l.title}</h3>
-                      {l.verified && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Verified</span>}
+                      {l.verified && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">{t('Verified')}</span>}
                     </div>
                     <p className="text-sm text-blue-700">{displayHandle(l.platform, l.handle)} · {sellerName(l)} · {formatDate(l.createdAt)}</p>
                     {l.website ? (
@@ -182,38 +184,38 @@ export default function AdminDashboard() {
                       {l.status === 'pending' && (
                         <>
                           <button disabled={busy} onClick={() => setStatus(l, 'active')} className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}>
-                            Approve
+                            {t('Approve')}
                           </button>
                           <button disabled={busy} onClick={() => setStatus(l, 'active', { verified: true })} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
-                            Approve & verify
+                            {t('Approve & verify')}
                           </button>
                           <button disabled={busy} onClick={() => { setRejecting(l._id); setReason(''); }} className={`${btn} border border-red-600 text-red-700 hover:bg-red-50`}>
-                            Reject
+                            {t('Reject')}
                           </button>
                         </>
                       )}
                       {l.status === 'active' && (
                         <>
                           <button disabled={busy} onClick={() => setStatus(l, 'active', { verified: !l.verified })} className={`${btn} border border-slate-900 hover:bg-slate-900 hover:text-white`}>
-                            {l.verified ? 'Remove badge' : 'Mark verified'}
+                            {l.verified ? t('Remove badge') : t('Mark verified')}
                           </button>
                           <button disabled={busy} onClick={() => setStatus(l, 'pending')} className={`${btn} border border-slate-300 hover:bg-slate-100`}>
-                            Unpublish
+                            {t('Unpublish')}
                           </button>
                           <button disabled={busy} onClick={() => setStatus(l, 'sold')} className={`${btn} border border-slate-300 hover:bg-slate-100`}>
-                            Mark sold
+                            {t('Mark sold')}
                           </button>
                         </>
                       )}
                       {l.status === 'rejected' && (
                         <button disabled={busy} onClick={() => setStatus(l, 'pending')} className={`${btn} border border-slate-900 hover:bg-slate-900 hover:text-white`}>
-                          Re-open for review
+                          {t('Re-open for review')}
                         </button>
                       )}
-                      {l.status === 'escrow' && <span className="text-xs font-semibold text-slate-500">Locked by an open escrow order</span>}
+                      {l.status === 'escrow' && <span className="text-xs font-semibold text-slate-500">{t('Locked by an open escrow order')}</span>}
                       {l.status !== 'escrow' && (
                         <button disabled={busy} onClick={() => remove(l)} className={`${btn} text-red-700 hover:bg-red-50`}>
-                          Delete
+                          {t('Delete')}
                         </button>
                       )}
                     </div>
@@ -234,15 +236,15 @@ export default function AdminDashboard() {
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                       maxLength={300}
-                      placeholder="Reason shown to the seller (optional)"
+                      placeholder={t('Reason shown to the seller (optional)')}
                       aria-label="Rejection reason"
                       className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-red-600"
                     />
                     <button type="submit" className={`${btn} bg-red-600 py-2 text-white hover:bg-red-700`}>
-                      Confirm reject
+                      {t('Confirm reject')}
                     </button>
                     <button type="button" onClick={() => setRejecting(null)} className={`${btn} py-2 hover:bg-slate-100`}>
-                      Cancel
+                      {t('Cancel')}
                     </button>
                   </form>
                 )}
@@ -255,7 +257,7 @@ export default function AdminDashboard() {
       {tab === 'orders' && (
         <>
           <p className="mt-4 rounded-lg bg-blue-50 px-3 py-2 text-sm text-slate-700">
-            Payments are confirmed automatically by the Chapa webhook. There is no &quot;mark as paid&quot; button on purpose. You only step in for disputes and refunds.
+            {t('Payments are confirmed automatically by the Chapa webhook. There is no "mark as paid" button on purpose. You only step in for disputes and refunds.')}
           </p>
           <ul className="mt-4 space-y-3">
             {orders.map((o) => {
@@ -294,7 +296,7 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${meta.tone}`}>{meta.label}</span>
+                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${meta.tone}`}>{t(meta.label)}</span>
                       <div className="flex flex-wrap gap-2">
                         {(o.status === 'TRANSFERRED' || o.status === 'DISPUTED') && (
                           <button
@@ -302,7 +304,7 @@ export default function AdminDashboard() {
                             onClick={() => window.confirm('Release the seller share now?') && orderAction(o, 'confirmReceipt')}
                             className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}
                           >
-                            Release to seller
+                            {t('Release to seller')}
                           </button>
                         )}
                         {['FUNDS_HELD_IN_ESCROW', 'TRANSFERRED', 'DISPUTED', 'REFUND_REQUIRED'].includes(o.status) && (
@@ -313,12 +315,12 @@ export default function AdminDashboard() {
                             }
                             className={`${btn} border border-red-600 text-red-700 hover:bg-red-50`}
                           >
-                            {o.status === 'REFUND_REQUIRED' ? 'Mark refunded' : 'Refund buyer'}
+                            {o.status === 'REFUND_REQUIRED' ? t('Mark refunded') : t('Refund buyer')}
                           </button>
                         )}
                         {o.status === 'PENDING_PAYMENT' && (
                           <button disabled={busy} onClick={() => orderAction(o, 'cancel')} className={`${btn} border border-slate-300 hover:bg-slate-100`}>
-                            Cancel unpaid
+                            {t('Cancel unpaid')}
                           </button>
                         )}
                       </div>
