@@ -325,22 +325,22 @@ export default function SellListingPage() {
         <div role="alert" className="mt-5 rounded-2xl border-[1.5px] border-amber-400 bg-amber-100 p-4 text-amber-900">
           {user?.kycStatus === 'flagged' ? (
             <>
-              <p className="font-extrabold">Your account is on hold</p>
-              <p className="mt-1 text-sm">Selling is blocked until our team finishes the identity review. You can still browse and buy.</p>
+              <p className="font-extrabold">{t('Your account is on hold')}</p>
+              <p className="mt-1 text-sm">{t('Selling is blocked until our team finishes the identity review. You can still browse and buy.')}</p>
             </>
           ) : user?.kycStatus === 'pending_review' ? (
             <>
-              <p className="font-extrabold">Your ID is being reviewed</p>
-              <p className="mt-1 text-sm">You can list as soon as the review is finished.</p>
+              <p className="font-extrabold">{t('Your ID is being reviewed')}</p>
+              <p className="mt-1 text-sm">{t('You can list as soon as the review is finished.')}</p>
             </>
           ) : (
             <>
-              <p className="font-extrabold">Verify your identity to sell</p>
+              <p className="font-extrabold">{t('Verify your identity to sell')}</p>
               <p className="mt-1 text-sm">
-                Every seller shows a National ID, confirms the phone number linked to it and enters an SMS code. This protects buyers from fraud.
+                {t('Every seller shows a National ID, confirms the phone number linked to it and enters an SMS code. This protects buyers from fraud.')}
               </p>
               <Link to="/verify" className="mt-3 inline-block rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">
-                {user?.kycStatus === 'none' ? 'Start verification' : 'Continue verification'}
+                {user?.kycStatus === 'none' ? t('Start verification') : t('Continue verification')}
               </Link>
             </>
           )}
@@ -356,7 +356,7 @@ export default function SellListingPage() {
                 <input type="radio" name="platform" value={p} checked={f.platform === p} onChange={() => pickPlatform(p)} className="sr-only" />
                 <span className="flex flex-col items-center gap-1.5">
                   <PlatformIcon platform={p} />
-                  {PLATFORM_META[p].label}
+                  {t(PLATFORM_META[p].label)}
                 </span>
               </label>
             ))}
@@ -369,7 +369,7 @@ export default function SellListingPage() {
               <h2 className="text-sm font-extrabold uppercase tracking-wide">{t('Channel information')}</h2>
               <p className="text-xs text-slate-600">{t('Paste your link, add a picture and the details buyers need')}</p>
             </div>
-            <span className="shrink-0 rounded-full border border-blue-600 px-3 py-1 text-xs font-extrabold tracking-widest text-blue-700">STEP 01</span>
+            <span className="shrink-0 rounded-full border border-blue-600 px-3 py-1 text-xs font-extrabold tracking-widest text-blue-700">{t('STEP 01')}</span>
           </div>
         <section className="rounded-2xl border border-slate-300 bg-slate-50 p-4">
           <label className="text-sm font-bold">
@@ -422,7 +422,7 @@ export default function SellListingPage() {
         <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:gap-4">
           <label className="text-sm font-bold col-span-2">
             {isSite ? t('Website or app name') : t('Listing title')}
-            <input className={field} value={f.title} onChange={(e) => set('title', e.target.value)} maxLength={120} required placeholder={isSite ? 'e.g. Addis Jobs Board' : 'e.g. Addis News Daily'} />
+            <input className={field} value={f.title} onChange={(e) => set('title', e.target.value)} maxLength={120} required placeholder={isSite ? t('e.g. Addis Jobs Board') : t('e.g. Addis News Daily')} />
           </label>
 
           {isSite ? (
@@ -441,9 +441,9 @@ export default function SellListingPage() {
             <label className="text-sm font-bold">
               {t('Type of site')}
               <select className={field} value={f.siteType} onChange={(e) => set('siteType', e.target.value as SiteType)}>
-                {SITE_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {SITE_TYPE_LABEL[t]}
+                {SITE_TYPES.map((st) => (
+                  <option key={st} value={st}>
+                    {t(SITE_TYPE_LABEL[st])}
                   </option>
                 ))}
               </select>
@@ -455,7 +455,7 @@ export default function SellListingPage() {
             <select className={`${field} capitalize`} value={f.category} onChange={(e) => set('category', e.target.value)}>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {t(c.charAt(0).toUpperCase() + c.slice(1))}
                 </option>
               ))}
             </select>
@@ -525,7 +525,7 @@ export default function SellListingPage() {
                       }
                     }}
                     onBlur={() => addTech(techInput)}
-                    placeholder={f.techStack.length ? 'Add more' : 'Type a technology and press Enter'}
+                    placeholder={f.techStack.length ? t('Add more') : t('Type a technology and press Enter')}
                     maxLength={30}
                     className="min-w-[10rem] flex-1 bg-transparent px-1 py-1 text-sm font-normal outline-none"
                   />
@@ -544,15 +544,15 @@ export default function SellListingPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-sm font-bold">
                     Domain registrar
-                    <input className={field} value={f.domainRegistrar} onChange={(e) => set('domainRegistrar', e.target.value)} maxLength={60} placeholder="e.g. Namecheap, GoDaddy" />
+                    <input className={field} value={f.domainRegistrar} onChange={(e) => set('domainRegistrar', e.target.value)} maxLength={60} placeholder={t('e.g. Namecheap, GoDaddy')} />
                   </label>
                   <label className="text-sm font-bold">
                     Hosting provider
-                    <input className={field} value={f.hostingProvider} onChange={(e) => set('hostingProvider', e.target.value)} maxLength={60} placeholder="e.g. Vercel, Hostinger, DigitalOcean" />
+                    <input className={field} value={f.hostingProvider} onChange={(e) => set('hostingProvider', e.target.value)} maxLength={60} placeholder={t('e.g. Vercel, Hostinger, DigitalOcean')} />
                   </label>
                   <label className="text-sm font-bold col-span-2">
                     How will hosting, DNS and server access be handed over?
-                    <textarea className={field} rows={2} maxLength={500} value={f.hostingNotes} onChange={(e) => set('hostingNotes', e.target.value)} placeholder="e.g. I will transfer the Vercel project and the MongoDB Atlas cluster to your accounts and push the domain with the auth code." />
+                    <textarea className={field} rows={2} maxLength={500} value={f.hostingNotes} onChange={(e) => set('hostingNotes', e.target.value)} placeholder={t('e.g. I will transfer the Vercel project and the MongoDB Atlas cluster to your accounts and push the domain with the auth code.')} />
                   </label>
                 </div>
               </fieldset>
@@ -587,7 +587,7 @@ export default function SellListingPage() {
 
           <label className="text-sm font-bold col-span-2">
             {t('Description')}
-            <textarea className={field} rows={3} maxLength={2000} value={f.description} onChange={(e) => set('description', e.target.value)} placeholder={isSite ? 'What the site does, who uses it, how it earns, what is included in the sale.' : 'Audience, content style, countries, anything a buyer should know.'} />
+            <textarea className={field} rows={3} maxLength={2000} value={f.description} onChange={(e) => set('description', e.target.value)} placeholder={t(isSite ? 'What the site does, who uses it, how it earns, what is included in the sale.' : 'Audience, content style, countries, anything a buyer should know.')} />
           </label>
         </div>
 
@@ -598,8 +598,8 @@ export default function SellListingPage() {
               <label key={m} className={`flex cursor-pointer gap-2 rounded-xl border p-2.5 transition sm:gap-3 sm:p-3 ${f.transferMethods.includes(m) ? 'border-blue-600 bg-blue-50' : 'border-slate-300 hover:border-blue-400'}`}>
                 <input type="checkbox" checked={f.transferMethods.includes(m)} onChange={() => toggleMethod(m)} className="mt-1 h-4 w-4 shrink-0 accent-blue-600" />
                 <span>
-                  <span className="block text-sm font-bold">{TRANSFER_META[m].label}</span>
-                  <span className="hidden text-xs text-slate-600 sm:block">{TRANSFER_META[m].hint}</span>
+                  <span className="block text-sm font-bold">{t(TRANSFER_META[m].label)}</span>
+                  <span className="hidden text-xs text-slate-600 sm:block">{t(TRANSFER_META[m].hint)}</span>
                 </span>
               </label>
             ))}
@@ -610,7 +610,7 @@ export default function SellListingPage() {
 
         <div className="flex items-center justify-between gap-3 px-1">
           <h2 className="text-sm font-extrabold uppercase tracking-wide">{t('Pricing details')}</h2>
-          <span className="shrink-0 rounded-full border border-emerald-600 px-3 py-1 text-xs font-extrabold tracking-widest text-emerald-700">STEP 02</span>
+          <span className="shrink-0 rounded-full border border-emerald-600 px-3 py-1 text-xs font-extrabold tracking-widest text-emerald-700">{t('STEP 02')}</span>
         </div>
         <section aria-labelledby="price-h" className="rounded-2xl border-[1.5px] border-slate-900 bg-slate-50 p-4">
           <h2 id="price-h" className="text-sm font-bold">
@@ -618,17 +618,17 @@ export default function SellListingPage() {
           </h2>
           {estimate ? (
             <div className="mt-2 rounded-xl bg-white p-3 ring-1 ring-slate-200">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Estimated market value</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('Estimated market value')}</p>
               <p className="text-xl font-extrabold tabular-nums">
                 {formatETB(estimate.low)} - {formatETB(estimate.high)}
               </p>
               <button type="button" onClick={() => set('priceETB', String(estimate.mid))} className="mt-1 text-sm font-bold text-blue-700 hover:underline">
-                Use {formatETB(estimate.mid)}
+                {t('Use')} {formatETB(estimate.mid)}
               </button>
-              <p className="mt-1 text-xs text-slate-500">{isSite ? 'Based on monthly revenue, traffic, domain age and whether the source code is included. It is a guide, not a guarantee.' : 'Based on audience size, engagement, average views, age and monetization. It is a guide, not a guarantee.'}</p>
+              <p className="mt-1 text-xs text-slate-500">{t(isSite ? 'Based on monthly revenue, traffic, domain age and whether the source code is included. It is a guide, not a guarantee.' : 'Based on audience size, engagement, average views, age and monetization. It is a guide, not a guarantee.')}</p>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-slate-500">{isSite ? 'Enter your monthly visits or revenue to see an estimated price.' : 'Enter your audience size to see an estimated price.'}</p>
+            <p className="mt-2 text-sm text-slate-500">{t(isSite ? 'Enter your monthly visits or revenue to see an estimated price.' : 'Enter your audience size to see an estimated price.')}</p>
           )}
           <label className="mt-3 block text-sm font-bold">
             {t('The amount you want to receive (ETB)')}
