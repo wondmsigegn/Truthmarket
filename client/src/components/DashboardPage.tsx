@@ -18,10 +18,10 @@ function Icon({ d }: { d: string }) {
 
 function Tile({ label, value, icon }: { label: string; value: ReactNode; icon: string }) {
   return (
-    <div className="tm-card tm-gold-card border-2 border-[var(--gold)] p-4">
+    <div className="tm-card tm-gold-card tm-blue border-2 border-[var(--blue)] p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-bold uppercase leading-tight tracking-wide text-slate-600">{label}</p>
-        <span className="text-[var(--gold-text)]"><Icon d={icon} /></span>
+        <span className="text-[var(--blue-text)]"><Icon d={icon} /></span>
       </div>
       <p className="mt-2 truncate text-2xl font-extrabold tabular-nums">{value}</p>
     </div>
@@ -30,12 +30,12 @@ function Tile({ label, value, icon }: { label: string; value: ReactNode; icon: s
 
 function Row({ label, amount, count, tone }: { label: string; amount: number; count: number; tone: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--gold)] px-4 py-3">
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--blue)] px-4 py-3">
       <div className="min-w-0">
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>{label}</span>
         <p className="mt-1 truncate text-xl font-extrabold tabular-nums">{formatETB(amount)}</p>
       </div>
-      <span className="grid h-9 min-w-9 place-items-center rounded-full border border-[var(--gold)] px-2 text-base font-extrabold tabular-nums text-[var(--gold-text)]">{count}</span>
+      <span className="grid h-9 min-w-9 place-items-center rounded-full border border-[var(--blue)] px-2 text-base font-extrabold tabular-nums text-[var(--blue-text)]">{count}</span>
     </div>
   );
 }
@@ -126,7 +126,7 @@ export default function DashboardPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-        {t('Welcome back,')} <span className="text-[var(--gold-text)]">{first}</span>
+        {t('Welcome back,')} <span className="text-[var(--blue-text)]">{first}</span>
       </h1>
       <p className="text-sm text-slate-600">{t('Your sales, payouts and activity in one place.')}</p>
 
@@ -143,10 +143,10 @@ export default function DashboardPage() {
             <Tile label={t('Sold accounts')} value={stats.sold} icon="M5 12.5l4.5 4.5L19 7.5" />
             <Tile label={t('Total listings')} value={stats.total} icon="M4 6h16M4 12h16M4 18h10" />
           </div>
-          <Link to="/wallet" className="mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-[var(--gold)] bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] px-5 text-base font-extrabold text-[#1A1405]">{t('Request a payout')}</Link>
+          <Link to="/wallet" className="mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-base font-extrabold text-white dark:text-[#050505]">{t('Request a payout')}</Link>
 
-          <section className="tm-card mt-6 border-2 border-[var(--gold)] p-5" aria-labelledby="wd-title">
-            <h2 id="wd-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--gold-text)]">{t('Withdrawal analytics')}</h2>
+          <section className="tm-card mt-6 border-2 border-[var(--blue)] p-5" aria-labelledby="wd-title">
+            <h2 id="wd-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Withdrawal analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Your payout requests over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
               <Row label={t('Paid out')} amount={stats.wd.paidSum} count={stats.wd.paid.length} tone="border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200" />
@@ -155,11 +155,11 @@ export default function DashboardPage() {
               <Split title={t('Payout progress')} a={stats.wd.paidSum} b={stats.wd.openSum} aLabel={t('Paid out')} bLabel={t('In progress')} />
               {!stats.wd.any && empty}
             </div>
-            <Link to="/wallet" className="mt-4 inline-block text-sm font-bold text-[var(--gold-text)] hover:underline">{t('Request a payout')} →</Link>
+            <Link to="/wallet" className="mt-4 inline-block text-sm font-bold text-[var(--blue-text)] hover:underline">{t('Request a payout')} →</Link>
           </section>
 
-          <section className="tm-card mt-6 border-2 border-[var(--gold)] p-5" aria-labelledby="es-title">
-            <h2 id="es-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--gold-text)]">{t('Earning analytics')}</h2>
+          <section className="tm-card mt-6 border-2 border-[var(--blue)] p-5" aria-labelledby="es-title">
+            <h2 id="es-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Earning analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Sales released to you, or still held in escrow, over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
               <Row label={t('Released to you')} amount={stats.es.relSum} count={stats.es.rel.length} tone="border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200" />

@@ -95,7 +95,7 @@ export default function AdminDashboard() {
     <main className="mx-auto w-full max-w-6xl px-4 py-8">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Admin dashboard')}</h1>
       <p className="text-sm text-slate-600">{t('Review new listings, manage inventory and move escrow orders forward.')}</p>
-      <Link to="/admin/revenue" className="mt-3 inline-flex min-h-11 items-center rounded-2xl border border-[var(--gold)] bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] px-5 text-sm font-extrabold text-[#1A1405]">
+      <Link to="/admin/revenue" className="mt-3 inline-flex min-h-11 items-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-sm font-extrabold text-white dark:text-[#050505]">
         {t('Truth Market Commission & Revenue')} →
       </Link>
 
@@ -104,11 +104,11 @@ export default function AdminDashboard() {
           <button
             key={tb.id}
             onClick={() => setTab(tb.id)}
-            className={`tm-card tm-gold-card rounded-2xl border-2 border-[var(--gold)] p-3.5 text-left transition ${tab === tb.id ? '!bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] !text-[#1A1405]' : ''}`}
+            className={`tm-card tm-gold-card tm-blue rounded-2xl border-2 border-[var(--blue)] p-3.5 text-left transition ${tab === tb.id ? '!bg-[var(--blue)] !text-white dark:!text-[#050505]' : ''}`}
           >
             <span className="flex items-start justify-between gap-2">
               <span className="text-[11px] font-bold uppercase leading-tight tracking-wide opacity-80">{t(tb.label)}</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={tab === tb.id ? '' : 'text-[var(--gold-text)]'}><path d={TAB_ICON[tb.id] ?? 'M4 6h16M4 12h16M4 18h10'} /></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={tab === tb.id ? '' : 'text-[var(--blue-text)]'}><path d={TAB_ICON[tb.id] ?? 'M4 6h16M4 12h16M4 18h10'} /></svg>
             </span>
             <span className="mt-2 block text-3xl font-extrabold tabular-nums">{stats[tb.id] ?? 0}</span>
           </button>
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
             role="tab"
             aria-selected={tab === tb.id}
             onClick={() => setTab(tb.id)}
-            className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-bold ${tab === tb.id ? 'border-[var(--gold)] bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] text-[#1A1405]' : 'border-transparent hover:border-[var(--gold)]'}`}
+            className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-bold ${tab === tb.id ? 'border-[var(--blue)] bg-[var(--blue)] text-white dark:text-[#050505]' : 'border-transparent hover:border-[var(--blue)]'}`}
           >
             {t(tb.label)}
           </button>
