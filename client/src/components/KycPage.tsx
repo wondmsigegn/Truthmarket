@@ -198,7 +198,7 @@ export default function KycPage() {
       )}
 
       {kyc.status === 'rejected' && (
-        <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:text-red-200">
           <strong>{t('Your last submission was not accepted.')}</strong> {kyc.rejectionReason} {t('Please submit it again.')}
         </p>
       )}
@@ -297,7 +297,7 @@ export default function KycPage() {
       {kyc.status === 'verified' && (
         <section className="mt-6 rounded-2xl border border-emerald-300 bg-emerald-50 p-5">
           <h2 className="text-lg font-extrabold text-emerald-800">{t('You are verified')}</h2>
-          <p className="mt-1 text-sm text-emerald-900">{t('You can now create listings and hand over accounts. Your phone number must stay the same as the one linked to your ID.')}</p>
+          <p className="mt-1 text-sm text-emerald-900 dark:text-emerald-200">{t('You can now create listings and hand over accounts. Your phone number must stay the same as the one linked to your ID.')}</p>
           <Link to="/sell" className="mt-3 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700">{t('Sell a channel or website')}</Link>
         </section>
       )}

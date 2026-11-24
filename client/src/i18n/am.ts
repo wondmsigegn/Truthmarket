@@ -707,4 +707,6 @@ export const AM: Record<string, string> = {
   'You can now create listings and hand over accounts. Your phone number must stay the same as the one linked to your ID.': 'አሁን ዝርዝሮችን መፍጠር እና አካውንቶችን ማስረከብ ይችላሉ። ስልክ ቁጥርዎ ከመታወቂያዎ ጋር ከተያያዘው ጋር ተመሳሳይ ሆኖ መቆየት አለበት።',
   'Sell a channel or website': 'ቻናል ወይም ድር ጣቢያ ይሽጡ',
   'The identity details did not pass an automatic check (for example the phone numbers did not match, the ID is already used, or too many wrong codes were entered). Selling is blocked until our team reviews your account. You can still browse and buy.': 'የማንነት መረጃው አውቶማቲክ ፍተሻውን አላለፈም (ለምሳሌ ስልክ ቁጥሮቹ አልተመሳሰሉም፣ መታወቂያው ቀድሞ ጥቅም ላይ ውሏል፣ ወይም ብዙ የተሳሳቱ ኮዶች ገብተዋል)። ቡድናችን አካውንትዎን እስኪገመግም መሸጥ ተዘግቷል። አሁንም ማየት እና መግዛት ይችላሉ።',
+  'Purchases and sales protected by escrow. Payments are confirmed automatically by Chapa.': 'ግዢዎች እና ሽያጮች በኢስክሮ የተጠበቁ ናቸው። ክፍያዎች በChapa በራስ-ሰር ይረጋገጣሉ።',
+  'Please wait...': 'እባክዎ ይጠብቁ...',
 };
