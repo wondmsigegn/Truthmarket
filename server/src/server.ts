@@ -7,6 +7,7 @@ import { assertKycConfig, assertPaymentConfig, assertProductionConfig, config, p
 import { apiSecurityHeaders, sanitizeRequest } from './middleware/sanitize';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import adminRoutes from './routes/adminRoutes';
+import visitRoutes from './routes/visitRoutes';
 import assistantRoutes from './routes/assistantRoutes';
 import authRoutes from './routes/authRoutes';
 import disputeRoutes from './routes/disputeRoutes';
@@ -84,6 +85,7 @@ app.get('/api/config', async (_req, res, next) => {
     next(e);
   }
 });
+app.use('/api/visit', visitRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/assistant', assistantRoutes);
 app.use('/api/listings', listingRoutes);

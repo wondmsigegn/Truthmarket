@@ -3,9 +3,9 @@ import { api, errorMessage } from '../api';
 import { useI18n } from '../i18n/I18nContext';
 import { formatCompact, formatETB } from '../lib/format';
 
-interface Month { month: string; newUsers: number; listingsCreated: number; accountsSold: number; salesETB: number; profitETB: number; refundedETB: number }
+interface Month { month: string; newUsers: number; listingsCreated: number; accountsSold: number; salesETB: number; profitETB: number; refundedETB: number; visitors: number }
 interface Part { key: string; count: number }
-interface Analytics { months: Month[]; listingStatus: Part[]; listingPlatform: Part[]; orderStatus: Part[] }
+interface Analytics { months: Month[]; listingStatus: Part[]; listingPlatform: Part[]; orderStatus: Part[]; trackingSince: string | null }
 
 function Bars({ title, data, pick, color, money }: { title: string; data: Month[]; pick: (m: Month) => number; color: string; money?: boolean }) {
   const max = Math.max(1, ...data.map(pick));
@@ -89,11 +89,9 @@ export default function AdminAnalytics() {
         <Share title={t('Listings by status')} parts={data.listingStatus} label={(k) => t(cap(k))} />
         <Share title={t('Listings by platform')} parts={data.listingPlatform} label={(k) => t(cap(k))} />
         <Share title={t('Order results')} parts={data.orderStatus} label={(k) => t(cap(k))} />
-        <section className="tm-blue-ui rounded-3xl border-2 border-dashed border-[var(--blue)] bg-white p-4 shadow-sm">
-          <h3 className="text-sm font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Website visitors')}</h3>
-          <p className="mt-3 text-sm text-slate-600">{t('Visitors are not tracked yet, so no number is shown.')}</p>
-        </section>
+        <Bars title={t('Website visitors')} data={m} pick={(x) => x.visitors} color="#4F8DFF" />
       </div>
+      <p className="mt-2 text-xs text-slate-500">{t('Visitors per month (unique per day).')} {data.trackingSince ? `${t('Counting started on')} ${data.trackingSince}.` : t('Counting starts with the first visit; earlier months show 0.')}</p>
     </section>
   );
 }

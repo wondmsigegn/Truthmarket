@@ -31,6 +31,7 @@ import AccountPage from './components/AccountPage';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import { useAppConfig } from './lib/config';
 import SellListingPage from './components/SellListingPage';
+import VisitTracker from './components/VisitTracker';
 
 function Guard({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
   const { user, loading } = useAuth();
@@ -46,6 +47,7 @@ function Layout() {
   const { t } = useI18n();
   return (
     <div className="flex min-h-screen flex-col">
+      <VisitTracker />
       {paymentsMode === 'demo' && (
         <p role="status" className="bg-red-100 px-3 py-1.5 text-center text-xs font-bold text-red-900">
           {t('DEMO MODE: no payment provider is connected. Payments are switched off and nothing is charged or paid out.')}
