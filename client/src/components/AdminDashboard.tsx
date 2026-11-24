@@ -122,7 +122,7 @@ export default function AdminDashboard() {
             role="tab"
             aria-selected={tab === tb.id}
             onClick={() => setTab(tb.id)}
-            className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-bold ${tab === tb.id ? 'border-[var(--blue)] bg-[var(--blue)] text-white dark:text-[#050505]' : 'border-transparent hover:border-[var(--blue)]'}`}
+            className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-bold ${tab === tb.id ? 'border-[var(--blue)] bg-[var(--blue)] !text-white dark:!text-[#050505]' : 'border-transparent hover:border-[var(--blue)]'}`}
           >
             {t(tb.label)}
           </button>
