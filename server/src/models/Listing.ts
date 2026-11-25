@@ -80,6 +80,9 @@ const listingSchema = new Schema(
     proofClaimedAt: Date,
     approvedAt: Date,
     soldAt: Date,
+    /** Set by an admin only. Featured active listings are shown first in the marketplace with a gold badge. */
+    featured: { type: Boolean, default: false },
+    featuredAt: Date,
   },
   { timestamps: true },
 );
@@ -99,6 +102,7 @@ listingSchema.index({ status: 1, engagementRate: -1 });
 listingSchema.index({ status: 1, platform: 1, 'website.monthlyVisits': -1 });
 listingSchema.index({ status: 1, platform: 1, 'website.monthlyRevenueETB': -1 });
 listingSchema.index({ status: 1, 'website.siteType': 1 });
+listingSchema.index({ status: 1, featured: -1, createdAt: -1 });
 // Seller dashboards and duplicate checks.
 listingSchema.index({ seller: 1, status: 1 });
 listingSchema.index({ platform: 1, handle: 1 });

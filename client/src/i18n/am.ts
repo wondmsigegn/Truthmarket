@@ -738,4 +738,7 @@ export const AM: Record<string, string> = {
   'Visitors per month (unique per day).': 'ጎብኚዎች በወር (በቀን ልዩ)።',
   'Counting started on': 'ቆጠራ የጀመረው',
   'Counting starts with the first visit; earlier months show 0.': 'ቆጠራ በመጀመሪያው ጉብኝት ይጀምራል፤ ቀደም ያሉ ወራት 0 ያሳያሉ።',
+  'Featured': 'ተመራጭ',
+  'Feature': 'ተመራጭ አድርግ',
+  'Remove from featured': 'ከተመራጮች አውጣ',
 };

@@ -158,6 +158,7 @@ export interface Listing {
   ageMonths: number;
   monetized: boolean;
   verified: boolean;
+  featured?: boolean;
   priceETB: number;
   /** Only present when platform is 'website'. Social metrics above are 0 for websites. */
   website?: WebsiteDetails;

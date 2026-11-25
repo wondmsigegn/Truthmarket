@@ -11,6 +11,7 @@ import {
 import { User } from '../models/User';
 import { grossBoundsFromBuyerTotal, grossForNet } from '../services/money';
 import { shapeListingPrice } from '../services/pricing';
+import { audit } from '../services/audit';
 import { sendTelegramToAdmins } from '../services/notify';
 import { fetchTelegramChannel, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
 import { decodeJpegDataUrl, faviconUrl } from '../services/photo';
@@ -28,6 +29,7 @@ const listQuery = z.object({
   tech: z.string().trim().min(1).max(30).optional(),
   minTraffic: z.coerce.number().min(0).optional(),
   verified: z.enum(['true', 'false']).optional(),
+  featured: z.enum(['true', 'false']).optional(),
   search: z.string().trim().max(100).optional(),
   status: z.enum(STATUSES).optional(),
   mine: z.enum(['true', 'false']).optional(),
@@ -184,6 +186,7 @@ export const getListings = asyncHandler(async (req: Request, res: Response) => {
   if (q.platform) filter.platform = q.platform;
   if (q.category) filter.category = q.category;
   if (q.verified) filter.verified = q.verified === 'true';
+  if (q.featured) filter.featured = q.featured === 'true';
   if (q.minSubscribers !== undefined) filter.subscribers = { $gte: q.minSubscribers };
   if (q.siteType) filter['website.siteType'] = q.siteType;
   if (q.tech) filter['website.techStack'] = new RegExp(`^${escapeRegex(q.tech)}$`, 'i');
@@ -208,7 +211,9 @@ export const getListings = asyncHandler(async (req: Request, res: Response) => {
     traffic: { 'website.monthlyVisits': -1 },
     revenue: { 'website.monthlyRevenueETB': -1 },
   } as const;
-  const sort: Record<string, 1 | -1 | { $meta: 'textScore' }> = { ...sortMap[q.sort] };
+  // Featured listings come first in the default (newest) view; any other sort the visitor chooses is respected as is.
+  const featuredFirst = q.sort === 'newest' && !q.search && q.mine !== 'true' && q.saved !== 'true';
+  const sort: Record<string, 1 | -1 | { $meta: 'textScore' }> = featuredFirst ? { featured: -1, createdAt: -1 } : { ...sortMap[q.sort] };
   if (q.search && q.sort === 'newest') {
     delete sort.createdAt;
     sort.score = { $meta: 'textScore' };
@@ -422,6 +427,10 @@ export const updateListingStatus = asyncHandler(async (req: Request, res: Respon
   }
 
   current.status = body.status;
+  if (body.status !== 'active' && current.featured) {
+    current.featured = false; // a listing that is no longer on sale cannot stay featured
+    current.featuredAt = undefined;
+  }
   if (body.verified !== undefined) current.verified = body.verified;
   if (body.status === 'active' && !current.approvedAt) current.approvedAt = new Date();
   if (body.status === 'sold') current.soldAt = new Date();
@@ -429,6 +438,29 @@ export const updateListingStatus = asyncHandler(async (req: Request, res: Respon
   else current.rejectionReason = undefined;
   await current.save();
 
+  res.json({ listing: current });
+});
+
+const featuredSchema = z.object({ featured: z.boolean() });
+const MAX_FEATURED = 6;
+
+/** PATCH /api/listings/:id/featured (admin) { featured } - only an active listing can be featured; at most 6 at a time so the row stays meaningful. */
+export const setFeatured = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!isValidObjectId(id)) throw new ApiError(400, 'Invalid listing id');
+  const { featured } = featuredSchema.parse(req.body);
+  const current = await Listing.findById(id);
+  if (!current) throw new ApiError(404, 'Listing not found');
+  if (featured) {
+    if (current.status !== 'active') throw new ApiError(409, 'Only an active listing can be featured');
+    if (!current.featured && (await Listing.countDocuments({ featured: true, status: 'active' })) >= MAX_FEATURED) {
+      throw new ApiError(409, `At most ${MAX_FEATURED} listings can be featured at once. Remove one first.`);
+    }
+  }
+  current.featured = featured;
+  current.featuredAt = featured ? new Date() : undefined;
+  await current.save();
+  await audit(req, { action: featured ? 'listing.feature' : 'listing.unfeature', targetType: 'listing', targetId: String(current._id), summary: current.title });
   res.json({ listing: current });
 });
 

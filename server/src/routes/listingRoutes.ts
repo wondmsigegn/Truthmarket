@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import {
-  claimProof, createListing, deleteListing, getProof, getListing, getListings, getAvatar, getStats, lookupLink, updateListingStatus,
+  claimProof, createListing, deleteListing, getProof, getListing, getListings, getAvatar, getStats, lookupLink, setFeatured, updateListingStatus,
 } from '../controllers/listingController';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/auth';
 import { requireKyc } from '../middleware/kycMiddleware';
@@ -20,6 +20,7 @@ const lookupLimit = rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: tr
 router.post('/lookup', requireAuth, requireKyc, lookupLimit, lookupLink);
 router.post('/', requireAuth, requireKyc, createListing);
 router.patch('/:id/status', requireAuth, requireAdmin, updateListingStatus);
+router.patch('/:id/featured', requireAuth, requireAdmin, setFeatured);
 router.delete('/:id', requireAuth, requireAdmin, deleteListing);
 
 export default router;

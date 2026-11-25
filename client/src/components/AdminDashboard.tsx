@@ -157,6 +157,7 @@ export default function AdminDashboard() {
                       <span className={`rounded-md px-2 py-0.5 text-xs font-bold ${meta.badge}`}>{meta.label}</span>
                       <h3 className="truncate text-base font-extrabold">{l.title}</h3>
                       {l.verified && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">{t('Verified')}</span>}
+                      {l.featured && <span className="rounded-full bg-[rgb(232_185_60/0.25)] px-2 py-0.5 text-xs font-bold text-[#8a6410] dark:text-[#E8B93C]">{'★ '}{t('Featured')}</span>}
                     </div>
                     <p className="text-sm text-blue-700">{displayHandle(l.platform, l.handle)} · {sellerName(l)} · {formatDate(l.createdAt)}</p>
                     {l.website ? (
@@ -212,6 +213,9 @@ export default function AdminDashboard() {
                         <>
                           <button disabled={busy} onClick={() => setStatus(l, 'active', { verified: !l.verified })} className={`${btn} border border-slate-900 hover:bg-slate-900 hover:text-white`}>
                             {l.verified ? t('Remove badge') : t('Mark verified')}
+                          </button>
+                          <button disabled={busy} onClick={() => run(l._id, () => api(`/listings/${l._id}/featured`, { method: 'PATCH', body: { featured: !l.featured } }))} className={`${btn} border border-[var(--blue)] text-[var(--blue-text)] hover:bg-[var(--blue-soft)]`}>
+                            {l.featured ? t('Remove from featured') : t('Feature')}
                           </button>
                           <button disabled={busy} onClick={() => setStatus(l, 'pending')} className={`${btn} border border-slate-300 hover:bg-slate-100`}>
                             {t('Unpublish')}
