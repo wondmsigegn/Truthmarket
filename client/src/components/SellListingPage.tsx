@@ -368,7 +368,7 @@ export default function SellListingPage() {
 
       <form onSubmit={submit} className="mt-6 space-y-6" noValidate>
         <ol className="grid grid-cols-3 gap-2" aria-label={t('Steps')}>
-          {[t('Channel info'), t('Pricing'), t('Confirm')].map((label, i) => (
+          {[t('Details'), t('Pricing'), t('Confirm')].map((label, i) => (
             <li key={label}>
               <button
                 type="button"
