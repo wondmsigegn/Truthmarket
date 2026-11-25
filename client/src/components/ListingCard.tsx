@@ -94,6 +94,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
           <Avatar listing={listing} gradient={theme.action} size="h-12 w-12" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
+              {listing.featured && <span className="shrink-0 rounded bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] px-1 py-0.5 text-[9px] font-extrabold text-[#1A1405]">{'★ '}{t('Featured')}</span>}
               {isNew && <span className="shrink-0 rounded bg-blue-600 px-1 py-0.5 text-[9px] font-extrabold text-white">{t('NEW')}</span>}
               <Link to={`/listing/${listing._id}`} className="min-w-0 truncate text-sm font-extrabold hover:underline">{displayHandle(listing.platform, listing.handle)}</Link>
               {listing.verified && (
