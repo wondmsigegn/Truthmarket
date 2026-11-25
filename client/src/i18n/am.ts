@@ -741,4 +741,9 @@ export const AM: Record<string, string> = {
   'Featured': 'ተመራጭ',
   'Feature': 'ተመራጭ አድርግ',
   'Remove from featured': 'ከተመራጮች አውጣ',
+  'Steps': 'ደረጃዎች',
+  'Channel info': 'የቻናል መረጃ',
+  'Pricing': 'ዋጋ',
+  'Confirm': 'ማረጋገጫ',
+  'Back': 'ተመለስ',
 };

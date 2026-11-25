@@ -116,6 +116,7 @@ export default function SellListingPage() {
   const [linkAvatar, setLinkAvatar] = useState('');
   const [photo, setPhoto] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [stage, setStage] = useState(1);
   const [photoMsg, setPhotoMsg] = useState('');
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
@@ -210,6 +211,24 @@ export default function SellListingPage() {
     }
   }
 
+  function goStage(n: number) {
+    setError('');
+    setStage(n);
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* ignore */ }
+  }
+  function nextFrom(n: number) {
+    setError('');
+    if (n === 1) {
+      if (isSite) {
+        if (!f.url.trim()) return setError('Enter the website address, for example example.com.');
+        if (f.techStack.length === 0) return setError('Add at least one technology used to build the site.');
+        if (f.monthlyVisits === '') return setError('Enter the monthly visits (use 0 if the site is new).');
+      }
+      if (f.transferMethods.length === 0) return setError('Choose at least one transfer method.');
+    }
+    if (n === 2 && !(price >= 100)) return setError('Enter an asking price of at least 100 ETB.');
+    goStage(n + 1);
+  }
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
@@ -348,6 +367,23 @@ export default function SellListingPage() {
       )}
 
       <form onSubmit={submit} className="mt-6 space-y-6" noValidate>
+        <ol className="grid grid-cols-3 gap-2" aria-label={t('Steps')}>
+          {[t('Channel info'), t('Pricing'), t('Confirm')].map((label, i) => (
+            <li key={label}>
+              <button
+                type="button"
+                disabled={i + 1 > stage}
+                onClick={() => goStage(i + 1)}
+                aria-current={stage === i + 1 ? 'step' : undefined}
+                className={`flex w-full items-center justify-center gap-2 rounded-2xl border-2 px-2 py-2.5 text-xs font-extrabold transition sm:text-sm ${stage === i + 1 ? 'border-[var(--blue)] bg-[var(--blue)] !text-white dark:!text-[#050505]' : 'border-slate-200 bg-white text-slate-500'}`}
+              >
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--gold)] text-xs text-[var(--gold-ink)]">{stage > i + 1 ? '✓' : i + 1}</span>
+                <span className="truncate">{label}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div className={stage === 1 ? 'space-y-6' : 'hidden'}>
         <fieldset className="tm-step rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <legend className="text-xs font-extrabold uppercase tracking-widest text-slate-500">{t('Select platform')}</legend>
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -608,6 +644,9 @@ export default function SellListingPage() {
 
         </section>
 
+        <button type="button" onClick={() => nextFrom(1)} className="w-full rounded-2xl bg-[var(--gold)] px-4 py-4 text-base font-extrabold text-[var(--gold-ink)] shadow-lg">{t('Next')} →</button>
+        </div>
+        <div className={stage === 2 ? 'space-y-6' : 'hidden'}>
         <div className="flex items-center justify-between gap-3 px-1">
           <h2 className="text-sm font-extrabold uppercase tracking-wide">{t('Pricing details')}</h2>
           <span className="shrink-0 rounded-full border border-emerald-600 px-3 py-1 text-xs font-extrabold tracking-widest text-emerald-700">{t('STEP 02')}</span>
@@ -637,6 +676,10 @@ export default function SellListingPage() {
           <p className="mt-2 text-sm text-slate-600">{t('Enter exactly what you want to be paid. This is the amount you will receive when the sale is completed.')}</p>
         </section>
 
+        <button type="button" onClick={() => nextFrom(2)} className="w-full rounded-2xl bg-[var(--gold)] px-4 py-4 text-base font-extrabold text-[var(--gold-ink)] shadow-lg">{t('Next')} →</button>
+        <button type="button" onClick={() => goStage(1)} className="w-full rounded-2xl border-2 border-slate-300 px-4 py-3 text-base font-extrabold">← {t('Back')}</button>
+        </div>
+        <div className={stage === 3 ? 'space-y-6' : 'hidden'}>
         <section className="tm-step rounded-3xl border border-amber-500 bg-white p-4 shadow-sm sm:p-6">
           <label className="flex cursor-pointer items-start gap-3 text-sm">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-blue-600" />
@@ -645,14 +688,16 @@ export default function SellListingPage() {
           <p className="mt-3 border-t border-slate-200 pt-3 text-xs font-semibold text-emerald-700">{t('Our platform handles all buyer communication and payment through escrow.')}</p>
         </section>
 
+        <button type="button" onClick={() => goStage(2)} className="w-full rounded-2xl border-2 border-slate-300 px-4 py-3 text-base font-extrabold">← {t('Back')}</button>
+        </div>
         {error && (
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy || blocked} className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-600 px-4 py-4 text-base font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60">
+        {stage === 3 && <button type="submit" disabled={busy || blocked} className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-600 px-4 py-4 text-base font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60">
           {busy ? t('Submitting...') : t('List now  →')}
-        </button>
+        </button>}
       </form>
     </main>
   );
