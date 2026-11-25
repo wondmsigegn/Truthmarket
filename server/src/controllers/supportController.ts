@@ -41,7 +41,10 @@ export const sendMine = asyncHandler(async (req: Request, res: Response) => {
   const m = await SupportMessage.create({ user: uid, sender: uid, from: 'user', text, readByUser: true });
   // Ping the team on Telegram at most once per 10 minutes of silence, so a long chat does not flood the admin chat.
   const quiet = !last || last.from === 'admin' || Date.now() - new Date(last.createdAt as Date).getTime() > 10 * 60_000;
-  if (quiet) void sendTelegramToAdmins(`💬 New support message from ${req.user!.name ?? 'a user'}. Open Admin > Support.`);
+  if (quiet) {
+    const who = await User.findById(uid).select('name').lean();
+    void sendTelegramToAdmins(`💬 New support message from ${who?.name ?? 'a user'}. Open Admin > Support.`);
+  }
   res.status(201).json({ message: view(m, 'user') });
 });
 
@@ -60,7 +63,7 @@ export const adminThreads = asyncHandler(async (_req: Request, res: Response) =>
     { $limit: 100 },
   ]);
   const users = await User.find({ _id: { $in: rows.map((r) => r._id) } }).select('name email').lean();
-  const byId = new Map(users.map((u) => [String(u._id), u]));
+  const byId = new Map(users.map((u) => [String(u._id), u] as const));
   res.json({
     items: rows.map((r) => ({
       userId: String(r._id), name: byId.get(String(r._id))?.name ?? 'User', email: byId.get(String(r._id))?.email ?? '',
