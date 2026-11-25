@@ -7,6 +7,7 @@ import { listAudit } from '../controllers/auditController';
 import { suspendSeller } from '../controllers/sellerAdminController';
 import { requireAdmin, requireAuth } from '../middleware/auth';
 import { adminAnalytics } from '../services/adminAnalytics';
+import { adminReply, adminThread, adminThreads } from '../controllers/supportController';
 import { asyncHandler } from '../utils/http';
 
 const router = Router();
@@ -22,6 +23,9 @@ router.get('/analytics', asyncHandler(async (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json(await adminAnalytics());
 }));
+router.get('/support/threads', adminThreads);
+router.get('/support/threads/:userId', adminThread);
+router.post('/support/threads/:userId', adminReply);
 router.get('/revenue/summary', summary);
 router.get('/revenue/reports', reports);
 router.get('/revenue/transactions', transactions);

@@ -11,7 +11,7 @@ import OrderProgress from './OrderProgress';
 import OrderChat from './OrderChat';
 import ReceiptUpload from './ReceiptUpload';
 import ReviewBox from './ReviewBox';
-import { TELEGRAM_URL } from '../lib/links';
+import SupportCard from './SupportCard';
 import { displayHandle, type EscrowOrder, type OrderStatus } from '../types';
 
 type Tab = 'processing' | 'success' | 'cancelled';
@@ -120,18 +120,7 @@ export default function OrdersPage() {
       <label className="sr-only" htmlFor="order-search">{t('Search orders')}</label>
       <input id="order-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search orders, platforms...')} className="mt-4 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-600" />
 
-      {TELEGRAM_URL && (
-        <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="tm-card mt-4 flex items-center gap-3 p-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#229ED9] text-white">
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M21 4L3 11l6.5 2.5L12 20l2.8-4.2L19.5 19zM9.5 13.5L21 4" /></svg>
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-extrabold">{t('Chat with Admin')}</span>
-            <span className="block text-sm text-slate-600">{t('Tap to message support on Telegram')}</span>
-          </span>
-          <span className="rounded-full bg-[var(--gold)] px-3 py-1 text-xs font-bold text-[var(--gold-ink)]">{t('Pinned')}</span>
-        </a>
-      )}
+      <SupportCard />
 
       <h2 className="mt-6 text-lg font-extrabold">{t('Orders')}</h2>
       <div role="tablist" aria-label={t('Order status')} className="mt-2 grid grid-cols-3 gap-1 rounded-full border border-slate-200 p-1">

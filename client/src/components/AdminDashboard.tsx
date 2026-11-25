@@ -99,6 +99,9 @@ export default function AdminDashboard() {
       <Link to="/admin/revenue" className="mt-3 inline-flex min-h-11 items-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-sm font-extrabold text-white dark:text-[#050505]">
         {t('Truth Market Commission & Revenue')} →
       </Link>
+      <Link to="/admin/support" className="ml-2 mt-3 inline-flex min-h-11 items-center rounded-2xl border-2 border-[var(--blue)] bg-white px-5 text-sm font-extrabold text-[var(--blue-text)]">
+        {t('Support inbox')} →
+      </Link>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => (

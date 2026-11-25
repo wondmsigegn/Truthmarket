@@ -746,4 +746,10 @@ export const AM: Record<string, string> = {
   'Pricing': 'ዋጋ',
   'Confirm': 'ማረጋገጫ',
   'Back': 'ተመለስ',
+  'Tap to message support anytime': 'በማንኛውም ጊዜ ለድጋፍ ይጻፉ',
+  'Write to our team. We answer here and you get a notification. Never send passwords.': 'ለቡድናችን ይጻፉ። እዚሁ እንመልሳለን፣ ማሳወቂያም ይደርስዎታል። የይለፍ ቃል በጭራሽ አይላኩ።',
+  'Prefer Telegram? Message us there': 'Telegram ይመርጣሉ? እዚያ ይጻፉልን',
+  'Support inbox': 'የድጋፍ መልዕክት ሳጥን',
+  'All conversations': 'ሁሉም ውይይቶች',
+  'User': 'ተጠቃሚ',
 };

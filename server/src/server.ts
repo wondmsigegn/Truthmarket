@@ -13,6 +13,7 @@ import authRoutes from './routes/authRoutes';
 import disputeRoutes from './routes/disputeRoutes';
 import escrowRoutes from './routes/escrowRoutes';
 import orderChatRoutes from './routes/orderChatRoutes';
+import supportRoutes from './routes/supportRoutes';
 import kycRoutes from './routes/kycRoutes';
 import listingRoutes from './routes/listingRoutes';
 import receiptRoutes from './routes/receiptRoutes';
@@ -96,6 +97,7 @@ app.use('/api/escrow', escrowRoutes);
 app.use('/api/disputes', disputeRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/support', supportRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/admin', adminRoutes); // every route here is behind requireAuth + requireAdmin
 
