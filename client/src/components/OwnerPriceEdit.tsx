@@ -33,7 +33,7 @@ export default function OwnerPriceEdit({ listingId, current, onSaved }: { listin
   return (
     <form onSubmit={save} className="mt-6 rounded-2xl border-2 border-[var(--blue)] bg-white p-4">
       <p className="text-sm font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Edit price')}</p>
-      <p className="mt-1 text-sm text-slate-600">{t('You can change the price only while the listing is waiting for approval. Other details are managed by our team.')}</p>
+      <p className="mt-1 text-sm text-slate-600">{t('You can change the price while the listing is waiting for approval or live. It is locked while a sale is in progress. Other details are managed by our team.')}</p>
       <label className="mt-3 block text-sm font-bold">
         {t('The amount you want to receive (ETB)')}
         <input type="number" min={100} inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} className="mt-1 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base" />

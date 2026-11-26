@@ -69,7 +69,7 @@ export default function MyListingsPage() {
               )}
               <div className="mt-3 flex gap-2">
                 <Link to={`/listing/${l._id}`} className="flex-1 rounded-2xl border-2 border-[var(--blue)] px-4 py-2.5 text-center text-sm font-extrabold text-[var(--blue-text)]">
-                  {l.status === 'pending' ? t('Edit price') : t('Open')}
+                  {l.status === 'pending' || l.status === 'active' ? t('Edit price') : t('Open')}
                 </Link>
               </div>
             </li>

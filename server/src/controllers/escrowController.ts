@@ -17,7 +17,7 @@ import { orderView } from '../services/orderView';
 import { getRates } from '../services/settings';
 import { ApiError, asyncHandler } from '../utils/http';
 
-const createSchema = z.object({ listingId: z.string().refine(isValidObjectId, 'Invalid listing id') });
+const createSchema = z.object({ listingId: z.string().refine(isValidObjectId, 'Invalid listing id'), expectedTotalETB: z.number().positive().optional() });
 
 function loadOrder(id: string) {
   return EscrowOrder.findById(id)
@@ -39,7 +39,7 @@ async function orderFor(req: Request, id: string) {
  * ETB amount plus the buyer's name, email, phone and a unique tx_ref, and returns the secure checkout_url.
  */
 export const createOrder = asyncHandler(async (req: Request, res: Response) => {
-  const { listingId } = createSchema.parse(req.body);
+  const { listingId, expectedTotalETB } = createSchema.parse(req.body);
   const userId = req.user!.id;
 
   // No payment provider configured: say so plainly instead of pretending. Nothing is created and nothing can be marked as paid.
@@ -55,14 +55,21 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   if (!buyer) throw new ApiError(401, 'Please log in to continue');
 
   // The money would be stuck if the seller can no longer hand the account over, so an unverified or flagged seller cannot be bought from.
-  const forSale = await Listing.findById(listingId).select('seller').lean();
+  const forSale = await Listing.findById(listingId).select('seller priceETB').lean();
   if (forSale && !(await User.exists({ _id: forSale.seller, isVerified: true }))) {
     throw new ApiError(409, 'This seller is not verified at the moment, so the listing cannot be bought. Try again later.');
   }
 
-  // Atomic: only one buyer can flip an active listing to escrow.
+  // The seller may change a live price at any time. The buyer must pay exactly the total they were shown.
+  if (forSale && expectedTotalETB !== undefined) {
+    const now = await getRates();
+    const shown = computeBreakdown(forSale.priceETB, now.sellerCommissionRate, now.buyerFeeRate).buyerTotalETB;
+    if (Math.abs(shown - expectedTotalETB) > 0.009) throw new ApiError(409, 'The price has just changed. Please reload the page and check the new price.');
+  }
+
+  // Atomic: only one buyer can flip an active listing to escrow (and only at the price that was checked above).
   const listing = await Listing.findOneAndUpdate(
-    { _id: listingId, status: 'active', seller: { $ne: userId } },
+    { _id: listingId, status: 'active', seller: { $ne: userId }, ...(forSale ? { priceETB: forSale.priceETB } : {}) },
     { $set: { status: 'escrow' } },
     { new: true },
   );

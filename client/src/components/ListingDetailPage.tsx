@@ -150,7 +150,7 @@ export default function ListingDetailPage() {
             ))}
           </ul>
 
-          {isOwn && listing.status === 'pending' && <OwnerPriceEdit listingId={listing._id} current={listing.priceETB} onSaved={(net) => setListing({ ...listing, priceETB: net })} />}
+          {isOwn && (listing.status === 'pending' || listing.status === 'active') && <OwnerPriceEdit listingId={listing._id} current={listing.priceETB} onSaved={(net) => setListing({ ...listing, priceETB: net })} />}
           <div className="mt-6 flex flex-wrap gap-2">
             <button
               type="button"

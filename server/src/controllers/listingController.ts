@@ -482,12 +482,13 @@ export const updateListingPrice = asyncHandler(async (req: Request, res: Respons
   const { id } = req.params;
   if (!isValidObjectId(id)) throw new ApiError(400, 'Invalid listing id');
   const { priceETB: net } = priceBody.parse(req.body);
-  const l = await Listing.findById(id).select('seller status').lean();
+  const l = await Listing.findById(id).select('seller status title').lean();
   if (!l || String(l.seller) !== req.user!.id) throw new ApiError(404, 'Listing not found'); // a stranger learns nothing
-  if (l.status !== 'pending') throw new ApiError(409, 'You can change the price only while the listing is waiting for approval.');
+  if (l.status !== 'pending' && l.status !== 'active') throw new ApiError(409, 'The price is locked while a sale is in progress and after the listing is sold.');
   const rates = await getRates();
   const gross = grossForNet(net, rates.sellerCommissionRate);
-  const r = await Listing.updateOne({ _id: id, status: 'pending' }, { $set: { priceETB: gross, sellerNetETB: net } });
+  const r = await Listing.updateOne({ _id: id, status: { $in: ['pending', 'active'] } }, { $set: { priceETB: gross, sellerNetETB: net } });
   if ((r.modifiedCount ?? 0) !== 1 && (r.matchedCount ?? 0) !== 1) throw new ApiError(409, 'The listing changed. Reload and try again.');
+  await audit(req, { action: 'listing.price', targetType: 'listing', targetId: id, summary: `${l.title}: seller now receives ${net} ETB` });
   res.json({ priceETB: net });
 });

@@ -53,7 +53,7 @@ export default function EscrowCheckoutModal({ listing, onClose }: Props) {
     setBusy(true);
     setError('');
     try {
-      const r = await api<{ order: EscrowOrder; checkoutUrl: string }>('/escrow', { method: 'POST', body: { listingId: listing._id } });
+      const r = await api<{ order: EscrowOrder; checkoutUrl: string }>('/escrow', { method: 'POST', body: { listingId: listing._id, expectedTotalETB: listing.priceETB } });
       if (!isChapaUrl(r.checkoutUrl)) throw new Error('The payment link was not valid. Please try again.');
       window.location.assign(r.checkoutUrl); // the page unloads here, so busy stays on
     } catch (e) {
