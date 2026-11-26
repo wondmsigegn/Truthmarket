@@ -81,10 +81,10 @@ export const config = {
     storageDir: process.env.KYC_STORAGE_DIR ?? './storage/kyc',
     /** Fayda FIN is 16 digits. Change it if you accept other ID formats. */
     idNumberPattern: new RegExp(process.env.KYC_ID_PATTERN ?? '^\\d{16}$'),
-    otpTtlMs: 5 * 60 * 1000,
+    otpTtlMs: 10 * 60 * 1000,
     otpMaxAttempts: 5,
-    otpResendMs: 60 * 1000,
-    otpMaxSendsPerHour: 5,
+    otpResendMs: 120 * 1000,
+    otpMaxSendsPerHour: 6,
     imageMinBytes: 20 * 1024,
     imageMaxBytes: 6 * 1024 * 1024,
   },
