@@ -336,6 +336,7 @@ export default function SellListingPage() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8">
+      <Link to="/my-listings" className="mb-3 inline-flex min-h-11 items-center rounded-2xl border-2 border-[var(--blue)] px-4 text-sm font-extrabold text-[var(--blue-text)]">{t('My channels')} →</Link>
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Sell a channel, account or website')}</h1>
       <p className="mt-1 hidden text-sm text-slate-600 sm:block">The buyer pays through Chapa and your money is locked in escrow for you. It is released when the buyer confirms, or automatically {inspectionHours} hours after you hand over the account if there is no problem.</p>
 

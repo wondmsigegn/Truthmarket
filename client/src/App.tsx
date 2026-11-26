@@ -18,6 +18,7 @@ import AdminDashboard from './components/AdminDashboard';
 import AdminRevenuePage from './components/AdminRevenuePage';
 import AdminSupportPage from './components/AdminSupportPage';
 import SupportPage from './components/SupportPage';
+import MyListingsPage from './components/MyListingsPage';
 import AssistantWidget from './components/AssistantWidget';
 import BottomNav from './components/BottomNav';
 import QuickActions from './components/QuickActions';
@@ -107,6 +108,7 @@ export default function App() {
         <Route path="/admin/revenue" element={<Guard admin><AdminRevenuePage /></Guard>} />
         <Route path="/admin/support" element={<Guard admin><AdminSupportPage /></Guard>} />
         <Route path="/support" element={<Guard><SupportPage /></Guard>} />
+        <Route path="/my-listings" element={<Guard><MyListingsPage /></Guard>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -758,4 +758,9 @@ export const AM: Record<string, string> = {
   'Your selling price': 'የሚሸጡበት ዋጋ',
   'Saving...': 'በማስቀመጥ ላይ...',
   'Update listing': 'ዝርዝሩን አዘምን',
+  'My channels': 'የእኔ ቻናሎች',
+  'Waiting for approval': 'ማረጋገጫ በመጠበቅ ላይ',
+  'Live': 'ላይ ነው',
+  'Reason': 'ምክንያት',
+  'You have no listings yet.': 'ገና ምንም ዝርዝር የለዎትም።',
 };
