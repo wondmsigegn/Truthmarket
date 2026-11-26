@@ -474,3 +474,20 @@ export const deleteListing = asyncHandler(async (req: Request, res: Response) =>
   if (!removed) throw new ApiError(404, 'Listing not found');
   res.status(204).end();
 });
+
+const priceBody = z.object({ priceETB: z.number().int().min(100).max(100_000_000) });
+
+/** PATCH /api/listings/:id/price { priceETB } - the seller changes what they want to RECEIVE, only while the listing waits for approval. */
+export const updateListingPrice = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!isValidObjectId(id)) throw new ApiError(400, 'Invalid listing id');
+  const { priceETB: net } = priceBody.parse(req.body);
+  const l = await Listing.findById(id).select('seller status').lean();
+  if (!l || String(l.seller) !== req.user!.id) throw new ApiError(404, 'Listing not found'); // a stranger learns nothing
+  if (l.status !== 'pending') throw new ApiError(409, 'You can change the price only while the listing is waiting for approval.');
+  const rates = await getRates();
+  const gross = grossForNet(net, rates.sellerCommissionRate);
+  const r = await Listing.updateOne({ _id: id, status: 'pending' }, { $set: { priceETB: gross, sellerNetETB: net } });
+  if ((r.modifiedCount ?? 0) !== 1 && (r.matchedCount ?? 0) !== 1) throw new ApiError(409, 'The listing changed. Reload and try again.');
+  res.json({ priceETB: net });
+});

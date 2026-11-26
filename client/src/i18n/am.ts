@@ -752,4 +752,10 @@ export const AM: Record<string, string> = {
   'Support inbox': 'የድጋፍ መልዕክት ሳጥን',
   'All conversations': 'ሁሉም ውይይቶች',
   'User': 'ተጠቃሚ',
+  'Edit price': 'ዋጋ አስተካክል',
+  'Price updated.': 'ዋጋው ተስተካክሏል።',
+  'You can change the price only while the listing is waiting for approval. Other details are managed by our team.': 'ዋጋውን መለወጥ የሚችሉት ዝርዝሩ ማረጋገጫ በመጠበቅ ላይ እያለ ብቻ ነው። ሌሎች ዝርዝሮች በቡድናችን ይተዳደራሉ።',
+  'Your selling price': 'የሚሸጡበት ዋጋ',
+  'Saving...': 'በማስቀመጥ ላይ...',
+  'Update listing': 'ዝርዝሩን አዘምን',
 };

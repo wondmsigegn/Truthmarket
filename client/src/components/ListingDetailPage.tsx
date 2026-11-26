@@ -8,6 +8,7 @@ import { useFavorites } from '../lib/favorites';
 import { PLATFORM_THEME } from '../lib/platformTheme';
 import { PLATFORM_META, SITE_TYPE_LABEL, TRANSFER_META, displayHandle, type Listing } from '../types';
 import EscrowCheckoutModal from './EscrowCheckoutModal';
+import OwnerPriceEdit from './OwnerPriceEdit';
 import PlatformIcon from './PlatformIcon';
 import ReportModal from './ReportModal';
 
@@ -149,6 +150,7 @@ export default function ListingDetailPage() {
             ))}
           </ul>
 
+          {isOwn && listing.status === 'pending' && <OwnerPriceEdit listingId={listing._id} current={listing.priceETB} onSaved={(net) => setListing({ ...listing, priceETB: net })} />}
           <div className="mt-6 flex flex-wrap gap-2">
             <button
               type="button"
