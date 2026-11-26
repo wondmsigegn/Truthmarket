@@ -85,7 +85,7 @@ export async function sendWithdrawalCode(userId: string): Promise<{ expiresAt: D
   if (!claimed) throw new ApiError(429, 'A code was just sent. Wait a minute before asking for another.');
 
   try {
-    await sendSms(u.phone, `Truth Market: code ${code} confirms your withdrawal. Valid 5 minutes. Never share it. / የገንዘብ ማውጫ ኮድዎ ${code} ነው። ለ5 ደቂቃ ይሰራል። ለማንም አያጋሩ።`);
+    await sendSms(u.phone, `Truth Market ኮድ/code: ${code}. 5 ደቂቃ/min. ገንዘብ ለማውጣት። ለማንም አያጋሩ`);
   } catch (e) {
     await User.updateOne({ _id: userId }, { $unset: { payoutOtp: '' } });
     throw e;
