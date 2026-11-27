@@ -7,7 +7,7 @@ import { orderTotal } from '../lib/money';
 import { ORDER_STATUS_META } from '../lib/orderStatus';
 import { pct } from '../lib/config';
 import KycReviewPanel from './KycReviewPanel';
-import AdminAnalytics from './AdminAnalytics';
+import AdminAnalytics, { AdminGreeting } from './AdminAnalytics';
 import { PLATFORM_META, TRANSFER_META, SITE_TYPE_LABEL, displayHandle, type EscrowOrder, type Listing, type ListingPage, type ListingStatus } from '../types';
 
 type Tab = ListingStatus | 'orders' | 'identity';
@@ -94,6 +94,7 @@ export default function AdminDashboard() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8">
+      <AdminGreeting />
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Admin dashboard')}</h1>
       <p className="text-sm text-slate-600">{t('Review new listings, manage inventory and move escrow orders forward.')}</p>
       <Link to="/admin/revenue" className="mt-3 inline-flex min-h-11 items-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-sm font-extrabold text-white dark:text-[#050505]">

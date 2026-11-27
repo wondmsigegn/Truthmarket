@@ -777,4 +777,7 @@ export const AM: Record<string, string> = {
   'Sold listings': 'የተሸጡ ዝርዝሮች',
   'of your listings are sold': 'ዝርዝሮችዎ ተሸጠዋል',
   'Recent sales': 'የቅርብ ጊዜ ሽያጮች',
+  'Sales and profit': 'ሽያጭና ትርፍ',
+  'Listings sold': 'የተሸጡ ዝርዝሮች',
+  'Orders completed': 'የተጠናቀቁ ትዕዛዞች',
 };
