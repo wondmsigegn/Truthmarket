@@ -7,12 +7,15 @@ export const MAX_PHOTO_BYTES = 60_000;
  * Accepts only a small JPEG sent as a data URL. Checks the real bytes (JPEG start and end markers),
  * not the text the client claims, and returns null for anything else.
  */
-export function decodeJpegDataUrl(value: unknown): Buffer | null {
+/** The largest dashboard screenshot we store (private, only the seller and admins can read it). */
+export const MAX_SCREENSHOT_BYTES = 250_000;
+
+export function decodeJpegDataUrl(value: unknown, maxBytes: number = MAX_PHOTO_BYTES): Buffer | null {
   if (typeof value !== 'string') return null;
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
   if (!m) return null;
   const buf = Buffer.from(m[1], 'base64');
-  if (buf.length < 100 || buf.length > MAX_PHOTO_BYTES) return null;
+  if (buf.length < 100 || buf.length > maxBytes) return null;
   if (buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return null;
   if (buf[buf.length - 2] !== 0xff || buf[buf.length - 1] !== 0xd9) return null;
   return buf;

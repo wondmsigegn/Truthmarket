@@ -41,6 +41,35 @@ async function shrinkPhoto(file: File): Promise<string> {
   }
 }
 
+/** Shrinks a dashboard screenshot to at most 900 px wide and under about 200 KB (JPEG) so it uploads quickly on a phone. */
+async function shrinkShot(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => bad(new Error('unreadable'));
+      i.src = url;
+    });
+    if (!img.naturalWidth) throw new Error('unreadable');
+    const scale = Math.min(1, 900 / img.naturalWidth);
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx) throw new Error('unreadable');
+    ctx.canvas.width = Math.round(img.naturalWidth * scale);
+    ctx.canvas.height = Math.round(img.naturalHeight * scale);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.drawImage(img, 0, 0, ctx.canvas.width, ctx.canvas.height);
+    for (const q of [0.8, 0.65, 0.5, 0.4, 0.3]) {
+      const out = ctx.canvas.toDataURL('image/jpeg', q);
+      if (out.length * 0.75 < 200_000) return out;
+    }
+    throw new Error('too big');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 function withPhoto<T extends object>(body: T, photo: string) {
   return photo ? { ...body, photoData: photo } : body;
 }
@@ -118,6 +147,8 @@ export default function SellListingPage() {
   const [agreed, setAgreed] = useState(false);
   const [stage, setStage] = useState(1);
   const [photoMsg, setPhotoMsg] = useState('');
+  const [shot, setShot] = useState('');
+  const [shotMsg, setShotMsg] = useState('');
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
   const meta = PLATFORM_META[f.platform];
@@ -211,6 +242,16 @@ export default function SellListingPage() {
     }
   }
 
+  async function pickShot(file: File | undefined) {
+    if (!file) return;
+    setShotMsg('');
+    try {
+      setShot(await shrinkShot(file));
+    } catch {
+      setShotMsg(t('This picture could not be read. Try another one.'));
+    }
+  }
+
   function goStage(n: number) {
     setError('');
     setStage(n);
@@ -219,6 +260,7 @@ export default function SellListingPage() {
   function nextFrom(n: number) {
     setError('');
     if (n === 1) {
+      if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
       if (isSite) {
         if (!f.url.trim()) return setError('Enter the website address, for example example.com.');
         if (f.techStack.length === 0) return setError('Add at least one technology used to build the site.');
@@ -234,6 +276,7 @@ export default function SellListingPage() {
     setError('');
     if (blocked) return setError('Verify your National ID and phone number before you sell.');
     if (!agreed) return setError('Tick the box to confirm that you own this and have permission to sell it.');
+    if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
     if (isSite) {
       if (!f.url.trim()) return setError('Enter the website address, for example example.com.');
       if (f.techStack.length === 0) return setError('Add at least one technology used to build the site.');
@@ -282,6 +325,11 @@ export default function SellListingPage() {
               transferMethods: f.transferMethods,
             }, photo),
       });
+      if (shot) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try { await api(`/listing-screenshots/${r.listing._id}`, { method: 'POST', body: { data: shot } }); break; } catch { /* tried twice; the team can ask for it again */ }
+        }
+      }
       setCreated(r.listing);
       setProofCode(r.proofCode ?? '');
       setProofSent(false);
@@ -323,7 +371,7 @@ export default function SellListingPage() {
           </section>
         )}
         <div className="mt-6 flex justify-center gap-3">
-          <button onClick={() => { setCreated(null); setF(EMPTY); setPhoto(''); }} className="rounded-xl border-2 border-slate-900 px-5 py-2.5 text-sm font-bold hover:bg-slate-900 hover:text-white">
+          <button onClick={() => { setCreated(null); setF(EMPTY); setPhoto(''); setShot(''); }} className="rounded-xl border-2 border-slate-900 px-5 py-2.5 text-sm font-bold hover:bg-slate-900 hover:text-white">
             List another
           </button>
           <Link to="/" className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700">
@@ -385,6 +433,36 @@ export default function SellListingPage() {
           ))}
         </ol>
         <div className={stage === 1 ? 'space-y-6' : 'hidden'}>
+        <section className="tm-step rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="shot-title">
+          <h2 id="shot-title" className="inline-flex items-center gap-2 rounded-full border border-teal-500/50 bg-teal-500/10 px-4 py-1.5 text-sm font-extrabold text-teal-600">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z" /></svg>
+            {t('Dashboard screenshot')} *
+          </h2>
+          <p className="mt-3 rounded-2xl border border-teal-500/30 bg-teal-500/5 p-3 text-sm text-slate-700">
+            {t('Upload a screenshot of your channel or account dashboard showing your logo, followers, views and other stats. Our team uses it to verify your listing. Do not crop anything.')}
+          </p>
+          <p className="mt-2 text-xs text-slate-500">{t('Only our team can see this screenshot.')}</p>
+          <label className="mx-auto mt-4 block w-full max-w-[220px] cursor-pointer">
+            <span className="relative block aspect-[9/19] overflow-hidden rounded-[2.2rem] border-4 border-teal-700/70 bg-black p-2">
+              <span className="absolute left-1/2 top-2 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-black" aria-hidden="true" />
+              <span className="grid h-full w-full place-items-center overflow-hidden rounded-[1.6rem] border-2 border-dashed border-teal-500/60 bg-slate-900/60">
+                {shot ? (
+                  <img src={shot} alt="" className="h-full w-full object-contain" />
+                ) : (
+                  <span className="text-center text-sm font-bold text-teal-400">
+                    <span className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-2xl border border-teal-500/50 bg-teal-500/10">
+                      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z" /></svg>
+                    </span>
+                    {t('Tap to upload')}
+                  </span>
+                )}
+              </span>
+            </span>
+            <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void pickShot(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+          {shot && <button type="button" onClick={() => setShot('')} className="mx-auto mt-2 block text-xs font-bold text-red-600">{t('Remove')}</button>}
+          {shotMsg && <p role="status" className="mt-2 text-center text-xs font-semibold text-red-600">{shotMsg}</p>}
+        </section>
         <fieldset className="tm-step rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <legend className="text-xs font-extrabold uppercase tracking-widest text-slate-500">{t('Select platform')}</legend>
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">

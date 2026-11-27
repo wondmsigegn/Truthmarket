@@ -150,6 +150,7 @@ export interface Listing {
   avatarUrl?: string;
   /** True when the seller uploaded a picture; it is loaded from /listings/:id/avatar. */
   hasPhoto?: boolean;
+  hasScreenshot?: boolean;
   category: Category;
   description: string;
   subscribers: number;

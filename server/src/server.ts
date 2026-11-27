@@ -17,6 +17,7 @@ import supportRoutes from './routes/supportRoutes';
 import kycRoutes from './routes/kycRoutes';
 import listingRoutes from './routes/listingRoutes';
 import receiptRoutes from './routes/receiptRoutes';
+import screenshotRoutes from './routes/screenshotRoutes';
 import reportRoutes from './routes/reportRoutes';
 import favoriteRoutes from './routes/favoriteRoutes';
 import notificationRoutes from './routes/notificationRoutes';
@@ -56,6 +57,7 @@ app.use(
 // Identity routes carry the ID photo and parse their own (larger) body, so they sit before the small global limit.
 app.use('/api/kyc', kycRoutes);
 app.use('/api/receipts', receiptRoutes); // own larger body limit, like the ID photo route
+app.use('/api/listing-screenshots', screenshotRoutes); // own larger body limit (dashboard screenshot)
 app.use(express.json({ limit: '100kb' }));
 app.use(sanitizeRequest);
 

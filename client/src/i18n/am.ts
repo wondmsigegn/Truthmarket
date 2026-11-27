@@ -780,4 +780,9 @@ export const AM: Record<string, string> = {
   'Sales and profit': 'ሽያጭና ትርፍ',
   'Listings sold': 'የተሸጡ ዝርዝሮች',
   'Orders completed': 'የተጠናቀቁ ትዕዛዞች',
+  'Dashboard screenshot': 'የዳሽቦርድ ስክሪንሾት',
+  'Upload a screenshot of your channel or account dashboard showing your logo, followers, views and other stats. Our team uses it to verify your listing. Do not crop anything.': 'የቻናልዎን ወይም የአካውንትዎን ዳሽቦርድ ስክሪንሾት ያስገቡ፤ ሎጎ፣ ተከታዮች፣ እይታዎችና ሌሎች አሃዞች መታየት አለባቸው። ቡድናችን ዝርዝርዎን ለማረጋገጥ ይጠቀምበታል። ምንም አይቁረጡ።',
+  'Only our team can see this screenshot.': 'ይህን ስክሪንሾት የሚያየው ቡድናችን ብቻ ነው።',
+  'Tap to upload': 'ለማስገባት ይንኩ',
+  'Upload a screenshot of your channel or account dashboard.': 'የቻናልዎን ወይም የአካውንትዎን ዳሽቦርድ ስክሪንሾት ያስገቡ።',
 };

@@ -10,6 +10,26 @@ import KycReviewPanel from './KycReviewPanel';
 import AdminAnalytics, { AdminGreeting } from './AdminAnalytics';
 import { PLATFORM_META, TRANSFER_META, SITE_TYPE_LABEL, displayHandle, type EscrowOrder, type Listing, type ListingPage, type ListingStatus } from '../types';
 
+/** The seller's private dashboard screenshot, loaded only when the admin asks for it. */
+function ShotButton({ id }: { id: string }) {
+  const [img, setImg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function toggle() {
+    if (img) return setImg('');
+    setBusy(true);
+    setErr('');
+    try { setImg((await api<{ image: string }>(`/listing-screenshots/${id}`)).image); } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); }
+  }
+  return (
+    <div className="mt-1">
+      <button type="button" onClick={() => void toggle()} disabled={busy} className="rounded-lg border border-[var(--blue)] px-3 py-1 text-xs font-extrabold text-[var(--blue-text)]">{busy ? '...' : img ? 'Hide screenshot' : 'View dashboard screenshot'}</button>
+      {err && <span className="ml-2 text-xs font-semibold text-red-600">{err}</span>}
+      {img && <img src={img} alt="Dashboard screenshot from the seller" className="mt-2 max-h-[28rem] rounded-xl border border-slate-300 object-contain" />}
+    </div>
+  );
+}
+
 type Tab = ListingStatus | 'orders' | 'identity';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'pending', label: 'Pending review' },
@@ -192,6 +212,7 @@ export default function AdminDashboard() {
                         {l.proofClaimedAt ? <span className="text-emerald-700">· seller says it is in place — check the {l.platform === 'website' ? 'site' : 'bio'}, then "Approve & verify"</span> : <span className="text-amber-700">· seller has not confirmed yet</span>}
                       </p>
                     )}
+                    {l.hasScreenshot && <ShotButton id={l._id} />}
                     <p className="mt-1 text-xs text-slate-600">Transfer: {l.transferMethods.map((m) => TRANSFER_META[m].label).join(', ')}</p>
                     {l.description && <p className="mt-1 line-clamp-2 text-sm text-slate-600">{l.description}</p>}
                     {l.status === 'rejected' && l.rejectionReason && <p className="mt-1 text-sm font-medium text-red-700">Reason: {l.rejectionReason}</p>}

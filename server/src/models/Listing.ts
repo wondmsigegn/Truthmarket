@@ -65,6 +65,9 @@ const listingSchema = new Schema(
     /** A picture the seller uploaded (small JPEG). Never sent with the listing; served by GET /listings/:id/avatar. */
     hasPhoto: { type: Boolean, default: false },
     photo: { type: Buffer, select: false },
+    /** Private proof of ownership: a screenshot of the channel/account dashboard. Admin and owner only, via /api/listing-screenshots. */
+    hasScreenshot: { type: Boolean, default: false },
+    screenshot: { type: Buffer, select: false },
     priceETB: { type: Number, required: true, min: 100, max: 100_000_000, validate: Number.isInteger },
     /** What the seller asked to receive. priceETB is the internal gross price derived from it; only admins ever see priceETB. */
     sellerNetETB: { type: Number, min: 1, validate: Number.isInteger },
