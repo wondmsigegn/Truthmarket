@@ -765,4 +765,7 @@ export const AM: Record<string, string> = {
   'You have no listings yet.': 'ገና ምንም ዝርዝር የለዎትም።',
   'You can change the price while the listing is waiting for approval or live. It is locked while a sale is in progress. Other details are managed by our team.': 'ዝርዝሩ ማረጋገጫ በመጠበቅ ላይ ወይም ላይ ሲሆን ዋጋውን መቀየር ይችላሉ። ሽያጭ በሂደት ላይ እያለ ተቆልፏል። ሌሎች ዝርዝሮች በቡድናችን ይተዳደራሉ።',
   'A buyer has bought this. The sale is in progress and the price is locked.': 'ገዢ ገዝቶታል። ሽያጩ በሂደት ላይ ነው፤ ዋጋው ተቆልፏል።',
+  'Messages': 'መልእክቶች',
+  'Transactions': 'ግብይቶች',
+  'Channels': 'ቻናሎቼ',
 };
