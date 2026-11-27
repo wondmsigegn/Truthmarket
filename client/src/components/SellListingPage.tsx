@@ -346,9 +346,12 @@ export default function SellListingPage() {
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-2xl text-emerald-700" aria-hidden="true">
           ✓
         </div>
-        <h1 className="mt-4 text-2xl font-extrabold">Your listing is live</h1>
+        <h1 className="mt-4 text-2xl font-extrabold">{created.status === 'active' ? t('Your listing is live') : t('Your listing was received')}</h1>
         <p className="mt-2 text-slate-600">
-          <strong>{created.title}</strong> is now published in the marketplace. Buyers can see it and order it right away.
+          <strong>{created.title}</strong>{' '}
+          {created.status === 'active'
+            ? t('is now published in the marketplace. Buyers can see it and order it right away.')
+            : t('is waiting for our team to review it. It is not in the marketplace yet. You can follow its status in My channels and change the price while you wait.')}
         </p>
         {proofCode && (
           <section className="mt-6 rounded-2xl border-[1.5px] border-blue-600 bg-blue-50 p-4 text-left text-sm text-slate-800">

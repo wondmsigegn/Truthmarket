@@ -785,4 +785,8 @@ export const AM: Record<string, string> = {
   'Only our team can see this screenshot.': 'ይህን ስክሪንሾት የሚያየው ቡድናችን ብቻ ነው።',
   'Tap to upload': 'ለማስገባት ይንኩ',
   'Upload a screenshot of your channel or account dashboard.': 'የቻናልዎን ወይም የአካውንትዎን ዳሽቦርድ ስክሪንሾት ያስገቡ።',
+  'Your listing is live': 'ዝርዝርዎ ቀጥታ ነው',
+  'Your listing was received': 'ዝርዝርዎን ተቀብለናል',
+  'is now published in the marketplace. Buyers can see it and order it right away.': 'አሁን በገበያ ውስጥ ታትሟል። ገዢዎች ወዲያውኑ ማየትና ማዘዝ ይችላሉ።',
+  'is waiting for our team to review it. It is not in the marketplace yet. You can follow its status in My channels and change the price while you wait.': 'ቡድናችን እስኪገመግመው እየጠበቀ ነው። ገና በገበያ ውስጥ አልገባም። ሁኔታውን በ "ቻናሎቼ" ውስጥ መከታተልና በሚጠብቁበት ጊዜ ዋጋውን መቀየር ይችላሉ።',
 };

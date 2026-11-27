@@ -172,7 +172,8 @@ export const getListings = asyncHandler(async (req: Request, res: Response) => {
     filter.seller = req.user.id;
     if (q.status) filter.status = q.status;
   } else if (req.user?.role === 'admin') {
-    if (q.status) filter.status = q.status;
+    // The admin dashboard always asks for a status. The public marketplace (no status) shows live listings only, even to an admin.
+    filter.status = q.status ?? 'active';
   } else {
     filter.status = 'active';
   }
