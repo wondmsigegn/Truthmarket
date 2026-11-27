@@ -3,6 +3,7 @@ import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { EscrowOrder } from '../models/EscrowOrder';
 import { OrderMessage } from '../models/OrderMessage';
+import { Notification } from '../models/Notification';
 import { ApiError, asyncHandler } from '../utils/http';
 import { findOffPlatform } from '../utils/offPlatform';
 
@@ -43,5 +44,13 @@ export const sendChat = asyncHandler(async (req: Request, res: Response) => {
   if ((await OrderMessage.countDocuments({ order: id })) >= MAX_PER_ORDER) throw new ApiError(409, 'This conversation is full. Contact support.');
   if (findOffPlatform(text)) throw new ApiError(422, 'For your safety, phone numbers, account numbers, links and e-mail addresses are not allowed in messages. Keep the whole deal on Truth Market: paying outside removes your protection.');
   const m = await OrderMessage.create({ order: id, sender: req.user!.id, from: side, text });
+  // chat.notify: tell the other side (bell on the app). One unread bell per order is enough, so a long chat does not spam.
+  const am = 'በትዕዛዝዎ ውስጥ አዲስ መልእክት መጥቷል።';
+  const en = 'You have a new message about your order.';
+  const to = side === 'buyer' ? [o.seller] : side === 'seller' ? [o.buyer] : [o.buyer, o.seller];
+  for (const user of to) {
+    const pending = await Notification.exists({ user, read: false, en, link: '/orders' }).catch(() => null);
+    if (!pending) await Notification.create({ user, am, en, link: '/orders' }).catch(() => undefined);
+  }
   res.status(201).json({ message: view(m, side) });
 });
