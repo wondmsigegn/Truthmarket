@@ -9,7 +9,7 @@ import ThemeToggle from '../theme/ThemeToggle';
 import LanguageToggle from './LanguageToggle';
 import type { Wallet } from '../types';
 
-// tm-account-v2: Jano-style account hub (coloured icon tile on every row, grouped sections).
+// tm-tiles-fit. tm-account-v2: Jano-style account hub (coloured icon tile on every row, grouped sections).
 function initials(name: string) {
   const p = name.trim().split(/\s+/);
   return ((p[0]?.[0] ?? '') + (p[1]?.[0] ?? '')).toUpperCase() || '?';
@@ -131,17 +131,17 @@ export default function AccountPage() {
         {!isAdmin && (
           <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-200 pt-5 text-left">
             <Link to="/wallet" className="tm-tile flex items-center gap-3">
-              <Icon name="wallet" tone="emerald" />
+              <span className="hidden shrink-0 min-[400px]:block"><Icon name="wallet" tone="emerald" /></span>
               <span className="min-w-0">
                 <span className="block text-[11px] font-extrabold uppercase tracking-widest text-slate-500">{t('Available')}</span>
-                <span className="block truncate text-lg font-extrabold tabular-nums text-emerald-600">{formatETB(wallet?.availableETB ?? 0)}</span>
+                <span className="block text-base font-extrabold tabular-nums break-words text-emerald-600">{formatETB(wallet?.availableETB ?? 0)}</span>
               </span>
             </Link>
             <Link to="/wallet" className="tm-tile flex items-center gap-3">
-              <Icon name="lock" tone="amber" />
+              <span className="hidden shrink-0 min-[400px]:block"><Icon name="lock" tone="amber" /></span>
               <span className="min-w-0">
                 <span className="block text-[11px] font-extrabold uppercase tracking-widest text-slate-500">{t('Locked (pending)')}</span>
-                <span className="block truncate text-lg font-extrabold tabular-nums text-amber-600">{formatETB((wallet?.lockedETB ?? 0) + (wallet?.pendingETB ?? 0))}</span>
+                <span className="block text-base font-extrabold tabular-nums break-words text-amber-600">{formatETB((wallet?.lockedETB ?? 0) + (wallet?.pendingETB ?? 0))}</span>
               </span>
             </Link>
           </div>
