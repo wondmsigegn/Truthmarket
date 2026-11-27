@@ -768,4 +768,13 @@ export const AM: Record<string, string> = {
   'Messages': 'መልእክቶች',
   'Transactions': 'ግብይቶች',
   'Channels': 'ቻናሎቼ',
+  'Good morning,': 'እንደምን አደሩ፣',
+  'Good afternoon,': 'እንደምን ዋሉ፣',
+  'Good evening,': 'እንደምን አመሹ፣',
+  'Sales over time': 'የሽያጭ ሂደት',
+  'What you receive from sales each month. Refunds are not counted.': 'በየወሩ ከሽያጭ የሚደርስዎት። የተመለሰ ገንዘብ አይቆጠርም።',
+  'No sales yet.': 'ገና ምንም ሽያጭ የለም።',
+  'Sold listings': 'የተሸጡ ዝርዝሮች',
+  'of your listings are sold': 'ዝርዝሮችዎ ተሸጠዋል',
+  'Recent sales': 'የቅርብ ጊዜ ሽያጮች',
 };
