@@ -29,6 +29,8 @@ function isChapaUrl(url: string): boolean {
  * by Chapa's webhook and the order moves to "funds held in escrow" on its own.
  */
 export default function EscrowCheckoutModal({ listing, onClose }: Props) {
+  // An administrator's listing carries the internal gross price in priceETB and the buyer total in buyerPriceETB; everyone else gets the total in priceETB.
+  const payable = (listing as { buyerPriceETB?: number }).buyerPriceETB ?? listing.priceETB;
   const { inspectionHours, paymentsMode } = useAppConfig();
   const { t } = useI18n();
   const demo = paymentsMode === 'demo';
@@ -53,7 +55,7 @@ export default function EscrowCheckoutModal({ listing, onClose }: Props) {
     setBusy(true);
     setError('');
     try {
-      const r = await api<{ order: EscrowOrder; checkoutUrl: string }>('/escrow', { method: 'POST', body: { listingId: listing._id, expectedTotalETB: listing.priceETB } });
+      const r = await api<{ order: EscrowOrder; checkoutUrl: string }>('/escrow', { method: 'POST', body: { listingId: listing._id, expectedTotalETB: payable } });
       if (!isChapaUrl(r.checkoutUrl)) throw new Error('The payment link was not valid. Please try again.');
       window.location.assign(r.checkoutUrl); // the page unloads here, so busy stays on
     } catch (e) {
@@ -63,7 +65,7 @@ export default function EscrowCheckoutModal({ listing, onClose }: Props) {
   }
 
   // The server already sends the buyer the final total in priceETB; it charges exactly this and checks it again when Chapa confirms.
-  const total = listing.priceETB;
+  const total = payable;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
