@@ -14,7 +14,7 @@ import {
 } from '../types';
 
 const field =
-  'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
+  'mt-1.5 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
 
 /** Shrinks a chosen picture to a 256x256 JPEG (about 20 KB) so it uploads quickly on a phone. */
 async function shrinkPhoto(file: File): Promise<string> {
@@ -536,19 +536,19 @@ export default function SellListingPage() {
 
         <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:gap-4">
           <label className="text-sm font-bold col-span-2">
-            {isSite ? t('Website or app name') : t('Listing title')}
-            <input className={field} value={f.title} onChange={(e) => set('title', e.target.value)} maxLength={120} required placeholder={isSite ? t('e.g. Addis Jobs Board') : t('e.g. Addis News Daily')} />
+            <span className="tm-dot bg-sky-400" aria-hidden="true" />{isSite ? t('Website or app name') : t('Listing title')}
+            <input className={`${field} tm-ico tm-ico-doc`} value={f.title} onChange={(e) => set('title', e.target.value)} maxLength={120} required placeholder={isSite ? t('e.g. Addis Jobs Board') : t('e.g. Addis News Daily')} />
           </label>
 
           {isSite ? (
             <label className="text-sm font-bold">
-              {t('Website address')}
-              <input className={field} value={f.url} onChange={(e) => set('url', e.target.value)} maxLength={200} required inputMode="url" autoCapitalize="none" spellCheck={false} placeholder="example.com" />
+              <span className="tm-dot bg-sky-400" aria-hidden="true" />{t('Website address')}
+              <input className={`${field} tm-ico tm-ico-link`} value={f.url} onChange={(e) => set('url', e.target.value)} maxLength={200} required inputMode="url" autoCapitalize="none" spellCheck={false} placeholder="example.com" />
             </label>
           ) : (
             <label className="text-sm font-bold">
-              {t('Username / handle')}
-              <input className={field} value={f.handle} onChange={(e) => set('handle', e.target.value)} maxLength={64} required placeholder="@my_channel" />
+              <span className="tm-dot bg-sky-400" aria-hidden="true" />{t('Username / handle')}
+              <input className={`${field} tm-ico tm-ico-at`} value={f.handle} onChange={(e) => set('handle', e.target.value)} maxLength={64} required placeholder="@my_channel" />
             </label>
           )}
 
@@ -566,8 +566,8 @@ export default function SellListingPage() {
           ) : null}
 
           <label className="text-sm font-bold">
-            {t('Category')}
-            <select className={`${field} capitalize`} value={f.category} onChange={(e) => set('category', e.target.value)}>
+            <span className="tm-dot bg-amber-400" aria-hidden="true" />{t('Category')}
+            <select className={`${field} tm-ico tm-ico-grid capitalize`} value={f.category} onChange={(e) => set('category', e.target.value)}>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {t(c.charAt(0).toUpperCase() + c.slice(1))}
@@ -675,23 +675,23 @@ export default function SellListingPage() {
           ) : (
             <>
               <label className="text-sm font-bold">
-                {t(meta.audienceLabel)}
-                <input className={field} type="number" min={0} inputMode="numeric" value={f.subscribers} onChange={(e) => set('subscribers', e.target.value)} required />
+                <span className="tm-dot bg-emerald-400" aria-hidden="true" />{t(meta.audienceLabel)}
+                <input className={`${field} tm-ico tm-ico-users`} type="number" min={0} inputMode="numeric" value={f.subscribers} onChange={(e) => set('subscribers', e.target.value)} required />
               </label>
               <label className="text-sm font-bold">
-                {t(meta.viewsLabel)}
-                <input className={field} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} required />
+                <span className="tm-dot bg-rose-400" aria-hidden="true" />{t(meta.viewsLabel)}
+                <input className={`${field} tm-ico tm-ico-eye`} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} required />
               </label>
               <label className="text-sm font-bold">
-                {t('Engagement rate (%)')}
-                <input className={field} type="number" min={0} max={100} step="0.1" inputMode="decimal" value={f.engagementRate} onChange={(e) => set('engagementRate', e.target.value)} required />
+                <span className="tm-dot bg-violet-400" aria-hidden="true" />{t('Engagement rate (%)')}
+                <input className={`${field} tm-ico tm-ico-percent`} type="number" min={0} max={100} step="0.1" inputMode="decimal" value={f.engagementRate} onChange={(e) => set('engagementRate', e.target.value)} required />
                 <button type="button" onClick={suggestEngagement} className="mt-1 text-xs font-semibold text-blue-700 hover:underline">
                   {t('Calculate from views')}
                 </button>
               </label>
               <label className="text-sm font-bold">
-                {t('Account age (months)')}
-                <input className={field} type="number" min={0} max={240} inputMode="numeric" value={f.ageMonths} onChange={(e) => set('ageMonths', e.target.value)} />
+                <span className="tm-dot bg-orange-400" aria-hidden="true" />{t('Account age (months)')}
+                <input className={`${field} tm-ico tm-ico-clock`} type="number" min={0} max={240} inputMode="numeric" value={f.ageMonths} onChange={(e) => set('ageMonths', e.target.value)} />
               </label>
               <label className="flex items-center gap-2 text-sm font-bold col-span-2">
                 <input type="checkbox" checked={f.monetized} onChange={(e) => set('monetized', e.target.checked)} className="h-4 w-4 accent-blue-600" />
@@ -701,7 +701,7 @@ export default function SellListingPage() {
           )}
 
           <label className="text-sm font-bold col-span-2">
-            {t('Description')}
+            <span className="tm-dot bg-violet-400" aria-hidden="true" />{t('Description')}
             <textarea className={field} rows={3} maxLength={2000} value={f.description} onChange={(e) => set('description', e.target.value)} placeholder={t(isSite ? 'What the site does, who uses it, how it earns, what is included in the sale.' : 'Audience, content style, countries, anything a buyer should know.')} />
           </label>
         </div>
@@ -749,8 +749,8 @@ export default function SellListingPage() {
             <p className="mt-2 text-sm text-slate-500">{t(isSite ? 'Enter your monthly visits or revenue to see an estimated price.' : 'Enter your audience size to see an estimated price.')}</p>
           )}
           <label className="mt-3 block text-sm font-bold">
-            {t('The amount you want to receive (ETB)')}
-            <input className={field} type="number" min={100} inputMode="numeric" value={f.priceETB} onChange={(e) => set('priceETB', e.target.value)} required />
+            <span className="tm-dot bg-amber-400" aria-hidden="true" />{t('The amount you want to receive (ETB)')}
+            <input className={`${field} tm-ico tm-ico-coin`} type="number" min={100} inputMode="numeric" value={f.priceETB} onChange={(e) => set('priceETB', e.target.value)} required />
           </label>
           <p className="mt-2 text-sm text-slate-600">{t('Enter exactly what you want to be paid. This is the amount you will receive when the sale is completed.')}</p>
         </section>
