@@ -9,7 +9,7 @@ import PlatformIcon from './PlatformIcon';
 const STATUS: Record<ListingStatus, { label: string; tone: string }> = {
   pending: { label: 'Waiting for approval', tone: 'border-amber-500 bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200' },
   active: { label: 'Live', tone: 'border-emerald-400 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' },
-  escrow: { label: 'In escrow', tone: 'border-blue-400 bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-200' },
+  escrow: { label: 'In progress', tone: 'border-blue-400 bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-200' },
   sold: { label: 'Sold', tone: 'border-slate-400 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200' },
   rejected: { label: 'Rejected', tone: 'border-red-300 bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200' },
 };
@@ -66,6 +66,9 @@ export default function MyListingsPage() {
               </div>
               {l.status === 'rejected' && l.rejectionReason && (
                 <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{t('Reason')}: {l.rejectionReason}</p>
+              )}
+              {l.status === 'escrow' && (
+                <p className="mt-2 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:bg-blue-950/40 dark:text-blue-200">{t('A buyer has bought this. The sale is in progress and the price is locked.')}</p>
               )}
               <div className="mt-3 flex gap-2">
                 <Link to={`/listing/${l._id}`} className="flex-1 rounded-2xl border-2 border-[var(--blue)] px-4 py-2.5 text-center text-sm font-extrabold text-[var(--blue-text)]">
