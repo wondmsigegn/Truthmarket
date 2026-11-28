@@ -8,7 +8,8 @@ import { formatCompact, formatETB } from '../lib/format';
 
 interface Month { month: string; newUsers: number; listingsCreated: number; accountsSold: number; salesETB: number; profitETB: number; refundedETB: number; visitors: number }
 interface Part { key: string; count: number }
-interface Analytics { months: Month[]; listingStatus: Part[]; listingPlatform: Part[]; orderStatus: Part[]; trackingSince: string | null }
+type RangeId = '7d' | '30d' | '6m' | '12m'; // tm-range
+interface Analytics { granularity?: 'day' | 'month'; months: Month[]; listingStatus: Part[]; listingPlatform: Part[]; orderStatus: Part[]; trackingSince: string | null }
 
 // One fixed colour per meaning. Text never wears these colours; a dot or a line carries them.
 const BLUE = '#4F8DFF';
@@ -43,7 +44,18 @@ export function AdminGreeting() {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const monthName = (m: string): string => MONTHS[Number(m.slice(5, 7)) - 1] ?? m.slice(5);
+const monthName = (m: string): string => (m.length > 7 ? `${Number(m.slice(8))} ${MONTHS[Number(m.slice(5, 7)) - 1] ?? ''}` : MONTHS[Number(m.slice(5, 7)) - 1] ?? m.slice(5));
+
+const RANGE_LIST: { id: RangeId; label: string; title: string }[] = [
+  { id: '7d', label: '7 days', title: 'Analytics (last 7 days)' },
+  { id: '30d', label: '30 days', title: 'Analytics (last 30 days)' },
+  { id: '6m', label: '6 months', title: 'Analytics (last 6 months)' },
+  { id: '12m', label: '12 months', title: 'Analytics (last 12 months)' },
+];
+const loadRange = (): RangeId => {
+  try { const v = localStorage.getItem('tm-admin-range'); if (v === '7d' || v === '30d' || v === '6m' || v === '12m') return v; } catch { /* ignore */ }
+  return '6m';
+};
 
 function niceMax(v: number): number {
   if (v <= 0) return 1;
@@ -53,9 +65,12 @@ function niceMax(v: number): number {
 }
 
 /** Change of the last month against the one before it. null when there is nothing to compare. */
-function change(vals: number[]): { text: string; up: boolean } | null {
-  const now = vals[vals.length - 1] ?? 0;
-  const prev = vals[vals.length - 2] ?? 0;
+function change(vals: number[], halves?: boolean): { text: string; up: boolean } | null {
+  // Daily ranges compare the later half with the earlier half (one day against one day is too noisy).
+  const h = Math.floor(vals.length / 2);
+  const total = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  const now = halves ? total(vals.slice(vals.length - h)) : vals[vals.length - 1] ?? 0;
+  const prev = halves ? total(vals.slice(vals.length - 2 * h, vals.length - h)) : vals[vals.length - 2] ?? 0;
   if (now === 0 && prev === 0) return null;
   if (prev === 0) return { text: 'New', up: true };
   const pc = Math.round(((now - prev) / prev) * 100);
@@ -63,9 +78,9 @@ function change(vals: number[]): { text: string; up: boolean } | null {
   return { text: `${Math.abs(pc)}%`, up: pc > 0 };
 }
 
-function Delta({ vals, badIsUp }: { vals: number[]; badIsUp?: boolean }) {
+function Delta({ vals, badIsUp, halves }: { vals: number[]; badIsUp?: boolean; halves?: boolean }) {
   const { t } = useI18n();
-  const c = change(vals);
+  const c = change(vals, halves);
   if (!c) return <span className="text-[11px] font-semibold text-slate-500">{t('No change')}</span>;
   const good = badIsUp ? !c.up : c.up;
   return (
@@ -77,7 +92,7 @@ function Delta({ vals, badIsUp }: { vals: number[]; badIsUp?: boolean }) {
   );
 }
 
-function Tile({ label, value, vals, color, active, onClick, badIsUp }: { label: string; value: string; vals: number[]; color: string; active: boolean; onClick: () => void; badIsUp?: boolean }) {
+function Tile({ label, value, vals, color, active, onClick, badIsUp, halves }: { label: string; value: string; vals: number[]; color: string; active: boolean; onClick: () => void; badIsUp?: boolean; halves?: boolean }) {
   const { t } = useI18n();
   return (
     <button
@@ -92,8 +107,8 @@ function Tile({ label, value, vals, color, active, onClick, badIsUp }: { label: 
       </span>
       <span className="mt-1.5 block truncate text-2xl font-extrabold leading-tight tabular-nums">{value}</span>
       <span className="mt-1.5 flex items-center gap-1.5">
-        <Delta vals={vals} badIsUp={badIsUp} />
-        <span className="text-[11px] text-slate-500">{t('vs last month')}</span>
+        <Delta vals={vals} badIsUp={badIsUp} halves={halves} />
+        <span className="text-[11px] text-slate-500">{halves ? t('vs earlier days') : t('vs last month')}</span>
       </span>
     </button>
   );
@@ -140,7 +155,7 @@ function TrendChart({ months, series, money, title }: { months: Month[]; series:
             <text x={L - 6} y={y(max * k) + 3} textAnchor="end" fontSize="9" fill="currentColor" fillOpacity="0.6">{fmt(Math.round(max * k))}</text>
           </g>
         ))}
-        {months.map((m, i) => (
+        {months.map((m, i) => (n > 8 ? (n - 1 - i) % Math.ceil(n / 6) === 0 : true) && (
           <text key={m.month} x={x(i)} y={H - 8} textAnchor="middle" fontSize="9" fontWeight={hover === i ? 800 : 500} fill="currentColor" fillOpacity={hover === i ? 0.95 : 0.6}>{monthName(m.month)}</text>
         ))}
         {series.length === 1 && n > 1 && (
@@ -227,23 +242,36 @@ export default function AdminAnalytics() {
   const [data, setData] = useState<Analytics | null>(null);
   const [error, setError] = useState('');
   const [metricId, setMetricId] = useState('money');
+  const [range, setRange] = useState<RangeId>(loadRange);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
-    api<Analytics>('/admin/analytics').then((d) => live && setData(d)).catch((e) => live && setError(errorMessage(e)));
+    setBusy(true);
+    api<Analytics>(`/admin/analytics?range=${range}`)
+      .then((d) => { if (live) { setData(d); setError(''); } })
+      .catch((e) => live && setError(errorMessage(e)))
+      .finally(() => live && setBusy(false));
     return () => { live = false; };
-  }, []);
+  }, [range]);
+  const pickRange = (r: RangeId) => {
+    setRange(r);
+    try { localStorage.setItem('tm-admin-range', r); } catch { /* ignore */ }
+  };
   if (error) return <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">{error}</p>;
   if (!data) return <p className="mt-5 text-sm text-slate-500">{t('Loading...')}</p>;
 
   const m = data.months;
-  const sales: Series = { name: t('Sales volume per month'), color: BLUE, pick: (x) => x.salesETB };
-  const profit: Series = { name: t('Profit per month'), color: GOLD, pick: (x) => x.profitETB };
+  const daily = data.granularity === 'day';
+  const title = t(RANGE_LIST.find((r) => r.id === range)?.title ?? 'Analytics (last 6 months)');
+  const nm = (monthly: string, day: string) => t(daily ? day : monthly);
+  const sales: Series = { name: nm('Sales volume per month', 'Sales volume'), color: BLUE, pick: (x) => x.salesETB };
+  const profit: Series = { name: nm('Profit per month', 'Profit'), color: GOLD, pick: (x) => x.profitETB };
   const metrics: Metric[] = [
     { id: 'money', label: t('Sales & profit'), money: true, badIsUp: false, series: [sales, profit] },
-    { id: 'users', label: t('Users'), money: false, badIsUp: false, series: [{ name: t('New users per month'), color: BLUE, pick: (x) => x.newUsers }] },
-    { id: 'listings', label: t('Listings'), money: false, badIsUp: false, series: [{ name: t('Listings created per month'), color: BLUE, pick: (x) => x.listingsCreated }] },
-    { id: 'sold', label: t('Sold'), money: false, badIsUp: false, series: [{ name: t('Accounts sold per month'), color: VIOLET, pick: (x) => x.accountsSold }] },
-    { id: 'refunds', label: t('Refunds'), money: true, badIsUp: true, series: [{ name: t('Refunds per month'), color: RED, pick: (x) => x.refundedETB }] },
+    { id: 'users', label: t('Users'), money: false, badIsUp: false, series: [{ name: nm('New users per month', 'New users'), color: BLUE, pick: (x) => x.newUsers }] },
+    { id: 'listings', label: t('Listings'), money: false, badIsUp: false, series: [{ name: nm('Listings created per month', 'Listings created'), color: BLUE, pick: (x) => x.listingsCreated }] },
+    { id: 'sold', label: t('Sold'), money: false, badIsUp: false, series: [{ name: nm('Accounts sold per month', 'Accounts sold'), color: VIOLET, pick: (x) => x.accountsSold }] },
+    { id: 'refunds', label: t('Refunds'), money: true, badIsUp: true, series: [{ name: nm('Refunds per month', 'Refunds'), color: RED, pick: (x) => x.refundedETB }] },
     { id: 'visitors', label: t('Visitors'), money: false, badIsUp: false, series: [{ name: t('Website visitors'), color: TEAL, pick: (x) => x.visitors }] },
   ];
   const metric = metrics.find((k) => k.id === metricId) ?? metrics[0];
@@ -254,18 +282,32 @@ export default function AdminAnalytics() {
 
   return (
     <section className="mt-7" aria-labelledby="an-title">
-      <h2 id="an-title" className="text-lg font-extrabold">{t('Analytics (last 6 months)')}</h2>
+      <h2 id="an-title" className="text-lg font-extrabold">{title}</h2>
       <p className="text-sm text-slate-600">{t('All numbers are counted from real records.')}</p>
 
-      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label={t('Sales volume per month')} value={formatETB(sum(sales))} vals={m.map(sales.pick)} color={BLUE} active={metricId === 'money'} onClick={() => setMetricId('money')} />
-        <Tile label={t('Profit per month')} value={formatETB(sum(profit))} vals={m.map(profit.pick)} color={GOLD} active={false} onClick={() => setMetricId('money')} />
-        <Tile label={t('Accounts sold per month')} value={String(m.reduce((a, x) => a + x.accountsSold, 0))} vals={m.map((x) => x.accountsSold)} color={VIOLET} active={metricId === 'sold'} onClick={() => setMetricId('sold')} />
-        <Tile label={t('New users per month')} value={String(m.reduce((a, x) => a + x.newUsers, 0))} vals={m.map((x) => x.newUsers)} color={BLUE} active={metricId === 'users'} onClick={() => setMetricId('users')} />
+      <div className="mt-3 flex gap-1 rounded-full border border-slate-200 bg-white p-1" role="group" aria-label={t('Time range')} aria-busy={busy}>
+        {RANGE_LIST.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            aria-pressed={r.id === range}
+            onClick={() => pickRange(r.id)}
+            className={`min-h-9 flex-1 rounded-full px-2 text-xs font-extrabold transition ${r.id === range ? 'bg-[var(--blue)] text-white dark:text-[#050505]' : 'text-slate-600'}`}
+          >
+            {t(r.label)}
+          </button>
+        ))}
+      </div>
+
+      <div className={`mt-3 grid grid-cols-2 gap-3 transition-opacity lg:grid-cols-4 ${busy ? 'opacity-60' : ''}`}>
+        <Tile halves={daily} label={nm('Sales volume per month', 'Sales volume')} value={formatETB(sum(sales))} vals={m.map(sales.pick)} color={BLUE} active={metricId === 'money'} onClick={() => setMetricId('money')} />
+        <Tile halves={daily} label={nm('Profit per month', 'Profit')} value={formatETB(sum(profit))} vals={m.map(profit.pick)} color={GOLD} active={false} onClick={() => setMetricId('money')} />
+        <Tile halves={daily} label={nm('Accounts sold per month', 'Accounts sold')} value={String(m.reduce((a, x) => a + x.accountsSold, 0))} vals={m.map((x) => x.accountsSold)} color={VIOLET} active={metricId === 'sold'} onClick={() => setMetricId('sold')} />
+        <Tile halves={daily} label={nm('New users per month', 'New users')} value={String(m.reduce((a, x) => a + x.newUsers, 0))} vals={m.map((x) => x.newUsers)} color={BLUE} active={metricId === 'users'} onClick={() => setMetricId('users')} />
       </div>
 
       <section className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label={t('Analytics (last 6 months)')}>
+        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label={title}>
           {metrics.map((k) => (
             <button
               key={k.id}
@@ -285,7 +327,7 @@ export default function AdminAnalytics() {
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
               <span className="text-slate-600">{s.name}</span>
               <span className="font-extrabold tabular-nums">{metric.money ? formatETB(sum(s)) : sum(s)}</span>
-              <Delta vals={m.map(s.pick)} badIsUp={metric.badIsUp} />
+              <Delta vals={m.map(s.pick)} badIsUp={metric.badIsUp} halves={daily} />
             </li>
           ))}
         </ul>
@@ -298,12 +340,12 @@ export default function AdminAnalytics() {
             <table className="w-full min-w-[320px] text-left text-xs">
               <thead>
                 <tr className="text-slate-500">
-                  <th className="py-1.5 pr-2 font-semibold">{t('Month')}</th>
-                  <th className="px-2 font-semibold">{t('Sales volume per month')}</th>
-                  <th className="px-2 font-semibold">{t('Profit per month')}</th>
-                  <th className="px-2 font-semibold">{t('Accounts sold per month')}</th>
-                  <th className="px-2 font-semibold">{t('New users per month')}</th>
-                  <th className="px-2 font-semibold">{t('Refunds per month')}</th>
+                  <th className="py-1.5 pr-2 font-semibold">{t(daily ? 'Day' : 'Month')}</th>
+                  <th className="px-2 font-semibold">{nm('Sales volume per month', 'Sales volume')}</th>
+                  <th className="px-2 font-semibold">{nm('Profit per month', 'Profit')}</th>
+                  <th className="px-2 font-semibold">{nm('Accounts sold per month', 'Accounts sold')}</th>
+                  <th className="px-2 font-semibold">{nm('New users per month', 'New users')}</th>
+                  <th className="px-2 font-semibold">{nm('Refunds per month', 'Refunds')}</th>
                   <th className="pl-2 font-semibold">{t('Website visitors')}</th>
                 </tr>
               </thead>
@@ -323,7 +365,7 @@ export default function AdminAnalytics() {
             </table>
           </div>
         </details>
-        <p className="mt-2 text-xs text-slate-500">{t('Visitors per month (unique per day).')}{data.trackingSince ? ` ${t('Counting started on')} ${data.trackingSince}.` : ''}</p>
+        <p className="mt-2 text-xs text-slate-500">{t(daily ? 'Visitors (unique per day).' : 'Visitors per month (unique per day).')}{data.trackingSince ? ` ${t('Counting started on')} ${data.trackingSince}.` : ''}</p>
       </section>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
