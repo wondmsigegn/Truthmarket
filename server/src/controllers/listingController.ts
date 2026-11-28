@@ -13,7 +13,7 @@ import { grossBoundsFromBuyerTotal, grossForNet } from '../services/money';
 import { shapeListingPrice } from '../services/pricing';
 import { audit } from '../services/audit';
 import { sendTelegramToAdmins } from '../services/notify';
-import { downloadAvatar, fetchSocialProfile, fetchTelegramChannel, fetchTiktokProfile, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
+import { downloadAvatar, fetchSocialProfile, isFacebookShare, resolveFacebookShare, fetchTelegramChannel, fetchTiktokProfile, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
 import { decodeJpegDataUrl, faviconUrl } from '../services/photo';
 import { getRates } from '../services/settings';
 import { ApiError, asyncHandler } from '../utils/http';
@@ -281,7 +281,11 @@ export const getListing = asyncHandler(async (req: Request, res: Response) => {
 /** POST /api/listings/lookup - reads a pasted profile link: platform and username, and for public Telegram channels the numbers and picture. */
 export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
   const { url } = z.object({ url: z.string().trim().min(3).max(300) }).parse(req.body);
-  const link = parseListingLink(url);
+  let rawUrl = url;
+  const shared = isFacebookShare(url);
+  if (shared) rawUrl = (await resolveFacebookShare(url)) ?? url;
+  const link = parseListingLink(rawUrl);
+  if (!link && shared) throw new ApiError(422, 'This is a Facebook share link and we could not open it. Open the page in your browser, copy its address (it looks like facebook.com/PageName), and paste that here.');
   if (!link) throw new ApiError(400, 'Paste the link to your Telegram, YouTube, Instagram, TikTok or Facebook page. For a website, choose Website below and type its address.');
   if (link.platform === 'youtube') {
     const yt = await fetchYoutubeChannel(link.handle);

@@ -62,6 +62,10 @@ export function parseListingLink(raw: string): ParsedLink | null {
     return first.startsWith('@') && /^[a-z0-9._]{2,24}$/i.test(first.slice(1)) ? { platform: 'tiktok', handle: first.slice(1).toLowerCase() } : null;
   }
   if (host === 'facebook.com' || host === 'fb.com') {
+    if (first.toLowerCase() === 'profile.php') {
+      const id = u.searchParams.get('id') ?? '';
+      return /^\d{5,20}$/.test(id) ? { platform: 'facebook', handle: id } : null;
+    }
     return !FB_SKIP.has(first.toLowerCase()) && /^[a-z0-9.]{5,50}$/i.test(first) ? { platform: 'facebook', handle: first.toLowerCase() } : null;
   }
   return null;
@@ -349,13 +353,14 @@ export function parseFacebookPage(html: string): { title: string; avatarUrl?: st
 
 /** Fixed hosts only: instagram.com and facebook.com. A failure is normal (they often block servers); the seller then types the numbers. */
 export async function fetchSocialProfile(platform: 'instagram' | 'facebook', handle: string): Promise<SocialLookup> {
-  const ok = platform === 'instagram' ? /^[a-z0-9._]{1,30}$/i.test(handle) : /^[a-z0-9.]{5,50}$/i.test(handle);
+  const ok = platform === 'instagram' ? /^[a-z0-9._]{1,30}$/i.test(handle) : /^[a-z0-9.]{5,50}$/i.test(handle) || /^\d{5,20}$/.test(handle);
   if (!ok) return { kind: 'error' };
   // The automated tests must never call the real sites.
   if (process.env.NODE_ENV === 'test') return { kind: 'error' };
   try {
     const host = platform === 'instagram' ? 'www.instagram.com' : 'www.facebook.com';
-    const res = await fetch(`https://${host}/${handle}/`, {
+    const path = platform === 'facebook' && /^\d{5,20}$/.test(handle) ? `profile.php?id=${handle}` : `${handle}/`;
+    const res = await fetch(`https://${host}/${path}`, {
       redirect: 'manual',
       signal: AbortSignal.timeout(8000),
       headers: { 'user-agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', accept: 'text/html', 'accept-language': 'en-US,en;q=0.9' },
@@ -395,4 +400,43 @@ export async function downloadAvatar(src: string | undefined): Promise<string | 
   } catch {
     return undefined;
   }
+}
+
+// ---------- tm-fbshare: Facebook "share" links (the kind the phone app copies) ----------
+export function isFacebookShare(raw: string): boolean {
+  return /^(?:https?:\/\/)?(?:www\.|m\.|web\.)?facebook\.com\/share\/(?:[a-z]\/)?[A-Za-z0-9_-]{6,40}\/?(?:\?.*)?$/i.test((raw ?? '').trim());
+}
+
+/** Follows the redirect of a Facebook share link (facebook.com only, at most 4 steps) and returns the page address, or null. */
+export async function resolveFacebookShare(raw: string): Promise<string | null> {
+  if (process.env.NODE_ENV === 'test') return null;
+  let url = raw.trim();
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  for (let hop = 0; hop < 4; hop++) {
+    let u: URL;
+    try {
+      u = new URL(url);
+    } catch {
+      return null;
+    }
+    const host = u.hostname.toLowerCase().replace(/^(www|m|web)\./, '');
+    if (u.protocol !== 'https:' || host !== 'facebook.com') return null;
+    if (!/^\/share\//.test(u.pathname)) return u.toString();
+    try {
+      const res = await fetch(u, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(6000),
+        headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36', accept: 'text/html', 'accept-language': 'en-US,en;q=0.9' },
+      });
+      const loc = res.headers.get('location');
+      if (res.status >= 300 && res.status < 400 && loc) {
+        url = new URL(loc, u).toString();
+        continue;
+      }
+    } catch {
+      /* fall through */
+    }
+    return null;
+  }
+  return null;
 }

@@ -793,4 +793,5 @@ export const AM: Record<string, string> = {
   'Profile picture taken from the account.': '✓ የመገለጫ ፎቶው ከአካውንቱ ተወስዷል።',
   'The picture could not be taken automatically. Add it yourself below.': 'ፎቶውን በራሱ መውሰድ አልተቻለም። ከታች እራስዎ ያስገቡ።',
   'Total likes': 'ጠቅላላ ላይክ',
+  'This is a Facebook share link and we could not open it. Open the page in your browser, copy its address (it looks like facebook.com/PageName), and paste that here.': 'ይህ የ Facebook የ share link ነው፤ መክፈት አልተቻለም። ገጹን በ browser ከፍተው አድራሻውን (facebook.com/የገጹ_ስም) ገልብጠው እዚህ ይለጥፉ።',
 };
