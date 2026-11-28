@@ -30,8 +30,8 @@ async function resolveUser(req: Request): Promise<AuthUser | null> {
     const payload = jwt.verify(header.slice(7), config.jwtSecret, { algorithms: ['HS256'] }) as jwt.JwtPayload;
     if (typeof payload.sub !== 'string') return null;
     // The role is always read from the database so a demoted admin loses access immediately.
-    const user = await User.findById(payload.sub).select('role twoFactorEnabled passwordChangedAt tokensValidAfter').lean();
-    if (!user) return null;
+    const user = await User.findById(payload.sub).select('role twoFactorEnabled passwordChangedAt tokensValidAfter suspended').lean();
+    if (!user || user.suspended) return null; // a suspended account is signed out at once
     // Changing or resetting the password ends every older login (a stolen token stops working).
     // "Sign out everywhere" works the same way.
     const cutoff = Math.max(user.passwordChangedAt?.getTime() ?? 0, user.tokensValidAfter?.getTime() ?? 0);

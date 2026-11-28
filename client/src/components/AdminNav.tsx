@@ -28,6 +28,7 @@ export default function AdminNav() {
     { to: '/admin?tab=pending', label: 'Listings', on: (p, tb) => p === '/admin' && LISTING_TABS.includes(tb) },
     { to: '/admin?tab=orders', label: 'Escrow orders', on: (p, tb) => p === '/admin' && tb === 'orders' },
     { to: '/admin?tab=identity', label: 'Identity checks', on: (p, tb) => p === '/admin' && tb === 'identity' },
+    page('/admin/users', 'Users'),
     page('/admin/revenue', 'Commission & Revenue'),
     page('/admin/disputes', 'Disputes'),
     page('/admin/receipts', 'Payment receipts'),

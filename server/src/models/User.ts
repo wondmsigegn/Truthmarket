@@ -64,6 +64,10 @@ const userSchema = new Schema(
     isVerified: { type: Boolean, default: false },
     /** Public "Verified seller" badge. Always kept equal to isVerified. */
     verifiedSeller: { type: Boolean, default: false },
+    /** Set by an admin (POST /admin/users/:id/suspend): the account cannot log in and every login token stops working. */
+    suspended: { type: Boolean, default: false },
+    suspendedAt: { type: Date },
+    suspendedReason: { type: String, maxlength: 200 },
     kyc: { type: kycSchema, default: () => ({}) },
     /** One-time code for a withdrawal, sent to the account phone. Hashed, 5 minute life, never returned. */
     payoutOtp: {

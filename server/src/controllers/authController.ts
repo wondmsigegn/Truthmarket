@@ -89,6 +89,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     }
     throw new ApiError(401, 'Email or password is not correct');
   }
+  if (user.suspended) throw new ApiError(403, 'This account has been suspended. Please contact support.');
   if (user.twoFactorEnabled) {
     const tf = user.twoFactor;
     if (!body.code) throw new ApiError(401, 'Enter the 6-digit code from your authenticator app', { twoFactorRequired: true });

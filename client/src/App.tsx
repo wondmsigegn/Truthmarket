@@ -13,6 +13,7 @@ import AdminPayoutsPage from './components/AdminPayoutsPage';
 import AdminReceiptsPage from './components/AdminReceiptsPage';
 import AdminReportsPage from './components/AdminReportsPage';
 import AdminAuditPage from './components/AdminAuditPage';
+import AdminUsersPage from './components/AdminUsersPage';
 import AdminDisputesPage from './components/AdminDisputesPage';
 import AdminDashboard from './components/AdminDashboard';
 import AdminRevenuePage from './components/AdminRevenuePage';
@@ -108,6 +109,7 @@ export default function App() {
         <Route path="/admin/receipts" element={<Guard admin><AdminReceiptsPage /></Guard>} />
         <Route path="/admin/reports" element={<Guard admin><AdminReportsPage /></Guard>} />
         <Route path="/admin/audit" element={<Guard admin><AdminAuditPage /></Guard>} />
+        <Route path="/admin/users" element={<Guard admin><AdminUsersPage /></Guard>} />
         <Route path="/admin/revenue" element={<Guard admin><AdminRevenuePage /></Guard>} />
         <Route path="/admin/support" element={<Guard admin><AdminSupportPage /></Guard>} />
         <Route path="/support" element={<Guard><SupportPage /></Guard>} />
