@@ -41,6 +41,40 @@ async function shrinkPhoto(file: File): Promise<string> {
   }
 }
 
+/* tm-autophoto: takes the profile picture of a pasted account link from the public picture service, in the seller's own browser. */
+const PICTURE_SERVICE: Record<string, string> = { telegram: 'telegram', youtube: 'youtube', instagram: 'instagram', tiktok: 'tiktok', facebook: 'facebook' };
+
+async function downloadShrunk(src: string): Promise<string> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const res = await fetch(src, { signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!res.ok) throw new Error('not found');
+    const blob = await res.blob();
+    if (!blob.type.startsWith('image/') || blob.size < 200 || blob.size > 5_000_000) throw new Error('not a picture');
+    return await shrinkPhoto(new File([blob], 'profile.jpg', { type: blob.type }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Tries the public picture service first, then the picture address the server read from the page. Returns '' when none works. */
+async function fetchProfilePhoto(platform: string, handle: string, pageAvatar?: string): Promise<string> {
+  const names = PICTURE_SERVICE[platform];
+  const tries: string[] = [];
+  const h = handle.replace(/^@/, '');
+  if (names && /^[A-Za-z0-9._-]{2,60}$/.test(h)) tries.push(`https://unavatar.io/${names}/${encodeURIComponent(h)}?fallback=false`);
+  if (pageAvatar && /^https:\/\//i.test(pageAvatar)) tries.push(pageAvatar);
+  for (const src of tries) {
+    try {
+      return await downloadShrunk(src);
+    } catch {
+      /* try the next address */
+    }
+  }
+  return '';
+}
+
 /** Shrinks a dashboard screenshot to at most 900 px wide and under about 200 KB (JPEG) so it uploads quickly on a phone. */
 async function shrinkShot(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
@@ -147,6 +181,8 @@ export default function SellListingPage() {
   const [agreed, setAgreed] = useState(false);
   const [stage, setStage] = useState(1);
   const [photoMsg, setPhotoMsg] = useState('');
+  const [photoNote, setPhotoNote] = useState('');
+  const [photoAuto, setPhotoAuto] = useState(false);
   const [shot, setShot] = useState('');
   const [shotMsg, setShotMsg] = useState('');
 
@@ -188,6 +224,7 @@ export default function SellListingPage() {
         ageMonths: r.ageMonths !== undefined ? String(r.ageMonths) : s.ageMonths,
       }));
       setLinkAvatar(r.avatarUrl ?? '');
+      if (!photo || photoAuto) void autoPhoto(r.platform, r.handle, r.avatarUrl);
       if (r.found) setLinkMsg(`✓ ${PLATFORM_META[r.platform].label}: ${(r.subscribers ?? 0).toLocaleString('en-US')} ${t('followers read from the platform. We check them again when you submit.')}`);
       else if (r.note === 'manual_numbers') setLinkMsg(t('Platform and username filled in. This platform does not show follower numbers publicly, so type them below.'));
       else setLinkMsg(t('Could not read the page right now. Type the numbers below.'));
@@ -232,11 +269,27 @@ export default function SellListingPage() {
     if (s > 0 && v >= 0) set('engagementRate', Math.min(100, (v / s) * 100).toFixed(1));
   }
 
+  // Takes the account's own profile picture after a link is read. A picture the seller chose by hand is never replaced.
+  async function autoPhoto(platform: string, handle: string, pageAvatar?: string) {
+    setPhotoMsg('');
+    setPhotoNote(t('Getting the profile picture...'));
+    const p = await fetchProfilePhoto(platform, handle, pageAvatar);
+    if (p) {
+      setPhoto(p);
+      setPhotoAuto(true);
+      setPhotoNote(t('Profile picture taken from the account.'));
+    } else {
+      setPhotoNote(t('The picture could not be taken automatically. Add it yourself below.'));
+    }
+  }
+
   async function pickPhoto(file: File | undefined) {
     if (!file) return;
     setPhotoMsg('');
     try {
       setPhoto(await shrinkPhoto(file));
+      setPhotoAuto(false);
+      setPhotoNote('');
     } catch {
       setPhotoMsg(t('This picture could not be read. Try another one.'));
     }
@@ -529,11 +582,12 @@ export default function SellListingPage() {
               {isSite ? t('Optional. If you skip it, the website logo is used.') : t('Optional. Use the same picture as your account so buyers can recognise it.')}
             </p>
             {photo && (
-              <button type="button" onClick={() => setPhoto('')} className="mt-1 text-xs font-bold text-red-600">
+              <button type="button" onClick={() => { setPhoto(''); setPhotoAuto(false); setPhotoNote(''); }} className="mt-1 text-xs font-bold text-red-600">
                 {t('Remove')}
               </button>
             )}
             {photoMsg && <p role="status" className="text-xs font-semibold text-red-600">{photoMsg}</p>}
+            {photoNote && <p role="status" className="text-xs font-semibold text-slate-600">{photoNote}</p>}
           </div>
         </section>
 

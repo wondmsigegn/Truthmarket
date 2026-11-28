@@ -789,4 +789,7 @@ export const AM: Record<string, string> = {
   'Your listing was received': 'ዝርዝርዎን ተቀብለናል',
   'is now published in the marketplace. Buyers can see it and order it right away.': 'አሁን በገበያ ውስጥ ታትሟል። ገዢዎች ወዲያውኑ ማየትና ማዘዝ ይችላሉ።',
   'is waiting for our team to review it. It is not in the marketplace yet. You can follow its status in My channels and change the price while you wait.': 'ቡድናችን እስኪገመግመው እየጠበቀ ነው። ገና በገበያ ውስጥ አልገባም። ሁኔታውን በ "ቻናሎቼ" ውስጥ መከታተልና በሚጠብቁበት ጊዜ ዋጋውን መቀየር ይችላሉ።',
+  'Getting the profile picture...': 'የመገለጫ ፎቶ በመውሰድ ላይ...',
+  'Profile picture taken from the account.': '✓ የመገለጫ ፎቶው ከአካውንቱ ተወስዷል።',
+  'The picture could not be taken automatically. Add it yourself below.': 'ፎቶውን በራሱ መውሰድ አልተቻለም። ከታች እራስዎ ያስገቡ።',
 };
