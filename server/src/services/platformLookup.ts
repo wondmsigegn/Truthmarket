@@ -301,3 +301,64 @@ export async function fetchTiktokProfile(handle: string): Promise<TiktokLookup> 
     return { kind: 'error' };
   }
 }
+
+// ---------- Instagram and Facebook (public page tags, best effort; tm-igfb) ----------
+export type SocialLookup = { kind: 'ok'; title: string; avatarUrl?: string; followers: number } | { kind: 'error' };
+
+const IG_AVATAR_HOSTS = ['cdninstagram.com', 'fbcdn.net', 'fbsbx.com'];
+
+function safeMetaAvatar(src: string | undefined): string | undefined {
+  if (!src) return undefined;
+  try {
+    const u = new URL(decodeEntities(src));
+    if (u.protocol !== 'https:') return undefined;
+    if (!IG_AVATAR_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))) return undefined;
+    return u.toString().length <= 600 ? u.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function followersFrom(text: string | undefined): number | null {
+  if (!text) return null;
+  const m = text.match(/([\d][\d.,]*\s*[kKmM]?)\s*Followers/i);
+  return m ? parseViews(m[1].replace(/\s+/g, '')) : null;
+}
+
+/** Instagram profile page: og:description reads like "24K Followers, 10 Following, 55 Posts - ...". */
+export function parseInstagramPage(html: string): { title: string; avatarUrl?: string; followers: number } | null {
+  const followers = followersFrom(meta(html, 'og:description'));
+  if (followers === null || !Number.isFinite(followers)) return null;
+  const title = (meta(html, 'og:title') ?? '').replace(/\s*[•·-]\s*Instagram.*$/i, '').slice(0, 120);
+  return { title, avatarUrl: safeMetaAvatar(meta(html, 'og:image')), followers };
+}
+
+/** Facebook page: only a stated number of followers is used (page "likes" are a different number and are not taken). */
+export function parseFacebookPage(html: string): { title: string; avatarUrl?: string; followers: number } | null {
+  const followers = followersFrom(meta(html, 'og:description'));
+  if (followers === null || !Number.isFinite(followers)) return null;
+  const title = (meta(html, 'og:title') ?? '').replace(/\s*[|\-–]\s*Facebook.*$/i, '').slice(0, 120);
+  return { title, avatarUrl: safeMetaAvatar(meta(html, 'og:image')), followers };
+}
+
+/** Fixed hosts only: instagram.com and facebook.com. A failure is normal (they often block servers); the seller then types the numbers. */
+export async function fetchSocialProfile(platform: 'instagram' | 'facebook', handle: string): Promise<SocialLookup> {
+  const ok = platform === 'instagram' ? /^[a-z0-9._]{1,30}$/i.test(handle) : /^[a-z0-9.]{5,50}$/i.test(handle);
+  if (!ok) return { kind: 'error' };
+  // The automated tests must never call the real sites.
+  if (process.env.NODE_ENV === 'test') return { kind: 'error' };
+  try {
+    const host = platform === 'instagram' ? 'www.instagram.com' : 'www.facebook.com';
+    const res = await fetch(`https://${host}/${handle}/`, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(8000),
+      headers: { 'user-agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', accept: 'text/html', 'accept-language': 'en-US,en;q=0.9' },
+    });
+    if (res.status !== 200) return { kind: 'error' };
+    const html = (await res.text()).slice(0, 1_500_000);
+    const page = platform === 'instagram' ? parseInstagramPage(html) : parseFacebookPage(html);
+    return page ? { kind: 'ok', ...page } : { kind: 'error' };
+  } catch {
+    return { kind: 'error' };
+  }
+}

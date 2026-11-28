@@ -13,7 +13,7 @@ import { grossBoundsFromBuyerTotal, grossForNet } from '../services/money';
 import { shapeListingPrice } from '../services/pricing';
 import { audit } from '../services/audit';
 import { sendTelegramToAdmins } from '../services/notify';
-import { fetchTelegramChannel, fetchTiktokProfile, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
+import { fetchSocialProfile, fetchTelegramChannel, fetchTiktokProfile, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
 import { decodeJpegDataUrl, faviconUrl } from '../services/photo';
 import { getRates } from '../services/settings';
 import { ApiError, asyncHandler } from '../utils/http';
@@ -302,6 +302,15 @@ export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
     res.json({ ...link, found: false, note: 'manual_numbers' });
     return;
   }
+  if (link.platform === 'instagram' || link.platform === 'facebook') {
+    const sp = await fetchSocialProfile(link.platform, link.handle);
+    if (sp.kind === 'ok') {
+      res.json({ ...link, found: true, title: sp.title, avatarUrl: sp.avatarUrl, subscribers: sp.followers });
+      return;
+    }
+    res.json({ ...link, found: false, note: 'manual_numbers' });
+    return;
+  }
   if (link.platform !== 'telegram') {
     res.json({ ...link, found: false, note: 'manual_numbers' });
     return;
@@ -374,6 +383,14 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
       body.subscribers = tt.followers;
       body.totalLikes = tt.totalLikes;
       Object.assign(lookedUp, { avatarUrl: tt.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
+    }
+  }
+  // For Instagram and Facebook the followers are read from the public page when it allows it; otherwise the seller's number stays.
+  if (body.platform === 'instagram' || body.platform === 'facebook') {
+    const sp = await fetchSocialProfile(body.platform, body.handle);
+    if (sp.kind === 'ok') {
+      body.subscribers = sp.followers;
+      Object.assign(lookedUp, { avatarUrl: sp.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
     }
   }
   // A website without its own picture gets the site's logo (favicon) from a public icon service. We only store the address.
