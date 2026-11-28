@@ -124,7 +124,8 @@ export default function ListingDetailPage() {
             ) : (
               <>
                 <Fact label={t(meta.audienceLabel)} value={formatCompact(listing.subscribers)} />
-                {listing.platform === 'tiktok' && listing.avgViews === 0 ? (
+                {/* tm-allplat */}
+{listing.avgViews === 0 ? (
                   (listing.totalLikes ?? 0) > 0 && <Fact label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />
                 ) : (
                   <>
@@ -133,7 +134,7 @@ export default function ListingDetailPage() {
                   </>
                 )}
                 <Fact label={t('Age')} value={formatAge(listing.ageMonths)} />
-                {listing.platform === 'tiktok' && !(listing.platform === 'tiktok' && listing.avgViews === 0) && (listing.totalLikes ?? 0) > 0 && <Fact label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
+                {listing.platform === 'tiktok' && listing.avgViews > 0 && (listing.totalLikes ?? 0) > 0 && <Fact label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
               </>
             )}
           </dl>

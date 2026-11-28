@@ -250,7 +250,8 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Stat icon={<Users />} label={t(meta.audienceLabel)} value={formatCompact(listing.subscribers)} />
             {/* tm-tiktok-lean: a TikTok listing without views shows only the numbers TikTok itself gives (followers, total likes) */}
-            {listing.platform === 'tiktok' && listing.avgViews === 0 ? (
+            {/* tm-allplat */}
+{listing.avgViews === 0 ? (
               (listing.totalLikes ?? 0) > 0 && <Stat icon={<Heart />} label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />
             ) : (
               <>
@@ -259,7 +260,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
               </>
             )}
             <Stat icon={<Clock />} label={t('Age')} value={formatAge(listing.ageMonths)} />
-            {listing.platform === 'tiktok' && !(listing.platform === 'tiktok' && listing.avgViews === 0) && (listing.totalLikes ?? 0) > 0 && <Stat icon={<Heart />} label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
+            {listing.platform === 'tiktok' && listing.avgViews > 0 && (listing.totalLikes ?? 0) > 0 && <Stat icon={<Heart />} label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
           </div>
         )}
 

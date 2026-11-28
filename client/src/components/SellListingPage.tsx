@@ -741,7 +741,7 @@ export default function SellListingPage() {
               </label>
               <label className="text-sm font-bold">
                 <span className="tm-dot bg-rose-400" aria-hidden="true" />{t(meta.viewsLabel)}
-                <input className={`${field} tm-ico tm-ico-eye`} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} required={f.platform !== 'tiktok'} />
+                <input className={`${field} tm-ico tm-ico-eye`} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} />
               </label>
               {f.platform === 'tiktok' && (
                 <label className="text-sm font-bold">
@@ -751,7 +751,7 @@ export default function SellListingPage() {
               )}
               <label className="text-sm font-bold">
                 <span className="tm-dot bg-violet-400" aria-hidden="true" />{t('Engagement rate (%)')}
-                <input className={`${field} tm-ico tm-ico-percent`} type="number" min={0} max={100} step="0.1" inputMode="decimal" value={f.engagementRate} onChange={(e) => set('engagementRate', e.target.value)} required={f.platform !== 'tiktok'} />
+                <input className={`${field} tm-ico tm-ico-percent`} type="number" min={0} max={100} step="0.1" inputMode="decimal" value={f.engagementRate} onChange={(e) => set('engagementRate', e.target.value)} />
                 <button type="button" onClick={suggestEngagement} className="mt-1 text-xs font-semibold text-blue-700 hover:underline">
                   {t('Calculate from views')}
                 </button>
