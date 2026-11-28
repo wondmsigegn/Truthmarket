@@ -426,8 +426,22 @@ export async function resolveFacebookShare(raw: string): Promise<string | null> 
       const res = await fetch(u, {
         redirect: 'manual',
         signal: AbortSignal.timeout(6000),
-        headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36', accept: 'text/html', 'accept-language': 'en-US,en;q=0.9' },
+        headers: { 'user-agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', accept: 'text/html', 'accept-language': 'en-US,en;q=0.9' },
       });
+      /* tm-fbshare2: when Facebook answers with the page itself, its canonical address is in og:url */
+      if (res.status === 200) {
+        const canon = meta((await res.text()).slice(0, 600_000), 'og:url');
+        if (canon) {
+          try {
+            const cu = new URL(canon);
+            const ch = cu.hostname.toLowerCase().replace(/^(www|m|web)\./, '');
+            if (cu.protocol === 'https:' && ch === 'facebook.com' && !/^\/share\//.test(cu.pathname)) return cu.toString();
+          } catch {
+            /* ignore a bad address */
+          }
+        }
+        return null;
+      }
       const loc = res.headers.get('location');
       if (res.status >= 300 && res.status < 400 && loc) {
         url = new URL(loc, u).toString();
