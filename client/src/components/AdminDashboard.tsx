@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { api, errorMessage, qs } from '../api';
 import { formatCompact, formatDate, formatETB } from '../lib/format';
@@ -31,6 +31,8 @@ function ShotButton({ id }: { id: string }) {
 }
 
 type Tab = ListingStatus | 'orders' | 'identity';
+const TAB_IDS = ['pending', 'active', 'escrow', 'sold', 'rejected', 'orders', 'identity'];
+const isTab = (v: string | null): v is Tab => v !== null && TAB_IDS.includes(v);
 const TABS: { id: Tab; label: string }[] = [
   { id: 'pending', label: 'Pending review' },
   { id: 'active', label: 'Active' },
@@ -53,7 +55,11 @@ const btn = 'rounded-lg px-3 py-1.5 text-xs font-bold transition disabled:cursor
 
 export default function AdminDashboard() {
   const { t } = useI18n();
-  const [tab, setTab] = useState<Tab>('pending');
+  // The open tab lives in the address (?tab=orders) so the admin menu can link straight to it.
+  const [params, setParams] = useSearchParams();
+  const urlTab = params.get('tab');
+  const tab: Tab = isTab(urlTab) ? urlTab : 'pending';
+  const setTab = (id: Tab) => setParams({ tab: id }, { replace: true });
   const [stats, setStats] = useState<Record<string, number>>({});
   const [listings, setListings] = useState<Listing[]>([]);
   const [orders, setOrders] = useState<EscrowOrder[]>([]);

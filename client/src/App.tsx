@@ -25,6 +25,7 @@ import QuickActions from './components/QuickActions';
 import WalletPage from './components/WalletPage';
 import { useI18n } from './i18n/I18nContext';
 import Header from './components/Header';
+import AdminNav from './components/AdminNav';
 import CheckoutReturnPage from './components/CheckoutReturnPage';
 import KycPage from './components/KycPage';
 import Marketplace from './components/Marketplace';
@@ -48,6 +49,7 @@ function Guard({ children, admin = false }: { children: ReactNode; admin?: boole
 function Layout() {
   const { paymentsMode } = useAppConfig();
   const { t } = useI18n();
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen flex-col">
       <VisitTracker />
@@ -62,6 +64,7 @@ function Layout() {
         </p>
       )}
       <Header />
+      {pathname.startsWith('/admin') && <AdminNav />}
       <div className="flex-1">
         <Outlet />
       </div>
