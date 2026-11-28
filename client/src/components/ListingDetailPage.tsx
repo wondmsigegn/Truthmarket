@@ -127,6 +127,7 @@ export default function ListingDetailPage() {
                 <Fact label={t(meta.viewsLabel)} value={formatCompact(listing.avgViews)} />
                 <Fact label={t('Engagement')} value={`${listing.engagementRate.toFixed(1)}%`} />
                 <Fact label={t('Age')} value={formatAge(listing.ageMonths)} />
+                {listing.platform === 'tiktok' && (listing.totalLikes ?? 0) > 0 && <Fact label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
               </>
             )}
           </dl>

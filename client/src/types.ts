@@ -157,6 +157,8 @@ export interface Listing {
   avgViews: number;
   engagementRate: number;
   ageMonths: number;
+  /** TikTok only: total likes (0 or missing = not given). */
+  totalLikes?: number;
   monetized: boolean;
   verified: boolean;
   featured?: boolean;

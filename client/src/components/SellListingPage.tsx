@@ -118,6 +118,7 @@ interface FormState {
   avgViews: string;
   engagementRate: string;
   ageMonths: string;
+  totalLikes: string;
   monetized: boolean;
   priceETB: string;
   transferMethods: TransferMethod[];
@@ -145,6 +146,7 @@ const EMPTY: FormState = {
   avgViews: '',
   engagementRate: '',
   ageMonths: '',
+  totalLikes: '',
   monetized: false,
   priceETB: '',
   transferMethods: [],
@@ -211,7 +213,7 @@ export default function SellListingPage() {
     setLinkMsg('');
     setLinkAvatar('');
     try {
-      const r = await api<{ platform: Platform; handle: string; found: boolean; title?: string; avatarUrl?: string; subscribers?: number; avgViews?: number; engagementRate?: number; ageMonths?: number; note?: string }>('/listings/lookup', { method: 'POST', body: { url } });
+      const r = await api<{ platform: Platform; handle: string; found: boolean; title?: string; avatarUrl?: string; subscribers?: number; avgViews?: number; totalLikes?: number; engagementRate?: number; ageMonths?: number; note?: string }>('/listings/lookup', { method: 'POST', body: { url } });
       setF((s) => ({
         ...s,
         platform: r.platform,
@@ -222,6 +224,7 @@ export default function SellListingPage() {
         avgViews: r.avgViews !== undefined ? String(r.avgViews) : s.avgViews,
         engagementRate: r.engagementRate !== undefined ? String(r.engagementRate) : s.engagementRate,
         ageMonths: r.ageMonths !== undefined ? String(r.ageMonths) : s.ageMonths,
+        totalLikes: r.totalLikes !== undefined ? String(r.totalLikes) : s.totalLikes,
       }));
       setLinkAvatar(r.avatarUrl ?? '');
       if (!photo || photoAuto) void autoPhoto(r.platform, r.handle, r.avatarUrl);
@@ -374,6 +377,7 @@ export default function SellListingPage() {
               engagementRate: Number(f.engagementRate),
               ageMonths: Math.round(Number(f.ageMonths) || 0),
               monetized: f.monetized,
+              ...(f.platform === 'tiktok' && Number(f.totalLikes) > 0 ? { totalLikes: Math.round(Number(f.totalLikes)) } : {}),
               priceETB: Math.round(price),
               transferMethods: f.transferMethods,
             }, photo),
@@ -739,6 +743,12 @@ export default function SellListingPage() {
                 <span className="tm-dot bg-rose-400" aria-hidden="true" />{t(meta.viewsLabel)}
                 <input className={`${field} tm-ico tm-ico-eye`} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} required />
               </label>
+              {f.platform === 'tiktok' && (
+                <label className="text-sm font-bold">
+                  <span className="tm-dot bg-pink-400" aria-hidden="true" />{t('Total likes')}
+                  <input className={field} type="number" min={0} inputMode="numeric" value={f.totalLikes} onChange={(e) => set('totalLikes', e.target.value)} placeholder="1200000" />
+                </label>
+              )}
               <label className="text-sm font-bold">
                 <span className="tm-dot bg-violet-400" aria-hidden="true" />{t('Engagement rate (%)')}
                 <input className={`${field} tm-ico tm-ico-percent`} type="number" min={0} max={100} step="0.1" inputMode="decimal" value={f.engagementRate} onChange={(e) => set('engagementRate', e.target.value)} required />

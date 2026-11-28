@@ -252,6 +252,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
             <Stat icon={<Eye />} label={t(meta.viewsLabel)} value={formatCompact(listing.avgViews)} />
             <Stat icon={<Heart />} label={t('Engagement')} value={`${listing.engagementRate.toFixed(1)}%`} />
             <Stat icon={<Clock />} label={t('Age')} value={formatAge(listing.ageMonths)} />
+            {listing.platform === 'tiktok' && (listing.totalLikes ?? 0) > 0 && <Stat icon={<Heart />} label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
           </div>
         )}
 

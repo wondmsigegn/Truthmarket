@@ -229,3 +229,75 @@ export async function fetchYoutubeChannel(handle: string): Promise<YoutubeLookup
     return { kind: 'error' };
   }
 }
+
+// ---------- TikTok (public profile page, best effort; tm-tiktok) ----------
+export type TiktokLookup = { kind: 'ok'; title: string; avatarUrl?: string; followers: number; totalLikes: number } | { kind: 'error' };
+
+const TT_HANDLE = /^[a-z0-9._]{2,24}$/i;
+const TT_AVATAR_HOSTS = ['tiktokcdn.com', 'tiktokcdn-us.com', 'tiktok.com', 'ibyteimg.com'];
+
+function safeTiktokAvatar(src: unknown): string | undefined {
+  if (typeof src !== 'string' || src.length > 1500) return undefined;
+  try {
+    const u = new URL(src.replace(/\\u002F/g, '/'));
+    if (u.protocol !== 'https:') return undefined;
+    if (!TT_AVATAR_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))) return undefined;
+    return u.toString().slice(0, 300);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Reads the numbers a public TikTok profile page carries in its page data. Returns null when they are not there (blocked, private or missing). */
+export function parseTiktokPage(html: string): { title: string; avatarUrl?: string; followers: number; totalLikes: number } | null {
+  type Detail = { userInfo?: { user?: { nickname?: string; avatarLarger?: string; avatarMedium?: string }; stats?: { followerCount?: number; heartCount?: number; heart?: number } } };
+  let followers: number | undefined;
+  let likes: number | undefined;
+  let title = '';
+  let avatar: string | undefined;
+  const m = html.match(/<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/);
+  if (m) {
+    try {
+      const data = JSON.parse(m[1]) as { __DEFAULT_SCOPE__?: Record<string, Detail> };
+      const d = data.__DEFAULT_SCOPE__?.['webapp.user-detail']?.userInfo;
+      followers = d?.stats?.followerCount;
+      likes = d?.stats?.heartCount ?? d?.stats?.heart;
+      title = String(d?.user?.nickname ?? '');
+      avatar = safeTiktokAvatar(d?.user?.avatarLarger ?? d?.user?.avatarMedium);
+    } catch {
+      /* fall through to the plain search below */
+    }
+  }
+  if (followers === undefined) {
+    const f = html.match(/"followerCount":(\d{1,12})/);
+    const h = html.match(/"heartCount":(\d{1,13})/);
+    if (f) followers = Number(f[1]);
+    if (h) likes = Number(h[1]);
+  }
+  if (typeof followers !== 'number' || !Number.isFinite(followers) || followers < 0) return null;
+  const totalLikes = typeof likes === 'number' && Number.isFinite(likes) && likes >= 0 ? Math.round(likes) : 0;
+  return { title: title.slice(0, 120), avatarUrl: avatar, followers: Math.round(followers), totalLikes };
+}
+
+/** Fetches https://www.tiktok.com/@<name> (a fixed host). TikTok often blocks servers, so a failure is normal: the seller then types the numbers. */
+export async function fetchTiktokProfile(handle: string): Promise<TiktokLookup> {
+  if (!TT_HANDLE.test(handle)) return { kind: 'error' };
+  // The automated tests must never call the real TikTok.
+  if (process.env.NODE_ENV === 'test') return { kind: 'error' };
+  try {
+    const res = await fetch(`https://www.tiktok.com/@${handle}`, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+        accept: 'text/html',
+        'accept-language': 'en-US,en;q=0.9',
+      },
+    });
+    if (res.status !== 200) return { kind: 'error' };
+    const page = parseTiktokPage((await res.text()).slice(0, 1_500_000));
+    return page ? { kind: 'ok', ...page } : { kind: 'error' };
+  } catch {
+    return { kind: 'error' };
+  }
+}

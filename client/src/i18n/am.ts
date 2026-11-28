@@ -792,4 +792,5 @@ export const AM: Record<string, string> = {
   'Getting the profile picture...': 'የመገለጫ ፎቶ በመውሰድ ላይ...',
   'Profile picture taken from the account.': '✓ የመገለጫ ፎቶው ከአካውንቱ ተወስዷል።',
   'The picture could not be taken automatically. Add it yourself below.': 'ፎቶውን በራሱ መውሰድ አልተቻለም። ከታች እራስዎ ያስገቡ።',
+  'Total likes': 'ጠቅላላ ላይክ',
 };

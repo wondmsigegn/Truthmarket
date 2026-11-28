@@ -13,7 +13,7 @@ import { grossBoundsFromBuyerTotal, grossForNet } from '../services/money';
 import { shapeListingPrice } from '../services/pricing';
 import { audit } from '../services/audit';
 import { sendTelegramToAdmins } from '../services/notify';
-import { fetchTelegramChannel, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
+import { fetchTelegramChannel, fetchTiktokProfile, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
 import { decodeJpegDataUrl, faviconUrl } from '../services/photo';
 import { getRates } from '../services/settings';
 import { ApiError, asyncHandler } from '../utils/http';
@@ -81,6 +81,7 @@ const createSchema = z
     avgViews: z.number().int().min(0).max(2_000_000_000).optional(),
     engagementRate: z.number().min(0).max(100).optional(),
     ageMonths: z.number().int().min(0).max(240).default(0),
+    totalLikes: z.number().int().min(0).max(100_000_000_000).optional(),
     monetized: z.boolean().default(false),
     website: websiteSchema.optional(),
     priceETB: z.number().int().min(100).max(100_000_000),
@@ -118,6 +119,7 @@ function buildListingDoc(body: z.infer<typeof createSchema>) {
       handle: site.domain,
       subscribers: 0,
       avgViews: 0,
+      totalLikes: 0,
       engagementRate: 0,
       monetized: revenueETB > 0,
       website: { ...w, url: site.url, techStack, monthlyRevenueETB: Math.round(revenueETB) },
@@ -291,6 +293,15 @@ export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
     res.json({ ...link, found: false, note: yt.kind === 'error' ? 'unreachable' : 'manual_numbers' });
     return;
   }
+  if (link.platform === 'tiktok') {
+    const tt = await fetchTiktokProfile(link.handle);
+    if (tt.kind === 'ok') {
+      res.json({ ...link, found: true, title: tt.title, avatarUrl: tt.avatarUrl, subscribers: tt.followers, totalLikes: tt.totalLikes });
+      return;
+    }
+    res.json({ ...link, found: false, note: 'manual_numbers' });
+    return;
+  }
   if (link.platform !== 'telegram') {
     res.json({ ...link, found: false, note: 'manual_numbers' });
     return;
@@ -354,6 +365,15 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
       body.ageMonths = yt.ageMonths;
       if (yt.handle) body.handle = yt.handle;
       Object.assign(lookedUp, { avatarUrl: yt.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
+    }
+  }
+  // For TikTok the followers and total likes are read from the public profile when TikTok allows it; otherwise the seller's numbers stay.
+  if (body.platform === 'tiktok') {
+    const tt = await fetchTiktokProfile(body.handle);
+    if (tt.kind === 'ok') {
+      body.subscribers = tt.followers;
+      body.totalLikes = tt.totalLikes;
+      Object.assign(lookedUp, { avatarUrl: tt.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
     }
   }
   // A website without its own picture gets the site's logo (favicon) from a public icon service. We only store the address.

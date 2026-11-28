@@ -56,6 +56,8 @@ const listingSchema = new Schema(
     avgViews: { type: Number, default: 0, min: 0, validate: Number.isInteger },
     engagementRate: { type: Number, default: 0, min: 0, max: 100 },
     ageMonths: { type: Number, default: 0, min: 0, max: 240 },
+    /** TikTok total likes. Read from the public profile when possible, otherwise typed by the seller. 0 means not given. */
+    totalLikes: { type: Number, default: 0, min: 0, validate: Number.isInteger },
     monetized: { type: Boolean, default: false },
     verified: { type: Boolean, default: false },
     /** Profile picture and numbers read from the platform itself (Telegram). Set only by the server, never by the seller. */
