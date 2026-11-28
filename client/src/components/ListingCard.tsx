@@ -136,8 +136,10 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
               ]
             : [
                 [formatCompact(listing.subscribers), t(meta.audienceLabel)],
-                [formatCompact(listing.avgViews), t(meta.viewsLabel)],
-                [`${listing.engagementRate.toFixed(1)}%`, t('Engagement')],
+                // tm-card-stats: no views given -> show total likes (TikTok) instead of avg views and engagement
+                ...(listing.avgViews === 0
+                  ? ((listing.totalLikes ?? 0) > 0 ? ([[formatCompact(listing.totalLikes ?? 0), t('Total likes')]] as [string, string][]) : ([] as [string, string][]))
+                  : ([[formatCompact(listing.avgViews), t(meta.viewsLabel)], [`${listing.engagementRate.toFixed(1)}%`, t('Engagement')]] as [string, string][])),
               ]
           ).map(([v, l]) => (
             <div key={l} className="min-w-0 border-l border-slate-200 px-1 first:border-l-0">
