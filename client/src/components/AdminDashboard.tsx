@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { api, errorMessage, qs } from '../api';
 import { formatCompact, formatDate, formatETB } from '../lib/format';
@@ -123,14 +123,6 @@ export default function AdminDashboard() {
       <AdminGreeting />
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Admin dashboard')}</h1>
       <p className="text-sm text-slate-600">{t('Review new listings, manage inventory and move escrow orders forward.')}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Link to="/admin/revenue" className="inline-flex min-h-10 items-center rounded-xl bg-[var(--blue)] px-4 text-sm font-extrabold text-white dark:text-[#050505]">
-          {t('Truth Market Commission & Revenue')} →
-        </Link>
-        <Link to="/admin/support" className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-4 text-sm font-bold">
-          {t('Support inbox')} →
-        </Link>
-      </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => {

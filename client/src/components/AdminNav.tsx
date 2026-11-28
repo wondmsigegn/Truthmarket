@@ -2,8 +2,6 @@ import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
-import ThemeToggle from '../theme/ThemeToggle';
-import LanguageToggle from './LanguageToggle';
 
 interface Item { to: string; label: string; on: (path: string, tab: string) => boolean }
 
@@ -42,15 +40,13 @@ export default function AdminNav() {
 
   return (
     <nav aria-label={t('Admin dashboard')} className="mx-auto w-full max-w-6xl px-4 pt-3">
-      {/* phones: who is signed in, language and theme (the full header on larger screens already has them) */}
-      <div className="mb-2 flex items-center gap-3 md:hidden">
+      {/* tm-nav2: who is signed in. Language and theme are already in the header. */}
+      <div className="mb-3 flex items-center gap-3 md:hidden">
         <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] text-sm font-extrabold text-[#1A1405]">{initials}</span>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-extrabold">{user.name}</p>
           <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{t('Admin')}</p>
         </div>
-        <LanguageToggle />
-        <ThemeToggle />
       </div>
       <div ref={row} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {items.map((it) => {
