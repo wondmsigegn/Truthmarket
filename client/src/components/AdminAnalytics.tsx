@@ -101,9 +101,9 @@ function Tile({ label, value, vals, color, active, onClick, badIsUp, halves }: {
       aria-pressed={active}
       className={`rounded-2xl border p-3.5 text-left transition ${active ? 'border-[var(--blue)] bg-[var(--blue-soft)]' : 'border-slate-200 bg-white hover:border-slate-300'}`}
     >
-      <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-        <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: color }} />
-        <span className="truncate">{label}</span>
+      <span className="flex items-start gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+        <span aria-hidden="true" className="mt-0.5 h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
+        <span className="min-w-0 break-words leading-tight">{label}</span>
       </span>
       <span className="mt-1.5 block truncate text-2xl font-extrabold leading-tight tabular-nums">{value}</span>
       <span className="mt-1.5 flex items-center gap-1.5">

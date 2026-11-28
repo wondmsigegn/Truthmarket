@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import {
-  claimProof, createListing, deleteListing, getProof, getListing, getListings, getAvatar, getStats, lookupLink, setFeatured, updateListingPrice, updateListingStatus,
+  adminEditListing, claimProof, createListing, deleteListing, getProof, getListing, getListings, getAvatar, getStats, lookupLink, setFeatured, updateListingPrice, updateListingStatus,
 } from '../controllers/listingController';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/auth';
 import { requireKyc } from '../middleware/kycMiddleware';
@@ -21,6 +21,7 @@ router.post('/lookup', requireAuth, requireKyc, lookupLimit, lookupLink);
 router.post('/', requireAuth, requireKyc, createListing);
 router.patch('/:id/status', requireAuth, requireAdmin, updateListingStatus);
 router.patch('/:id/featured', requireAuth, requireAdmin, setFeatured);
+router.patch('/:id/details', requireAuth, requireAdmin, adminEditListing);
 router.patch('/:id/price', requireAuth, updateListingPrice);
 router.delete('/:id', requireAuth, requireAdmin, deleteListing);
 

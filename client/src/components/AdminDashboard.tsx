@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { api, errorMessage, qs } from '../api';
@@ -8,7 +8,7 @@ import { ORDER_STATUS_META } from '../lib/orderStatus';
 import { pct } from '../lib/config';
 import KycReviewPanel from './KycReviewPanel';
 import AdminAnalytics, { AdminGreeting } from './AdminAnalytics';
-import { PLATFORM_META, TRANSFER_META, SITE_TYPE_LABEL, displayHandle, type EscrowOrder, type Listing, type ListingPage, type ListingStatus } from '../types';
+import { CATEGORIES, PLATFORMS, PLATFORM_META, TRANSFER_META, SITE_TYPE_LABEL, displayHandle, type EscrowOrder, type Listing, type ListingPage, type ListingStatus } from '../types';
 
 /** The seller's private dashboard screenshot, loaded only when the admin asks for it. */
 function ShotButton({ id }: { id: string }) {
@@ -51,6 +51,8 @@ const TAB_ICON: Record<string, string> = {
   rejected: 'M6 6l12 12M18 6L6 18',
 };
 
+const PAGE_SIZE = 10; // tm-listmgmt
+const inputCls = 'min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[var(--blue)]';
 const btn = 'rounded-lg px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50';
 
 export default function AdminDashboard() {
@@ -68,6 +70,28 @@ export default function AdminDashboard() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [reason, setReason] = useState('');
+  // Listing management: search, platform filter, sort, pages and the edit form.
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [platform, setPlatform] = useState('');
+  const [sort, setSort] = useState('newest');
+  const [pg, setPg] = useState<{ tab: Tab; page: number }>({ tab: 'pending', page: 1 });
+  const page = pg.tab === tab ? pg.page : 1; // every tab starts again on page 1
+  const setPage = (n: number) => setPg({ tab, page: n });
+  const [total, setTotal] = useState(0);
+  const [pages, setPages] = useState(1);
+  const seq = useRef(0);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [form, setForm] = useState({ title: '', description: '', category: 'other', price: '' });
+  useEffect(() => {
+    const h = setTimeout(() => { setQuery(search.trim()); setPg({ tab, page: 1 }); }, 350);
+    return () => clearTimeout(h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+  useEffect(() => {
+    if (!loading && page > pages) setPg({ tab, page: pages });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, page, pages]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -80,14 +104,19 @@ export default function AdminDashboard() {
       } else if (tab === 'orders') {
         setOrders((await api<{ orders: EscrowOrder[] }>('/escrow')).orders);
       } else {
-        setListings((await api<ListingPage>(`/listings${qs({ status: tab, limit: 50, sort: 'newest' })}`)).items);
+        const mine = ++seq.current;
+        const r = await api<ListingPage>(`/listings${qs({ status: tab, limit: PAGE_SIZE, sort, page, platform: platform || undefined, search: query || undefined })}`);
+        if (mine !== seq.current) return; // a newer request is already on its way
+        setListings(r.items);
+        setTotal(r.total);
+        setPages(Math.max(1, r.pages));
       }
     } catch (e) {
       setError(errorMessage(e));
     } finally {
       setLoading(false);
     }
-  }, [tab]);
+  }, [tab, sort, page, platform, query]);
 
   useEffect(() => {
     load();
@@ -112,6 +141,19 @@ export default function AdminDashboard() {
   const remove = (l: Listing) => {
     if (!window.confirm(`Delete "${l.title}" permanently? This cannot be undone.`)) return;
     run(l._id, () => api(`/listings/${l._id}`, { method: 'DELETE' }));
+  };
+
+  const startEdit = (l: Listing) => {
+    setEditing(l._id);
+    setForm({ title: l.title, description: l.description ?? '', category: l.category, price: String((l as Listing & { sellerNetETB?: number }).sellerNetETB ?? '') });
+  };
+  const saveEdit = (l: Listing) => {
+    if (!window.confirm(`Save the changes to "${l.title}"?`)) return;
+    const price = form.price.trim();
+    run(l._id, async () => {
+      await api(`/listings/${l._id}/details`, { method: 'PATCH', body: { title: form.title.trim(), description: form.description.trim(), category: form.category, ...(price ? { sellerReceivesETB: Number(price) } : {}) } });
+      setEditing(null);
+    });
   };
 
   const orderAction = (o: EscrowOrder, action: string) => run(o._id, () => api(`/escrow/${o._id}/${action}`, { method: 'POST', body: {} }));
@@ -161,6 +203,25 @@ export default function AdminDashboard() {
           </button>
         ))}
       </div>
+
+      {tab !== 'orders' && tab !== 'identity' && (
+        <div className="mt-4">
+          <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Search handle, title or description')} aria-label={t('Search listings')} className={inputCls} />
+            <select value={platform} onChange={(e) => { setPlatform(e.target.value); setPage(1); }} aria-label={t('Platform')} className={inputCls}>
+              <option value="">{t('All platforms')}</option>
+              {PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_META[p].label}</option>)}
+            </select>
+            <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t('Sort')} className={inputCls}>
+              <option value="newest">{t('Newest')}</option>
+              <option value="priceAsc">{t('Price: low to high')}</option>
+              <option value="priceDesc">{t('Price: high to low')}</option>
+              <option value="subscribers">{t('Most followers')}</option>
+            </select>
+          </div>
+          {!loading && <p className="mt-2 text-xs font-semibold text-slate-500">{total} {t('results')}</p>}
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
@@ -262,6 +323,11 @@ export default function AdminDashboard() {
                         </button>
                       )}
                       {l.status === 'escrow' && <span className="text-xs font-semibold text-slate-500">{t('Locked by an open escrow order')}</span>}
+                      {(l.status === 'pending' || l.status === 'active' || l.status === 'rejected') && (
+                        <button disabled={busy} onClick={() => startEdit(l)} className={`${btn} border border-slate-300 hover:bg-slate-100`}>
+                          {t('Edit')}
+                        </button>
+                      )}
                       {l.status !== 'escrow' && (
                         <button disabled={busy} onClick={() => remove(l)} className={`${btn} text-red-700 hover:bg-red-50`}>
                           {t('Delete')}
@@ -270,6 +336,33 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 </div>
+
+                {editing === l._id && (
+                  <form className="mt-3 grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); saveEdit(l); }}>
+                    <label className="text-xs font-bold sm:col-span-2">
+                      {t('Title')}
+                      <input required minLength={3} maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={`${inputCls} mt-1 font-normal`} />
+                    </label>
+                    <label className="text-xs font-bold sm:col-span-2">
+                      {t('Description')}
+                      <textarea rows={3} maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-[var(--blue)]" />
+                    </label>
+                    <label className="text-xs font-bold">
+                      {t('Category')}
+                      <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={`${inputCls} mt-1 font-normal`}>
+                        {CATEGORIES.map((c) => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
+                      </select>
+                    </label>
+                    <label className="text-xs font-bold">
+                      {t('Seller receives (ETB)')}
+                      <input inputMode="numeric" pattern="[0-9]*" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/\D/g, '') })} placeholder={t('Leave empty to keep the price')} className={`${inputCls} mt-1 font-normal`} />
+                    </label>
+                    <div className="flex gap-2 sm:col-span-2">
+                      <button type="submit" disabled={busy} className={`${btn} bg-blue-600 py-2 text-white hover:bg-blue-700`}>{t('Save changes')}</button>
+                      <button type="button" onClick={() => setEditing(null)} className={`${btn} py-2 hover:bg-slate-100`}>{t('Cancel')}</button>
+                    </div>
+                  </form>
+                )}
 
                 {rejecting === l._id && (
                   <form
@@ -301,6 +394,14 @@ export default function AdminDashboard() {
             );
           })}
         </ul>
+      )}
+
+      {tab !== 'orders' && tab !== 'identity' && pages > 1 && (
+        <nav className="mt-4 flex items-center justify-between gap-3" aria-label={t('Pages')}>
+          <button type="button" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)} className={`${btn} border border-slate-300 py-2 hover:bg-slate-100`}>{'← '}{t('Previous')}</button>
+          <span className="text-sm font-bold tabular-nums">{t('Page')} {page} / {pages}</span>
+          <button type="button" disabled={page >= pages || loading} onClick={() => setPage(page + 1)} className={`${btn} border border-slate-300 py-2 hover:bg-slate-100`}>{t('Next')}{' →'}</button>
+        </nav>
       )}
 
       {tab === 'orders' && (

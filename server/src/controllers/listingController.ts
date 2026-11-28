@@ -469,6 +469,7 @@ export const updateListingStatus = asyncHandler(async (req: Request, res: Respon
     if (open) throw new ApiError(409, 'This listing has an open escrow order. Resolve the order first.');
   }
 
+  const prevStatus = current.status;
   current.status = body.status;
   if (body.status !== 'active' && current.featured) {
     current.featured = false; // a listing that is no longer on sale cannot stay featured
@@ -480,6 +481,7 @@ export const updateListingStatus = asyncHandler(async (req: Request, res: Respon
   if (body.status === 'rejected') current.rejectionReason = body.rejectionReason ?? 'Rejected by moderator';
   else current.rejectionReason = undefined;
   await current.save();
+  await audit(req, { action: 'listing.status', targetType: 'listing', targetId: id, summary: `${current.title}: ${prevStatus} -> ${body.status}${body.verified !== undefined ? (body.verified ? ' (verified)' : ' (badge removed)') : ''}` });
 
   res.json({ listing: current });
 });
@@ -515,6 +517,7 @@ export const deleteListing = asyncHandler(async (req: Request, res: Response) =>
   if (open) throw new ApiError(409, 'This listing has an open escrow order');
   const removed = await Listing.findByIdAndDelete(id);
   if (!removed) throw new ApiError(404, 'Listing not found');
+  await audit(req, { action: 'listing.delete', targetType: 'listing', targetId: id, summary: `${removed.title} (${removed.platform}) deleted` });
   res.status(204).end();
 });
 
@@ -534,4 +537,37 @@ export const updateListingPrice = asyncHandler(async (req: Request, res: Respons
   if ((r.modifiedCount ?? 0) !== 1 && (r.matchedCount ?? 0) !== 1) throw new ApiError(409, 'The listing changed. Reload and try again.');
   await audit(req, { action: 'listing.price', targetType: 'listing', targetId: id, summary: `${l.title}: seller now receives ${net} ETB` });
   res.json({ priceETB: net });
+});
+
+const editSchema = z
+  .object({
+    title: z.string().trim().min(3).max(120).optional(),
+    description: z.string().trim().max(2000).optional(),
+    category: z.enum(CATEGORIES).optional(),
+    sellerReceivesETB: z.number().int().min(100).max(100_000_000).optional(),
+  })
+  .refine((b) => Object.keys(b).length > 0, 'Nothing to change');
+
+/** PATCH /api/listings/:id/details (admin) - fix a listing's title, description, category or price (what the seller receives). Logged. */
+export const adminEditListing = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!isValidObjectId(id)) throw new ApiError(400, 'Invalid listing id');
+  const body = editSchema.parse(req.body);
+  const l = await Listing.findById(id);
+  if (!l) throw new ApiError(404, 'Listing not found');
+  if (l.status === 'escrow' || l.status === 'sold') throw new ApiError(409, 'A listing that is in escrow or sold cannot be edited.');
+  if (await EscrowOrder.exists({ listing: id, status: { $in: OPEN_ORDER_STATUSES } })) throw new ApiError(409, 'This listing has an open escrow order. Resolve the order first.');
+  const changed: string[] = [];
+  if (body.title !== undefined && body.title !== l.title) { l.title = body.title; changed.push('title'); }
+  if (body.description !== undefined && body.description !== l.description) { l.description = body.description; changed.push('description'); }
+  if (body.category !== undefined && body.category !== l.category) { l.category = body.category; changed.push('category'); }
+  if (body.sellerReceivesETB !== undefined) {
+    const gross = grossForNet(body.sellerReceivesETB, (await getRates()).sellerCommissionRate);
+    if (gross !== l.priceETB) { l.priceETB = gross; l.sellerNetETB = body.sellerReceivesETB; changed.push('price'); }
+  }
+  if (changed.length) {
+    await l.save();
+    await audit(req, { action: 'listing.edit', targetType: 'listing', targetId: id, summary: `${l.title}: changed ${changed.join(', ')}` });
+  }
+  res.json({ ok: true, changed });
 });
