@@ -23,7 +23,8 @@ const GRAY = '#94A3B8';
 
 const STATUS_COLOR: Record<string, string> = { active: GREEN, pending: GOLD, escrow: BLUE, sold: VIOLET, rejected: RED };
 const PLATFORM_COLOR: Record<string, string> = { telegram: BLUE, tiktok: VIOLET, youtube: GOLD, instagram: PINK, facebook: TEAL, website: GRAY };
-const ORDER_COLOR: Record<string, string> = { completed: GREEN, refunded: RED, cancelled: GRAY };
+// tm-anfix: order statuses are stored in CAPITALS, so lookups use the lower-case key.
+const ORDER_COLOR: Record<string, string> = { completed: GREEN, refunded: RED, cancelled: GRAY, pending_payment: GOLD, funds_held_in_escrow: BLUE, transferred: VIOLET, disputed: PINK, refund_required: TEAL };
 
 interface Series { name: string; color: string; pick: (m: Month) => number }
 interface Metric { id: string; label: string; money: boolean; badIsUp: boolean; series: Series[] }
@@ -156,7 +157,7 @@ function TrendChart({ months, series, money, title }: { months: Month[]; series:
           </g>
         ))}
         {months.map((m, i) => (n > 8 ? (n - 1 - i) % Math.ceil(n / 6) === 0 : true) && (
-          <text key={m.month} x={x(i)} y={H - 8} textAnchor="middle" fontSize="9" fontWeight={hover === i ? 800 : 500} fill="currentColor" fillOpacity={hover === i ? 0.95 : 0.6}>{monthName(m.month)}</text>
+          <text key={m.month} x={x(i)} y={H - 8} textAnchor={i === n - 1 && n > 1 ? 'end' : 'middle'} fontSize="9" fontWeight={hover === i ? 800 : 500} fill="currentColor" fillOpacity={hover === i ? 0.95 : 0.6}>{monthName(m.month)}</text>
         ))}
         {series.length === 1 && n > 1 && (
           <path d={`M ${x(0)} ${y(0)} ${months.map((m, i) => `L ${x(i)} ${y(series[0].pick(m))}`).join(' ')} L ${x(n - 1)} ${y(0)} Z`} fill="url(#tm-area)" />
@@ -276,7 +277,7 @@ export default function AdminAnalytics() {
   ];
   const metric = metrics.find((k) => k.id === metricId) ?? metrics[0];
   const sum = (s: Series) => m.reduce((a, x) => a + s.pick(x), 0);
-  const count = (parts: Part[], key: string) => parts.find((p) => p.key === key)?.count ?? 0;
+  const count = (parts: Part[], key: string) => parts.find((p) => p.key.toLowerCase() === key.toLowerCase())?.count ?? 0;
   const listingsTotal = data.listingStatus.reduce((a, p) => a + p.count, 0);
   const ordersTotal = data.orderStatus.reduce((a, p) => a + p.count, 0);
 
@@ -378,7 +379,7 @@ export default function AdminAnalytics() {
         </section>
         <Shares title={t('Listings by status')} parts={data.listingStatus} label={(k) => t(cap(k))} colorFor={(k) => STATUS_COLOR[k] ?? GRAY} />
         <Shares title={t('Listings by platform')} parts={data.listingPlatform} label={(k) => t(cap(k))} colorFor={(k) => PLATFORM_COLOR[k] ?? GRAY} />
-        <Shares title={t('Order results')} parts={data.orderStatus} label={(k) => t(cap(k))} colorFor={(k) => ORDER_COLOR[k] ?? BLUE} />
+        <Shares title={t('Order results')} parts={data.orderStatus} label={(k) => t(cap(k))} colorFor={(k) => ORDER_COLOR[k.toLowerCase()] ?? GRAY} />
       </div>
     </section>
   );
