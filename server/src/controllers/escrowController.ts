@@ -130,19 +130,57 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   }
 });
 
+const escapeRx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * GET /api/escrow
+ * A buyer or seller gets their own orders. An admin gets every order and may also pass (tm-ordmgmt):
+ *   status, search (order reference, listing title/handle, buyer or seller name/email/phone), sort (newest | oldest | priceDesc), page, limit.
+ * The admin answer also carries total, pages and counts (how many orders sit in each status).
+ */
 export const listOrders = asyncHandler(async (req: Request, res: Response) => {
   const isAdmin = req.user!.role === 'admin';
   const filter: Record<string, unknown> = isAdmin ? {} : { $or: [{ buyer: req.user!.id }, { seller: req.user!.id }] };
   const status = typeof req.query.status === 'string' ? req.query.status : undefined;
   if (status && isAdmin) filter.status = status;
-  const orders = await EscrowOrder.find(filter)
-    .sort({ createdAt: -1 })
-    .limit(100)
-    .populate('listing', 'title handle platform status')
-    .populate('buyer', 'name phone')
-    .populate('seller', 'name')
-    .lean();
-  res.json({ orders: orders.map((o) => orderView(o as unknown as Record<string, unknown>, req.user!)) });
+
+  let sort: Record<string, 1 | -1> = { createdAt: -1 };
+  let skip = 0;
+  let limit = 100;
+  let page = 1;
+  if (isAdmin) {
+    const s = typeof req.query.sort === 'string' ? req.query.sort : 'newest';
+    sort = s === 'oldest' ? { createdAt: 1 } : s === 'priceDesc' ? { priceETB: -1, createdAt: -1 } : { createdAt: -1 };
+    limit = Math.min(100, Math.max(1, Math.floor(Number(req.query.limit)) || 100));
+    page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
+    skip = (page - 1) * limit;
+    const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 60) : '';
+    if (search) {
+      const rx = new RegExp(escapeRx(search), 'i');
+      const [ls, us] = await Promise.all([
+        Listing.find({ $or: [{ title: rx }, { handle: rx }] }).select('_id').limit(200).lean(),
+        User.find({ $or: [{ name: rx }, { email: rx }, { phone: rx }] }).select('_id').limit(200).lean(),
+      ]);
+      const uids = us.map((u) => u._id);
+      filter.$or = [{ txRef: rx }, { listing: { $in: ls.map((l) => l._id) } }, { buyer: { $in: uids } }, { seller: { $in: uids } }];
+    }
+  }
+
+  const [orders, total, grouped] = await Promise.all([
+    EscrowOrder.find(filter)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .populate('listing', 'title handle platform status')
+      .populate('buyer', 'name phone')
+      .populate('seller', 'name')
+      .lean(),
+    isAdmin ? EscrowOrder.countDocuments(filter) : Promise.resolve(0),
+    isAdmin ? EscrowOrder.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$status', n: { $sum: 1 } } }]) : Promise.resolve([] as { _id: string; n: number }[]),
+  ]);
+  const view = orders.map((o) => orderView(o as unknown as Record<string, unknown>, req.user!));
+  if (!isAdmin) return res.json({ orders: view });
+  res.json({ orders: view, total, page, pages: Math.max(1, Math.ceil(total / limit)), counts: Object.fromEntries(grouped.map((g) => [g._id, g.n])) });
 });
 
 async function assertInvolved(id: string, userId: string, role: string) {

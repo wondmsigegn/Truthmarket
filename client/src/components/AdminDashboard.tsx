@@ -8,7 +8,7 @@ import { ORDER_STATUS_META } from '../lib/orderStatus';
 import { pct } from '../lib/config';
 import KycReviewPanel from './KycReviewPanel';
 import AdminAnalytics, { AdminGreeting } from './AdminAnalytics';
-import { CATEGORIES, PLATFORMS, PLATFORM_META, TRANSFER_META, SITE_TYPE_LABEL, displayHandle, type EscrowOrder, type Listing, type ListingPage, type ListingStatus } from '../types';
+import { CATEGORIES, PLATFORMS, PLATFORM_META, TRANSFER_META, SITE_TYPE_LABEL, displayHandle, type EscrowOrder, type Listing, type ListingPage, type ListingStatus, type OrderStatus } from '../types';
 
 /** The seller's private dashboard screenshot, loaded only when the admin asks for it. */
 function ShotButton({ id }: { id: string }) {
@@ -52,6 +52,7 @@ const TAB_ICON: Record<string, string> = {
 };
 
 const PAGE_SIZE = 10; // tm-listmgmt
+const ORDER_FILTERS: OrderStatus[] = ['PENDING_PAYMENT', 'FUNDS_HELD_IN_ESCROW', 'TRANSFERRED', 'DISPUTED', 'REFUND_REQUIRED', 'COMPLETED', 'REFUNDED', 'CANCELLED']; // tm-ordmgmt
 const inputCls = 'min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[var(--blue)]';
 const btn = 'rounded-lg px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50';
 
@@ -82,6 +83,17 @@ export default function AdminDashboard() {
   const [pages, setPages] = useState(1);
   const seq = useRef(0);
   const [editing, setEditing] = useState<string | null>(null);
+  // Order management: search, status chips with counts, sort, pages.
+  const [osearch, setOsearch] = useState('');
+  const [oquery, setOquery] = useState('');
+  const [ostatus, setOstatus] = useState('');
+  const [osort, setOsort] = useState('newest');
+  const [ocounts, setOcounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const h = setTimeout(() => { setOquery(osearch.trim()); setPg({ tab, page: 1 }); }, 350);
+    return () => clearTimeout(h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [osearch]);
   const [form, setForm] = useState({ title: '', description: '', category: 'other', price: '' });
   useEffect(() => {
     const h = setTimeout(() => { setQuery(search.trim()); setPg({ tab, page: 1 }); }, 350);
@@ -102,7 +114,15 @@ export default function AdminDashboard() {
       if (tab === 'identity') {
         // The identity panel loads its own data.
       } else if (tab === 'orders') {
-        setOrders((await api<{ orders: EscrowOrder[] }>('/escrow')).orders);
+        const mine = ++seq.current;
+        const r = await api<{ orders: EscrowOrder[]; total?: number; pages?: number; counts?: Record<string, number> }>(
+          `/escrow${qs({ limit: PAGE_SIZE, page, sort: osort, status: ostatus || undefined, search: oquery || undefined })}`,
+        );
+        if (mine !== seq.current) return;
+        setOrders(r.orders);
+        setTotal(r.total ?? r.orders.length);
+        setPages(Math.max(1, r.pages ?? 1));
+        setOcounts(r.counts ?? {});
       } else {
         const mine = ++seq.current;
         const r = await api<ListingPage>(`/listings${qs({ status: tab, limit: PAGE_SIZE, sort, page, platform: platform || undefined, search: query || undefined })}`);
@@ -116,7 +136,7 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [tab, sort, page, platform, query]);
+  }, [tab, sort, page, platform, query, osort, ostatus, oquery]);
 
   useEffect(() => {
     load();
@@ -396,19 +416,35 @@ export default function AdminDashboard() {
         </ul>
       )}
 
-      {tab !== 'orders' && tab !== 'identity' && pages > 1 && (
-        <nav className="mt-4 flex items-center justify-between gap-3" aria-label={t('Pages')}>
-          <button type="button" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)} className={`${btn} border border-slate-300 py-2 hover:bg-slate-100`}>{'← '}{t('Previous')}</button>
-          <span className="text-sm font-bold tabular-nums">{t('Page')} {page} / {pages}</span>
-          <button type="button" disabled={page >= pages || loading} onClick={() => setPage(page + 1)} className={`${btn} border border-slate-300 py-2 hover:bg-slate-100`}>{t('Next')}{' →'}</button>
-        </nav>
-      )}
-
       {tab === 'orders' && (
         <>
           <p className="mt-4 rounded-lg bg-blue-50 px-3 py-2 text-sm text-slate-700">
             {t('Payments are confirmed automatically by the Chapa webhook. There is no "mark as paid" button on purpose. You only step in for disputes and refunds.')}
           </p>
+          <div className="mt-4">
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+              <input type="search" value={osearch} onChange={(e) => setOsearch(e.target.value)} placeholder={t('Search reference, listing, buyer or seller')} aria-label={t('Search orders')} className={inputCls} />
+              <select value={osort} onChange={(e) => { setOsort(e.target.value); setPage(1); }} aria-label={t('Sort')} className={inputCls}>
+                <option value="newest">{t('Newest')}</option>
+                <option value="oldest">{t('Oldest')}</option>
+                <option value="priceDesc">{t('Price: high to low')}</option>
+              </select>
+            </div>
+            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t('Status')}>
+              {[{ id: '', label: 'All', n: Object.values(ocounts).reduce((a, b) => a + b, 0) }, ...ORDER_FILTERS.map((s) => ({ id: s as string, label: ORDER_STATUS_META[s].label, n: ocounts[s] ?? 0 }))].map((c) => (
+                <button
+                  key={c.id || 'all'}
+                  type="button"
+                  aria-pressed={ostatus === c.id}
+                  onClick={() => { setOstatus(c.id); setPage(1); }}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-extrabold transition ${ostatus === c.id ? 'border-[var(--blue)] bg-[var(--blue)] text-white dark:text-[#050505]' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}
+                >
+                  {t(c.label)} <span className="tabular-nums opacity-70">{c.n}</span>
+                </button>
+              ))}
+            </div>
+            {!loading && <p className="mt-2 text-xs font-semibold text-slate-500">{total} {t('results')}</p>}
+          </div>
           <ul className="mt-4 space-y-3">
             {orders.map((o) => {
               const busy = busyId === o._id;
@@ -481,6 +517,14 @@ export default function AdminDashboard() {
             })}
           </ul>
         </>
+      )}
+
+      {tab !== 'identity' && pages > 1 && (
+        <nav className="mt-4 flex items-center justify-between gap-3" aria-label={t('Pages')}>
+          <button type="button" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)} className={`${btn} border border-slate-300 py-2 hover:bg-slate-100`}>{'← '}{t('Previous')}</button>
+          <span className="text-sm font-bold tabular-nums">{t('Page')} {page} / {pages}</span>
+          <button type="button" disabled={page >= pages || loading} onClick={() => setPage(page + 1)} className={`${btn} border border-slate-300 py-2 hover:bg-slate-100`}>{t('Next')}{' →'}</button>
+        </nav>
       )}
     </main>
   );
