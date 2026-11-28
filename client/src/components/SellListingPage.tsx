@@ -59,7 +59,25 @@ async function downloadShrunk(src: string): Promise<string> {
 }
 
 /** Tries the public picture service first, then the picture address the server read from the page. Returns '' when none works. */
-async function fetchProfilePhoto(platform: string, handle: string, pageAvatar?: string): Promise<string> {
+function dataUrlToFile(d: string): File | null {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(d);
+  if (!m) return null;
+  const bin = atob(m[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], 'profile', { type: m[1] });
+}
+
+async function fetchProfilePhoto(platform: string, handle: string, pageAvatar?: string, avatarData?: string): Promise<string> {
+  // The server already downloaded the picture: use it first (no cross-site problems, never expires).
+  const given = avatarData ? dataUrlToFile(avatarData) : null;
+  if (given) {
+    try {
+      return await shrinkPhoto(given);
+    } catch {
+      /* try the other ways */
+    }
+  }
   const names = PICTURE_SERVICE[platform];
   const tries: string[] = [];
   const h = handle.replace(/^@/, '');
@@ -213,7 +231,7 @@ export default function SellListingPage() {
     setLinkMsg('');
     setLinkAvatar('');
     try {
-      const r = await api<{ platform: Platform; handle: string; found: boolean; title?: string; avatarUrl?: string; subscribers?: number; avgViews?: number; totalLikes?: number; engagementRate?: number; ageMonths?: number; note?: string }>('/listings/lookup', { method: 'POST', body: { url } });
+      const r = await api<{ platform: Platform; handle: string; found: boolean; title?: string; avatarUrl?: string; avatarData?: string; subscribers?: number; avgViews?: number; totalLikes?: number; engagementRate?: number; ageMonths?: number; note?: string }>('/listings/lookup', { method: 'POST', body: { url } });
       setF((s) => ({
         ...s,
         platform: r.platform,
@@ -227,7 +245,7 @@ export default function SellListingPage() {
         totalLikes: r.totalLikes !== undefined ? String(r.totalLikes) : s.totalLikes,
       }));
       setLinkAvatar(r.avatarUrl ?? '');
-      if (!photo || photoAuto) void autoPhoto(r.platform, r.handle, r.avatarUrl);
+      if (!photo || photoAuto) void autoPhoto(r.platform, r.handle, r.avatarUrl, r.avatarData);
       if (r.found) setLinkMsg(`✓ ${PLATFORM_META[r.platform].label}: ${(r.subscribers ?? 0).toLocaleString('en-US')} ${t('followers read from the platform. We check them again when you submit.')}`);
       else if (r.note === 'manual_numbers') setLinkMsg(t('Platform and username filled in. This platform does not show follower numbers publicly, so type them below.'));
       else setLinkMsg(t('Could not read the page right now. Type the numbers below.'));
@@ -273,10 +291,10 @@ export default function SellListingPage() {
   }
 
   // Takes the account's own profile picture after a link is read. A picture the seller chose by hand is never replaced.
-  async function autoPhoto(platform: string, handle: string, pageAvatar?: string) {
+  async function autoPhoto(platform: string, handle: string, pageAvatar?: string, avatarData?: string) {
     setPhotoMsg('');
     setPhotoNote(t('Getting the profile picture...'));
-    const p = await fetchProfilePhoto(platform, handle, pageAvatar);
+    const p = await fetchProfilePhoto(platform, handle, pageAvatar, avatarData);
     if (p) {
       setPhoto(p);
       setPhotoAuto(true);
@@ -377,7 +395,7 @@ export default function SellListingPage() {
               engagementRate: Number(f.engagementRate),
               ageMonths: Math.round(Number(f.ageMonths) || 0),
               monetized: f.monetized,
-              ...(f.platform === 'tiktok' && Number(f.totalLikes) > 0 ? { totalLikes: Math.round(Number(f.totalLikes)) } : {}),
+              ...((f.platform === 'tiktok' || f.platform === 'facebook') && Number(f.totalLikes) > 0 ? { totalLikes: Math.round(Number(f.totalLikes)) } : {}),
               priceETB: Math.round(price),
               transferMethods: f.transferMethods,
             }, photo),
@@ -743,7 +761,7 @@ export default function SellListingPage() {
                 <span className="tm-dot bg-rose-400" aria-hidden="true" />{t(meta.viewsLabel)}
                 <input className={`${field} tm-ico tm-ico-eye`} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} />
               </label>
-              {f.platform === 'tiktok' && (
+              {(f.platform === 'tiktok' || f.platform === 'facebook') && (
                 <label className="text-sm font-bold">
                   <span className="tm-dot bg-pink-400" aria-hidden="true" />{t('Total likes')}
                   <input className={field} type="number" min={0} inputMode="numeric" value={f.totalLikes} onChange={(e) => set('totalLikes', e.target.value)} placeholder="1200000" />

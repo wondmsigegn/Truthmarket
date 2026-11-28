@@ -303,7 +303,7 @@ export async function fetchTiktokProfile(handle: string): Promise<TiktokLookup> 
 }
 
 // ---------- Instagram and Facebook (public page tags, best effort; tm-igfb) ----------
-export type SocialLookup = { kind: 'ok'; title: string; avatarUrl?: string; followers: number } | { kind: 'error' };
+export type SocialLookup = { kind: 'ok'; title: string; avatarUrl?: string; followers?: number; totalLikes?: number } | { kind: 'error' };
 
 const IG_AVATAR_HOSTS = ['cdninstagram.com', 'fbcdn.net', 'fbsbx.com'];
 
@@ -330,15 +330,21 @@ export function parseInstagramPage(html: string): { title: string; avatarUrl?: s
   const followers = followersFrom(meta(html, 'og:description'));
   if (followers === null || !Number.isFinite(followers)) return null;
   const title = (meta(html, 'og:title') ?? '').replace(/\s*[•·-]\s*Instagram.*$/i, '').slice(0, 120);
-  return { title, avatarUrl: safeMetaAvatar(meta(html, 'og:image')), followers };
+  return { title, avatarUrl: safeMetaAvatar(meta(html, 'og:image')) ?? safeMetaAvatar(jsonPicture(html)), followers };
 }
 
 /** Facebook page: only a stated number of followers is used (page "likes" are a different number and are not taken). */
-export function parseFacebookPage(html: string): { title: string; avatarUrl?: string; followers: number } | null {
-  const followers = followersFrom(meta(html, 'og:description'));
-  if (followers === null || !Number.isFinite(followers)) return null;
+export function parseFacebookPage(html: string): { title: string; avatarUrl?: string; followers?: number; totalLikes?: number } | null {
+  /* tm-fblikes: a Facebook page publishes its followers and its page likes; both are read when present */
+  const desc = meta(html, 'og:description');
+  const followers = followersFrom(desc);
+  const lm = desc ? desc.match(/([\d][\d.,]*\s*[kKmM]?)\s*likes\b/i) : null;
+  const likes = lm ? parseViews(lm[1].replace(/\s+/g, '')) : null;
+  const hasF = followers !== null && Number.isFinite(followers);
+  const hasL = likes !== null && Number.isFinite(likes);
+  if (!hasF && !hasL) return null;
   const title = (meta(html, 'og:title') ?? '').replace(/\s*[|\-–]\s*Facebook.*$/i, '').slice(0, 120);
-  return { title, avatarUrl: safeMetaAvatar(meta(html, 'og:image')), followers };
+  return { title, avatarUrl: safeMetaAvatar(meta(html, 'og:image')), followers: hasF ? (followers as number) : undefined, totalLikes: hasL ? (likes as number) : undefined };
 }
 
 /** Fixed hosts only: instagram.com and facebook.com. A failure is normal (they often block servers); the seller then types the numbers. */
@@ -360,5 +366,33 @@ export async function fetchSocialProfile(platform: 'instagram' | 'facebook', han
     return page ? { kind: 'ok', ...page } : { kind: 'error' };
   } catch {
     return { kind: 'error' };
+  }
+}
+
+// ---------- tm-avatardata: the server downloads the account picture itself (fixed picture hosts only) ----------
+function jsonPicture(html: string): string | undefined {
+  const m = html.match(/"profile_pic_url(?:_hd)?":"([^"]{10,900})"/);
+  return m ? m[1].replace(/\\u0026/g, '&').replace(/\\\//g, '/') : undefined;
+}
+
+const AVATAR_DOWNLOAD_HOSTS = [...IG_AVATAR_HOSTS, ...TT_AVATAR_HOSTS];
+const MAX_AVATAR_DOWNLOAD = 300_000;
+
+/** Downloads a profile picture the page pointed to and returns it as a data URL (the app shrinks it and stores its own copy). Only https pictures on known picture hosts, never redirected, small. */
+export async function downloadAvatar(src: string | undefined): Promise<string | undefined> {
+  if (!src || process.env.NODE_ENV === 'test') return undefined;
+  try {
+    const u = new URL(src);
+    if (u.protocol !== 'https:') return undefined;
+    if (!AVATAR_DOWNLOAD_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))) return undefined;
+    const res = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(6000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; TruthMarketBot/1.0)', accept: 'image/*' } });
+    if (res.status !== 200) return undefined;
+    const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) return undefined;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 200 || buf.length > MAX_AVATAR_DOWNLOAD) return undefined;
+    return `data:${type};base64,${buf.toString('base64')}`;
+  } catch {
+    return undefined;
   }
 }

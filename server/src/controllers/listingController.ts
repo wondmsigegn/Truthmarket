@@ -13,7 +13,7 @@ import { grossBoundsFromBuyerTotal, grossForNet } from '../services/money';
 import { shapeListingPrice } from '../services/pricing';
 import { audit } from '../services/audit';
 import { sendTelegramToAdmins } from '../services/notify';
-import { fetchSocialProfile, fetchTelegramChannel, fetchTiktokProfile, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
+import { downloadAvatar, fetchSocialProfile, fetchTelegramChannel, fetchTiktokProfile, fetchYoutubeChannel, parseListingLink } from '../services/platformLookup';
 import { decodeJpegDataUrl, faviconUrl } from '../services/photo';
 import { getRates } from '../services/settings';
 import { ApiError, asyncHandler } from '../utils/http';
@@ -296,7 +296,7 @@ export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
   if (link.platform === 'tiktok') {
     const tt = await fetchTiktokProfile(link.handle);
     if (tt.kind === 'ok') {
-      res.json({ ...link, found: true, title: tt.title, avatarUrl: tt.avatarUrl, subscribers: tt.followers, totalLikes: tt.totalLikes });
+      res.json({ ...link, found: true, title: tt.title, avatarUrl: tt.avatarUrl, avatarData: await downloadAvatar(tt.avatarUrl), subscribers: tt.followers, totalLikes: tt.totalLikes });
       return;
     }
     res.json({ ...link, found: false, note: 'manual_numbers' });
@@ -305,7 +305,7 @@ export const lookupLink = asyncHandler(async (req: Request, res: Response) => {
   if (link.platform === 'instagram' || link.platform === 'facebook') {
     const sp = await fetchSocialProfile(link.platform, link.handle);
     if (sp.kind === 'ok') {
-      res.json({ ...link, found: true, title: sp.title, avatarUrl: sp.avatarUrl, subscribers: sp.followers });
+      res.json({ ...link, found: true, title: sp.title, avatarUrl: sp.avatarUrl, avatarData: await downloadAvatar(sp.avatarUrl), subscribers: sp.followers, totalLikes: sp.totalLikes });
       return;
     }
     res.json({ ...link, found: false, note: 'manual_numbers' });
@@ -389,7 +389,8 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
   if (body.platform === 'instagram' || body.platform === 'facebook') {
     const sp = await fetchSocialProfile(body.platform, body.handle);
     if (sp.kind === 'ok') {
-      body.subscribers = sp.followers;
+      if (sp.followers !== undefined) body.subscribers = sp.followers;
+      if (sp.totalLikes !== undefined) body.totalLikes = sp.totalLikes;
       Object.assign(lookedUp, { avatarUrl: sp.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
     }
   }
