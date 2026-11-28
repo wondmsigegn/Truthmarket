@@ -36,6 +36,7 @@ export default function AdminNav() {
     page('/admin/reports', 'Reports'),
     page('/admin/support', 'Support inbox'),
     page('/admin/audit', 'Audit log'),
+    page('/admin/settings', 'Settings'),
   ];
   const initials = user.name.trim().split(/\s+/).map((w) => w[0] ?? '').slice(0, 2).join('').toUpperCase() || 'A';
 

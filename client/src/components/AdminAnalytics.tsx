@@ -118,7 +118,7 @@ function Tile({ label, value, vals, color, active, onClick, badIsUp, halves }: {
 function TrendChart({ months, series, money, title }: { months: Month[]; series: Series[]; money: boolean; title: string }) {
   const { t } = useI18n();
   const [hover, setHover] = useState<number | null>(null);
-  const W = 320, H = 180, L = 40, R = 12, T = 14, B = 26;
+  const W = 320, H = 180, L = 40, R = 22, T = 14, B = 26;
   const n = months.length;
   const max = niceMax(Math.max(0, ...series.flatMap((s) => months.map(s.pick))));
   const x = (i: number) => (n <= 1 ? L : L + (i * (W - L - R)) / (n - 1));
@@ -157,7 +157,7 @@ function TrendChart({ months, series, money, title }: { months: Month[]; series:
           </g>
         ))}
         {months.map((m, i) => (n > 8 ? (n - 1 - i) % Math.ceil(n / 6) === 0 : true) && (
-          <text key={m.month} x={x(i)} y={H - 8} textAnchor={i === n - 1 && n > 1 ? 'end' : 'middle'} fontSize="9" fontWeight={hover === i ? 800 : 500} fill="currentColor" fillOpacity={hover === i ? 0.95 : 0.6}>{monthName(m.month)}</text>
+          <text key={m.month} x={x(i)} y={H - 8} textAnchor="middle" fontSize="9" fontWeight={hover === i ? 800 : 500} fill="currentColor" fillOpacity={hover === i ? 0.95 : 0.6}>{monthName(m.month)}</text>
         ))}
         {series.length === 1 && n > 1 && (
           <path d={`M ${x(0)} ${y(0)} ${months.map((m, i) => `L ${x(i)} ${y(series[0].pick(m))}`).join(' ')} L ${x(n - 1)} ${y(0)} Z`} fill="url(#tm-area)" />

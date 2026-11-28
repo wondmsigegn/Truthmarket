@@ -6,6 +6,7 @@ import { adminListReports, adminResolveReport } from '../controllers/reportContr
 import { listAudit } from '../controllers/auditController';
 import { suspendSeller } from '../controllers/sellerAdminController';
 import { activateUser, listUsers, suspendUser } from '../controllers/userAdminController';
+import { settingsStatus } from '../controllers/adminSettingsController';
 import { requireAdmin, requireAuth } from '../middleware/auth';
 import { adminAnalytics, parseRange } from '../services/adminAnalytics';
 import { adminReply, adminThread, adminThreads } from '../controllers/supportController';
@@ -42,6 +43,7 @@ router.post('/users/:id/suspend', suspendUser);
 router.post('/users/:id/activate', activateUser);
 router.get('/disputes', listDisputes);
 router.post('/disputes/:id/resolve', resolveDispute);
+router.get('/settings/status', settingsStatus);
 router.get('/settings/commission', getCommissionSettings);
 router.put('/settings/commission', putCommissionSettings);
 
