@@ -117,27 +117,35 @@ export default function AdminDashboard() {
       <AdminGreeting />
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Admin dashboard')}</h1>
       <p className="text-sm text-slate-600">{t('Review new listings, manage inventory and move escrow orders forward.')}</p>
-      <Link to="/admin/revenue" className="mt-3 inline-flex min-h-11 items-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-sm font-extrabold text-white dark:text-[#050505]">
-        {t('Truth Market Commission & Revenue')} →
-      </Link>
-      <Link to="/admin/support" className="ml-2 mt-3 inline-flex min-h-11 items-center rounded-2xl border-2 border-[var(--blue)] bg-white px-5 text-sm font-extrabold text-[var(--blue-text)]">
-        {t('Support inbox')} →
-      </Link>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link to="/admin/revenue" className="inline-flex min-h-10 items-center rounded-xl bg-[var(--blue)] px-4 text-sm font-extrabold text-white dark:text-[#050505]">
+          {t('Truth Market Commission & Revenue')} →
+        </Link>
+        <Link to="/admin/support" className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-4 text-sm font-bold">
+          {t('Support inbox')} →
+        </Link>
+      </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => (
-          <button
-            key={tb.id}
-            onClick={() => setTab(tb.id)}
-            className={`tm-gold-card tm-blue tm-fixed rounded-2xl border-2 border-[var(--blue)] p-3.5 text-left shadow-sm transition ${tab === tb.id ? 'bg-[var(--blue)] text-white dark:text-[#050505]' : 'bg-white'}`}
-          >
-            <span className="flex items-start justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase leading-tight tracking-wide opacity-80">{t(tb.label)}</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={tab === tb.id ? '' : 'text-[var(--blue-text)]'}><path d={TAB_ICON[tb.id] ?? 'M4 6h16M4 12h16M4 18h10'} /></svg>
-            </span>
-            <span className="mt-2 block text-3xl font-extrabold tabular-nums">{stats[tb.id] ?? 0}</span>
-          </button>
-        ))}
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => {
+          const on = tab === tb.id;
+          const dot = ({ pending: '#C28A12', active: '#10B981', escrow: '#4F8DFF', sold: '#8B5CF6', rejected: '#EF4444' } as Record<string, string>)[tb.id] ?? '#4F8DFF';
+          return (
+            <button
+              key={tb.id}
+              type="button"
+              onClick={() => setTab(tb.id)}
+              aria-pressed={on}
+              className={`rounded-2xl border p-3.5 text-left transition ${tb.id === 'rejected' ? 'col-span-2 sm:col-span-1' : ''} ${on ? 'border-[var(--blue)] bg-[var(--blue-soft)] shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+            >
+              <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: dot }} />
+                {t(tb.label)}
+              </span>
+              <span className="mt-1.5 block text-3xl font-extrabold tabular-nums">{stats[tb.id] ?? 0}</span>
+            </button>
+          );
+        })}
       </div>
 
       <AdminAnalytics />
