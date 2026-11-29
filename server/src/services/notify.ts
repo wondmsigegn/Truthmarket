@@ -54,7 +54,7 @@ async function smsToUser(userId: unknown, am: string, en: string): Promise<void>
   try {
     const u = await User.findById(userId).select('phone').lean();
     if (!u?.phone) return;
-    const text = `${am}\n${en}`;
+    const text = en; // tm-smscost: English only. Amharic characters make one SMS cost 3x more; the in-app bell still shows both languages.
     if (isTest) { sentLog.push({ channel: 'sms', to: u.phone, text }); return; }
     await sendSms(u.phone, text);
   } catch (e) {

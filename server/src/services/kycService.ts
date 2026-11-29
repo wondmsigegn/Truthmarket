@@ -189,7 +189,7 @@ export async function sendOtp(userId: string): Promise<{ expiresAt: Date; resend
   if (!claimed) throw new ApiError(429, 'A code was just sent. Wait a minute before asking for another.');
 
   try {
-    await sendSms(u.kyc.idPhone, `Truth Market ኮድ/code: ${code}. 10 ደቂቃ/min. ለማንም አያጋሩ`);
+    await sendSms(u.kyc.idPhone, `Truth Market code: ${code} (10 min). Do not share.`);
   } catch (e) {
     await User.updateOne({ _id: userId }, { $unset: { 'kyc.otp.lastSentAt': '', 'kyc.otp.hash': '', 'kyc.otp.salt': '' } });
     throw e;
