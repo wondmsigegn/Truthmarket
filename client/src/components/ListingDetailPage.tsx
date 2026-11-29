@@ -9,6 +9,7 @@ import { PLATFORM_THEME } from '../lib/platformTheme';
 import { PLATFORM_META, SITE_TYPE_LABEL, TRANSFER_META, displayHandle, type Listing } from '../types';
 import EscrowCheckoutModal from './EscrowCheckoutModal';
 import OwnerPriceEdit from './OwnerPriceEdit';
+import ListingGallery from './ListingGallery';
 import PlatformIcon from './PlatformIcon';
 import ReportModal from './ReportModal';
 
@@ -147,6 +148,7 @@ export default function ListingDetailPage() {
             </p>
           )}
 
+          <ListingGallery listingId={listing._id} count={listing.galleryCount ?? 0} canEdit={(isOwn || user?.role === 'admin') && (listing.status === 'pending' || listing.status === 'active')} onChange={(n) => setListing({ ...listing, galleryCount: n })} />
           <h2 className="mt-6 text-lg font-extrabold">{t('About this listing')}</h2>
           <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-700">{listing.description || t('The seller did not add a description.')}</p>
           {site?.hostingNotes && <p className="mt-2 text-sm text-slate-700"><strong>{t('Handover notes')}:</strong> {site.hostingNotes}</p>}

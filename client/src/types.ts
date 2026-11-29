@@ -150,6 +150,8 @@ export interface Listing {
   avatarUrl?: string;
   /** True when the seller uploaded a picture; it is loaded from /listings/:id/avatar. */
   hasPhoto?: boolean;
+  /** How many extra pictures the seller added (max 5); loaded from /listings/:id/gallery/:n. */
+  galleryCount?: number;
   hasScreenshot?: boolean;
   category: Category;
   description: string;

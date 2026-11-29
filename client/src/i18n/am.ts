@@ -923,4 +923,8 @@ export const AM: Record<string, string> = {
   'How and when you sent it (e.g. Chapa, 29 Nov)': 'እንዴት እና መቼ እንደላክህ (ለምሳሌ Chapa፣ 29 Nov)',
   'Note': 'ማስታወሻ',
   'I sent the money': 'ገንዘቡን ልኬያለሁ',
+  'Pictures': 'ፎቶዎች',
+  'Picture': 'ፎቶ',
+  'Add a picture': 'ፎቶ ጨምር',
+  'Remove this picture?': 'ይህን ፎቶ ልሰርዘው?',
 };

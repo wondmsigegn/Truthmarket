@@ -67,6 +67,9 @@ const listingSchema = new Schema(
     /** A picture the seller uploaded (small JPEG). Never sent with the listing; served by GET /listings/:id/avatar. */
     hasPhoto: { type: Boolean, default: false },
     photo: { type: Buffer, select: false },
+    /** Extra pictures (up to 5 small JPEGs). Never sent with the listing; served one by one by GET /listings/:id/gallery/:n. */
+    galleryCount: { type: Number, default: 0, min: 0, max: 5 },
+    gallery: { type: [Buffer], select: false, default: undefined },
     /** Private proof of ownership: a screenshot of the channel/account dashboard. Admin and owner only, via /api/listing-screenshots. */
     hasScreenshot: { type: Boolean, default: false },
     screenshot: { type: Buffer, select: false },
