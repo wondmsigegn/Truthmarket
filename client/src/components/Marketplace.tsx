@@ -59,16 +59,9 @@ export default function Marketplace() {
   const [siteType, setSiteType] = useState('');
   const [tech, setTech] = useState('');
   const [minTraffic, setMinTraffic] = useState('');
-  const [showFilters, setShowFilters] = useState(false); // tm-filterfold
 
   const isSite = platform === 'website';
   const sorts = isSite ? WEBSITE_SORTS : SOCIAL_SORTS;
-  const activeCount = [category, minPrice, maxPrice, !isSite && minAudience, verifiedOnly, savedOnly, isSite && siteType, isSite && tech, isSite && minTraffic, sort !== 'newest'].filter(Boolean).length;
-  function clearFilters() {
-    setCategory(''); setMinPrice(''); setMaxPrice(''); setMinAudience(''); setVerifiedOnly(false); setSavedOnly(false);
-    setSiteType(''); setTech(''); setMinTraffic(''); setSort('newest'); setSearchInput('');
-  }
-  const closed = showFilters ? '' : 'max-md:hidden';
   // The platform can also change through the header links, so keep the sort valid for the current view.
   useEffect(() => {
     setSort((cur) => (sorts.some((o) => o.value === cur) ? cur : 'newest'));
@@ -226,15 +219,7 @@ export default function Marketplace() {
       </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-bold md:hidden">
-          {t('Filters')}{activeCount > 0 ? ` (${activeCount})` : ''} {showFilters ? '▴' : '▾'}
-        </button>
-        {(activeCount > 0 || searchInput) && (
-          <button type="button" onClick={clearFilters} className="rounded-full px-3 py-2 text-sm font-semibold text-blue-700 hover:underline">{t('Clear filters')}</button>
-        )}
-      </div>
-      <div className={`mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 ${showFilters ? '' : 'max-md:[&>:not([type=search])]:hidden'}`}>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="flex gap-2 sm:col-span-2">
           <input
             type="search"
