@@ -909,4 +909,5 @@ export const AM: Record<string, string> = {
   'View listing': 'ዝርዝሩን ተመልከት',
   'Ask support about this listing': 'ስለዚህ ዝርዝር ድጋፍን ጠይቅ',
   'Problem with this order? Chat with support': 'በዚህ ትዕዛዝ ችግር አለ? ከድጋፍ ጋር አውራ',
+  'Clear filters': 'ማጣሪያዎችን አጽዳ',
 };
