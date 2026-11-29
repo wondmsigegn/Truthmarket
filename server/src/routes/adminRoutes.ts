@@ -7,6 +7,7 @@ import { listAudit } from '../controllers/auditController';
 import { suspendSeller } from '../controllers/sellerAdminController';
 import { activateUser, listUsers, suspendUser } from '../controllers/userAdminController';
 import { settingsStatus } from '../controllers/adminSettingsController';
+import { listRefunds, markRefundReturned } from '../controllers/refundAdminController';
 import { requireAdmin, requireAuth } from '../middleware/auth';
 import { adminAnalytics, parseRange } from '../services/adminAnalytics';
 import { adminReply, adminThread, adminThreads } from '../controllers/supportController';
@@ -20,6 +21,8 @@ const router = Router();
  * on every request (see middleware/auth.ts), so a demoted admin loses access immediately.
  */
 router.use(requireAuth, requireAdmin);
+router.get('/refunds', listRefunds);
+router.post('/refunds/:id/returned', markRefundReturned);
 
 router.get('/analytics', asyncHandler(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');

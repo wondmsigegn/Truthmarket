@@ -31,6 +31,7 @@ export default function AdminNav() {
     page('/admin/users', 'Users'),
     page('/admin/revenue', 'Commission & Revenue'),
     page('/admin/disputes', 'Disputes'),
+    page('/admin/refunds', 'Refunds'),
     page('/admin/receipts', 'Payment receipts'),
     page('/admin/payouts', 'Seller payouts'),
     page('/admin/reports', 'Reports'),

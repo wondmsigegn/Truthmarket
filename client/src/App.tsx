@@ -19,6 +19,7 @@ import AdminDisputesPage from './components/AdminDisputesPage';
 import AdminDashboard from './components/AdminDashboard';
 import AdminRevenuePage from './components/AdminRevenuePage';
 import AdminSupportPage from './components/AdminSupportPage';
+import AdminRefundsPage from './components/AdminRefundsPage';
 import SupportPage from './components/SupportPage';
 import MyListingsPage from './components/MyListingsPage';
 import AssistantWidget from './components/AssistantWidget';
@@ -114,6 +115,7 @@ export default function App() {
         <Route path="/admin/settings" element={<Guard admin><AdminSettingsPage /></Guard>} />
         <Route path="/admin/revenue" element={<Guard admin><AdminRevenuePage /></Guard>} />
         <Route path="/admin/support" element={<Guard admin><AdminSupportPage /></Guard>} />
+        <Route path="/admin/refunds" element={<Guard admin><AdminRefundsPage /></Guard>} />
         <Route path="/support" element={<Guard><SupportPage /></Guard>} />
         <Route path="/my-listings" element={<Guard><MyListingsPage /></Guard>} />
         <Route path="*" element={<NotFoundPage />} />
