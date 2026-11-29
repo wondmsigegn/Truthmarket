@@ -43,7 +43,8 @@ export const addGalleryPhoto = asyncHandler(async (req: Request, res: Response) 
   const buf = decodeJpegDataUrl(req.body?.photoData, MAX_BYTES);
   if (!buf) throw new ApiError(400, 'The picture must be a small JPEG. Try another picture.');
   const upd = await Listing.findOneAndUpdate(
-    { _id: id, galleryCount: { $lt: MAX_PICTURES } },
+    // tm-galleryfix: listings made before the gallery existed have no counter yet, and a missing field never matches $lt
+    { _id: id, $or: [{ galleryCount: { $lt: MAX_PICTURES } }, { galleryCount: { $exists: false } }] },
     { $push: { gallery: buf }, $inc: { galleryCount: 1 } },
     { new: true, projection: { galleryCount: 1 } },
   ).lean();
