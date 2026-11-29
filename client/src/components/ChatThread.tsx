@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { formatDate } from '../lib/format';
 
-export interface ThreadMsg { id: string; from: string; mine: boolean; text: string; at: string | null }
+export interface ThreadMsg { id: string; from: string; mine: boolean; text: string; at: string | null; seen?: boolean; context?: { kind: string; id: string; label: string } | null } // tm-support2
 
 /** Message bubbles plus a send box. Used by the user's support chat and by the admin's reply screen. */
 export default function ChatThread({ items, onSend, theirLabel }: { items: ThreadMsg[]; onSend: (text: string) => Promise<void>; theirLabel: string }) {
@@ -28,7 +28,9 @@ export default function ChatThread({ items, onSend, theirLabel }: { items: Threa
           <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${m.mine ? 'bg-[var(--blue)] !text-white dark:!text-[#050505]' : 'bg-slate-100 text-slate-900'}`}>
               <p className="text-[11px] font-bold opacity-80">{m.mine ? t('You') : theirLabel}{m.at ? ` · ${formatDate(m.at)}` : ''}</p>
+              {m.context && <p className="mt-0.5 text-[11px] font-semibold opacity-80">{m.context.kind === 'order' ? t('About order') : t('About listing')}: {m.context.label}</p>}
               <p className="whitespace-pre-wrap break-words">{m.text}</p>
+              {m.mine && m.seen !== undefined && <p className="mt-0.5 text-right text-[10px] font-semibold opacity-80">{m.seen ? `✓✓ ${t('Seen')}` : `✓ ${t('Delivered')}`}</p>}
             </div>
           </div>
         ))}

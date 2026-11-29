@@ -94,7 +94,7 @@ export default function AdminDashboard() {
     return () => clearTimeout(h);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [osearch]);
-  const [form, setForm] = useState({ title: '', description: '', category: 'other', price: '' });
+  const [form, setForm] = useState({ title: '', description: '', category: 'other', price: '', subs: '', likes: '' });
   useEffect(() => {
     const h = setTimeout(() => { setQuery(search.trim()); setPg({ tab, page: 1 }); }, 350);
     return () => clearTimeout(h);
@@ -165,13 +165,13 @@ export default function AdminDashboard() {
 
   const startEdit = (l: Listing) => {
     setEditing(l._id);
-    setForm({ title: l.title, description: l.description ?? '', category: l.category, price: String((l as Listing & { sellerNetETB?: number }).sellerNetETB ?? '') });
+    setForm({ title: l.title, description: l.description ?? '', category: l.category, price: String((l as Listing & { sellerNetETB?: number }).sellerNetETB ?? ''), subs: String(l.subscribers ?? 0), likes: String(l.totalLikes ?? 0) });
   };
   const saveEdit = (l: Listing) => {
     if (!window.confirm(`Save the changes to "${l.title}"?`)) return;
     const price = form.price.trim();
     run(l._id, async () => {
-      await api(`/listings/${l._id}/details`, { method: 'PATCH', body: { title: form.title.trim(), description: form.description.trim(), category: form.category, ...(price ? { sellerReceivesETB: Number(price) } : {}) } });
+      await api(`/listings/${l._id}/details`, { method: 'PATCH', body: { title: form.title.trim(), description: form.description.trim(), category: form.category, ...(price ? { sellerReceivesETB: Number(price) } : {}), ...(l.platform !== 'website' ? { subscribers: Number(form.subs || 0), totalLikes: Number(form.likes || 0) } : {}) } });
       setEditing(null);
     });
   };
@@ -377,6 +377,18 @@ export default function AdminDashboard() {
                       {t('Seller receives (ETB)')}
                       <input inputMode="numeric" pattern="[0-9]*" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/\D/g, '') })} placeholder={t('Leave empty to keep the price')} className={`${inputCls} mt-1 font-normal`} />
                     </label>
+                    {l.platform !== 'website' && (
+                      <>
+                        <label className="text-xs font-bold">
+                          {t('Followers / subscribers')}
+                          <input inputMode="numeric" pattern="[0-9]*" value={form.subs} onChange={(e) => setForm({ ...form, subs: e.target.value.replace(/\D/g, '') })} className={`${inputCls} mt-1 font-normal`} />
+                        </label>
+                        <label className="text-xs font-bold">
+                          {t('Total likes')}
+                          <input inputMode="numeric" pattern="[0-9]*" value={form.likes} onChange={(e) => setForm({ ...form, likes: e.target.value.replace(/\D/g, '') })} className={`${inputCls} mt-1 font-normal`} />
+                        </label>
+                      </>
+                    )}
                     <div className="flex gap-2 sm:col-span-2">
                       <button type="submit" disabled={busy} className={`${btn} bg-blue-600 py-2 text-white hover:bg-blue-700`}>{t('Save changes')}</button>
                       <button type="button" onClick={() => setEditing(null)} className={`${btn} py-2 hover:bg-slate-100`}>{t('Cancel')}</button>

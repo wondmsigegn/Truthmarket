@@ -203,6 +203,7 @@ export default function OrdersPage() {
                       : t(meta.help)}
               </p>
               {['FUNDS_HELD_IN_ESCROW', 'TRANSFERRED', 'DISPUTED', 'COMPLETED', 'REFUNDED'].includes(o.status) && <OrderChat orderId={o._id} />}
+              <Link to={`/support?order=${o._id}`} className="mt-2 inline-block text-xs font-bold text-[var(--blue-text)] hover:underline">{t('Problem with this order? Chat with support')}</Link>
               {isBuyer && (o.status === 'PENDING_PAYMENT' || o.status === 'REFUND_REQUIRED' || o.status === 'CANCELLED') && <ReceiptUpload orderId={o._id} />}
               {o.handoverNote && o.status !== 'FUNDS_HELD_IN_ESCROW' && (
                 <p className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-sm"><span className="font-bold">{t('Handover note from the seller:')} </span>{o.handoverNote}</p>

@@ -175,6 +175,7 @@ export default function ListingDetailPage() {
               </button>
             )}
             <button type="button" onClick={share} className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold hover:bg-slate-50">{copied ? t('Link copied') : t('Share')}</button>
+            {!isOwn && <Link to={`/support?listing=${listing._id}`} className="px-2 py-3 text-xs font-semibold text-slate-500 hover:text-[var(--blue-text)] hover:underline">{t('Ask support about this listing')}</Link>}
             {!isOwn && <button type="button" onClick={() => (user ? setReporting(true) : needLogin())} className="px-2 py-3 text-xs font-semibold text-slate-500 hover:text-red-700 hover:underline">{t('Report this listing')}</button>}
           </div>
           <p className="mt-3 text-xs text-slate-500">{t('Your payment is held in escrow and released to the seller only after you confirm.')}</p>

@@ -545,6 +545,8 @@ const editSchema = z
     description: z.string().trim().max(2000).optional(),
     category: z.enum(CATEGORIES).optional(),
     sellerReceivesETB: z.number().int().min(100).max(100_000_000).optional(),
+    subscribers: z.number().int().min(0).max(1_000_000_000).optional(),
+    totalLikes: z.number().int().min(0).max(100_000_000_000).optional(),
   })
   .refine((b) => Object.keys(b).length > 0, 'Nothing to change');
 
@@ -561,6 +563,12 @@ export const adminEditListing = asyncHandler(async (req: Request, res: Response)
   if (body.title !== undefined && body.title !== l.title) { l.title = body.title; changed.push('title'); }
   if (body.description !== undefined && body.description !== l.description) { l.description = body.description; changed.push('description'); }
   if (body.category !== undefined && body.category !== l.category) { l.category = body.category; changed.push('category'); }
+  if (l.platform !== 'website') {
+    if (body.subscribers !== undefined && body.subscribers !== l.subscribers) { l.subscribers = body.subscribers; changed.push('followers'); }
+    if (body.totalLikes !== undefined && body.totalLikes !== (l.totalLikes ?? 0)) { l.totalLikes = body.totalLikes; changed.push('total likes'); }
+    // A number typed by an admin was not read from the platform, so it must not keep the "read from the platform" mark.
+    if ((changed.includes('followers') || changed.includes('total likes')) && l.metricsSource === 'platform') l.metricsSource = 'seller';
+  }
   if (body.sellerReceivesETB !== undefined) {
     const gross = grossForNet(body.sellerReceivesETB, (await getRates()).sellerCommissionRate);
     if (gross !== l.priceETB) { l.priceETB = gross; l.sellerNetETB = body.sellerReceivesETB; changed.push('price'); }

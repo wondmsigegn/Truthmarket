@@ -9,6 +9,10 @@ const schema = new Schema(
     text: { type: String, trim: true, required: true, maxlength: 1000 },
     readByAdmin: { type: Boolean, default: false },
     readByUser: { type: Boolean, default: false },
+    /** What the user was writing about (a listing or one of their own orders), when they opened the chat from there. */
+    ctxKind: { type: String, enum: ['listing', 'order'] },
+    ctxId: { type: Schema.Types.ObjectId },
+    ctxLabel: { type: String, maxlength: 140 },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );

@@ -1,22 +1,54 @@
 import { Request, Response } from 'express';
 import { isValidObjectId, Types } from 'mongoose';
 import { z } from 'zod';
+import { EscrowOrder } from '../models/EscrowOrder';
+import { Listing } from '../models/Listing';
 import { Notification } from '../models/Notification';
 import { SupportMessage } from '../models/SupportMessage';
 import { User } from '../models/User';
+import { audit } from '../services/audit';
 import { sendTelegramToAdmins } from '../services/notify';
+import { sendSms } from '../services/sms';
 import { ApiError, asyncHandler } from '../utils/http';
 
-const MAX_PER_USER = 500;
-const body = z.object({ text: z.string().trim().min(1).max(1000) });
+/* tm-support2: every message can say what it is about (a listing or the user's own order); the admin sees who wrote and whether the reply was seen. */
 
-const view = (m: { _id: unknown; from: string; text: string; createdAt?: Date }, mine: string) => ({
+const MAX_PER_USER = 500;
+const objectId = z.string().refine(isValidObjectId, 'Invalid id');
+const userBody = z.object({ text: z.string().trim().min(1).max(1000), listing: objectId.optional(), order: objectId.optional() });
+const adminBody = z.object({ text: z.string().trim().min(1).max(1000), sms: z.boolean().optional() });
+
+interface Row {
+  _id: unknown; from: string; text: string; createdAt?: Date; readByUser?: boolean; readByAdmin?: boolean;
+  ctxKind?: string | null; ctxId?: unknown; ctxLabel?: string | null;
+}
+
+/** seen: shown only on the viewer's own bubbles. A team reply is "seen" once the user opened the chat; a user message once the team opened it. */
+const view = (m: Row, mine: 'user' | 'admin') => ({
   id: String(m._id), from: m.from, mine: m.from === mine, text: m.text, at: m.createdAt ?? null,
+  seen: m.from === mine ? (m.from === 'admin' ? !!m.readByUser : !!m.readByAdmin) : undefined,
+  context: m.ctxKind && m.ctxLabel ? { kind: m.ctxKind, id: String(m.ctxId), label: m.ctxLabel } : null,
 });
 
 async function lastN(userId: string) {
   const rows = await SupportMessage.find({ user: userId }).sort({ createdAt: -1 }).limit(200).lean();
   return rows.reverse();
+}
+
+/** What the user says the message is about. A listing is public; an order counts only if the user is the buyer or the seller. Anything else is ignored. */
+async function resolveContext(uid: string, b: { listing?: string; order?: string }): Promise<{ ctxKind?: 'listing' | 'order'; ctxId?: Types.ObjectId; ctxLabel?: string }> {
+  if (b.order) {
+    const o = await EscrowOrder.findOne({ _id: b.order, $or: [{ buyer: uid }, { seller: uid }] }).select('txRef listing').populate('listing', 'title').lean();
+    if (o) {
+      const title = (o.listing as unknown as { title?: string } | null)?.title;
+      return { ctxKind: 'order', ctxId: o._id, ctxLabel: `Order ${String(o.txRef).slice(-8)}${title ? ` - ${title}` : ''}`.slice(0, 140) };
+    }
+  }
+  if (b.listing) {
+    const l = await Listing.findById(b.listing).select('title handle').lean();
+    if (l) return { ctxKind: 'listing', ctxId: l._id, ctxLabel: `${l.title} (@${l.handle})`.slice(0, 140) };
+  }
+  return {};
 }
 
 /** GET /api/support/chat - the caller's own conversation with the team. Marks the team's replies as read. */
@@ -32,23 +64,24 @@ export const myUnread = asyncHandler(async (req: Request, res: Response) => {
   res.json({ unread: await SupportMessage.countDocuments({ user: req.user!.id, from: 'admin', readByUser: false }) });
 });
 
-/** POST /api/support/chat { text } - the caller writes to the team. */
+/** POST /api/support/chat { text, listing?, order? } - the caller writes to the team. */
 export const sendMine = asyncHandler(async (req: Request, res: Response) => {
   const uid = req.user!.id;
-  const { text } = body.parse(req.body);
+  const b = userBody.parse(req.body);
   if ((await SupportMessage.countDocuments({ user: uid })) >= MAX_PER_USER) throw new ApiError(409, 'This conversation is full. Please use Telegram.');
   const last = await SupportMessage.findOne({ user: uid }).sort({ createdAt: -1 }).select('from createdAt').lean();
-  const m = await SupportMessage.create({ user: uid, sender: uid, from: 'user', text, readByUser: true });
+  const ctx = await resolveContext(uid, b);
+  const m = await SupportMessage.create({ user: uid, sender: uid, from: 'user', text: b.text, readByUser: true, ...ctx });
   // Ping the team on Telegram at most once per 10 minutes of silence, so a long chat does not flood the admin chat.
   const quiet = !last || last.from === 'admin' || Date.now() - new Date(last.createdAt as Date).getTime() > 10 * 60_000;
   if (quiet) {
     const who = await User.findById(uid).select('name').lean();
-    void sendTelegramToAdmins(`💬 New support message from ${who?.name ?? 'a user'}. Open Admin > Support.`);
+    void sendTelegramToAdmins(`💬 New support message from ${who?.name ?? 'a user'}${ctx.ctxLabel ? ` about ${ctx.ctxLabel}` : ''}. Open Admin > Support.`);
   }
   res.status(201).json({ message: view(m, 'user') });
 });
 
-/** GET /api/admin/support/threads - one row per user, unread first. Admin only (guarded in adminRoutes). */
+/** GET /api/admin/support/threads - one row per user, unread first, with who they are and what they last wrote about. Admin only. */
 export const adminThreads = asyncHandler(async (_req: Request, res: Response) => {
   const rows = await SupportMessage.aggregate([
     { $sort: { createdAt: -1 } },
@@ -62,13 +95,27 @@ export const adminThreads = asyncHandler(async (_req: Request, res: Response) =>
     { $sort: { unread: -1, lastAt: -1 } },
     { $limit: 100 },
   ]);
-  const users = await User.find({ _id: { $in: rows.map((r) => r._id) } }).select('name email').lean();
+  const ids = rows.map((r) => r._id);
+  const [users, about] = await Promise.all([
+    User.find({ _id: { $in: ids } }).select('name email phone role isVerified').lean(),
+    SupportMessage.aggregate<{ _id: unknown; kind: string; id: unknown; label: string }>([
+      { $match: { user: { $in: ids }, ctxLabel: { $exists: true } } },
+      { $sort: { createdAt: -1 } },
+      { $group: { _id: '$user', kind: { $first: '$ctxKind' }, id: { $first: '$ctxId' }, label: { $first: '$ctxLabel' } } },
+    ]),
+  ]);
   const byId = new Map(users.map((u) => [String(u._id), u] as const));
+  const ab = new Map(about.map((a) => [String(a._id), a] as const));
   res.json({
-    items: rows.map((r) => ({
-      userId: String(r._id), name: byId.get(String(r._id))?.name ?? 'User', email: byId.get(String(r._id))?.email ?? '',
-      lastText: String(r.lastText).slice(0, 120), lastFrom: r.lastFrom, lastAt: r.lastAt, unread: r.unread,
-    })),
+    items: rows.map((r) => {
+      const u = byId.get(String(r._id));
+      const a = ab.get(String(r._id));
+      return {
+        userId: String(r._id), name: u?.name ?? 'User', email: u?.email ?? '', phone: u?.phone ?? '', verified: !!u?.isVerified, role: u?.role ?? 'user',
+        lastText: String(r.lastText).slice(0, 120), lastFrom: r.lastFrom, lastAt: r.lastAt, unread: r.unread,
+        about: a ? { kind: a.kind, id: String(a.id), label: a.label } : null,
+      };
+    }),
   });
 });
 
@@ -83,16 +130,31 @@ export const adminThread = asyncHandler(async (req: Request, res: Response) => {
   const id = userIdOf(req);
   const rows = await lastN(id);
   await SupportMessage.updateMany({ user: new Types.ObjectId(id), from: 'user', readByAdmin: false }, { $set: { readByAdmin: true } });
-  const u = await User.findById(id).select('name email').lean();
-  res.json({ user: u ? { name: u.name, email: u.email } : null, items: rows.map((m) => view(m, 'admin')) });
+  const u = await User.findById(id).select('name email phone role isVerified').lean();
+  res.json({ user: u ? { name: u.name, email: u.email, phone: u.phone, role: u.role, verified: !!u.isVerified } : null, items: rows.map((m) => view(m, 'admin')) });
 });
 
-/** POST /api/admin/support/threads/:userId { text } - the team answers; the user gets a bell notification. */
+/**
+ * POST /api/admin/support/threads/:userId { text, sms? }
+ * The team answers. The user always gets a bell notification and the reply waits in their chat (and shows "Seen" once opened).
+ * With sms:true the user also gets a short text message, for someone who is not in the app. The text never contains the reply itself.
+ */
 export const adminReply = asyncHandler(async (req: Request, res: Response) => {
   const id = userIdOf(req);
-  const { text } = body.parse(req.body);
-  if (!(await User.exists({ _id: id }))) throw new ApiError(404, 'User not found');
+  const { text, sms } = adminBody.parse(req.body);
+  const target = await User.findById(id).select('phone').lean();
+  if (!target) throw new ApiError(404, 'User not found');
   const m = await SupportMessage.create({ user: id, sender: req.user!.id, from: 'admin', text, readByAdmin: true });
   await Notification.create({ user: id, am: 'ከድጋፍ ቡድን አዲስ መልስ መጥቷል።', en: 'You have a new reply from support.', link: '/support' }).catch(() => undefined);
-  res.status(201).json({ message: view(m, 'admin') });
+  let smsSent: boolean | undefined;
+  if (sms) {
+    try {
+      await sendSms(target.phone, 'Truth Market: you have a new reply from support. Open the app and tap Chat with Admin.');
+      smsSent = true;
+    } catch {
+      smsSent = false;
+    }
+  }
+  await audit(req, { action: 'support.reply', targetType: 'user', targetId: id, summary: sms ? `reply (SMS ${smsSent ? 'sent' : 'failed'})` : 'reply' });
+  res.status(201).json({ message: view(m, 'admin'), smsSent });
 });
