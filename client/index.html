@@ -21,13 +21,21 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta property="og:title" content="Truth Market" />
-    <meta property="og:image" content="/icons/icon-512.png" />
+    <!-- tm-polish: link previews (Telegram, WhatsApp, Facebook) need an absolute image address -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Truth Market" />
+    <meta property="og:description" content="Buy and sell verified social media accounts, channels and websites in Ethiopia. Every purchase is protected by escrow, prices in Ethiopian Birr." />
+    <meta property="og:image" content="https://truthmarket-pi.vercel.app/icons/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Truth Market" />
+    <meta name="twitter:image" content="https://truthmarket-pi.vercel.app/icons/icon-512.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-white text-slate-900 antialiased">
     <div id="root"></div>
+    <noscript>Truth Market needs JavaScript to run. Please turn it on in your browser settings.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
