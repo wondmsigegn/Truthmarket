@@ -73,10 +73,10 @@ export const sendMine = asyncHandler(async (req: Request, res: Response) => {
   const ctx = await resolveContext(uid, b);
   const m = await SupportMessage.create({ user: uid, sender: uid, from: 'user', text: b.text, readByUser: true, ...ctx });
   // Ping the team on Telegram at most once per 10 minutes of silence, so a long chat does not flood the admin chat.
-  const quiet = !last || last.from === 'admin' || Date.now() - new Date(last.createdAt as Date).getTime() > 10 * 60_000;
+  const quiet = true; // tm-tgforward: every message is forwarded to the team's Telegram, with its text
   if (quiet) {
     const who = await User.findById(uid).select('name').lean();
-    void sendTelegramToAdmins(`💬 New support message from ${who?.name ?? 'a user'}${ctx.ctxLabel ? ` about ${ctx.ctxLabel}` : ''}. Open Admin > Support.`);
+    void sendTelegramToAdmins(`💬 ${who?.name ?? 'A user'}${ctx.ctxLabel ? ` (about ${ctx.ctxLabel})` : ''}:\n${b.text}`);
   }
   res.status(201).json({ message: view(m, 'user') });
 });

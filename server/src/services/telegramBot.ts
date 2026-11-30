@@ -150,9 +150,7 @@ export async function handleUpdate(update: any): Promise<void> {
     if ((await SupportMessage.countDocuments({ user: u._id })) >= 500) return void (await send(chatId, 'This conversation is full. Please write to us on the website.'));
     const last = await SupportMessage.findOne({ user: u._id }).sort({ createdAt: -1 }).select('from createdAt').lean();
     await SupportMessage.create({ user: u._id, sender: u._id, from: 'user', text, readByUser: true });
-    if (!last || last.from === 'admin' || Date.now() - new Date(last.createdAt as Date).getTime() > 10 * 60_000) {
-      void sendTelegramToAdmins(`💬 New support message from ${u.name ?? 'a user'} (via Telegram bot). Open Admin > Support.`);
-    }
+    void sendTelegramToAdmins(`💬 ${u.name ?? 'A user'} (via bot):\n${text}`);
     return void (await send(chatId, '✅ Sent to the team. The answer will come here and in the app.'));
   }
   return void (await send(chatId, '/market - newest listings\n/orders - your orders\n/unlink - stop alerts here\n\nPayments, handover and refunds are always done inside the app.', [openApp('/')]));
