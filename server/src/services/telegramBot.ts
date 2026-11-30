@@ -2,6 +2,8 @@ import crypto from 'crypto';
 import { EscrowOrder } from '../models/EscrowOrder';
 import { Listing } from '../models/Listing';
 import { SupportMessage } from '../models/SupportMessage'; // tm-tgsupport
+import { Notification } from '../models/Notification'; // tm-tgreply
+import { audit } from './audit'; // tm-tgreply
 import { User } from '../models/User';
 import { sendTelegramToAdmins } from './notify'; // tm-tgsupport
 
@@ -141,6 +143,22 @@ export async function handleUpdate(update: any): Promise<void> {
     await User.updateMany({ telegramChatId: chatId }, { $unset: { telegramChatId: '' } });
     return void (await send(chatId, 'Disconnected. You will no longer get alerts here.'));
   }
+  // tm-tgreply: a linked ADMIN who replies (Telegram "Reply") to a forwarded support message answers that user.
+  const refText: string = msg.reply_to_message?.text ?? '';
+  const ref = /\[ref:([a-f0-9]{24})\]/.exec(refText);
+  if (ref && !msg.text.startsWith('/')) {
+    const adm = await User.findOne({ telegramChatId: chatId, role: 'admin' }).select('_id').lean();
+    if (adm) {
+      const target = await User.findById(ref[1]).select('_id').lean();
+      if (!target) return void (await send(chatId, 'That user was not found.'));
+      const reply = msg.text.trim().slice(0, 1000);
+      await SupportMessage.create({ user: target._id, sender: adm._id, from: 'admin', text: reply, readByAdmin: true });
+      const short = `Support: ${reply.slice(0, 340)}`;
+      await Notification.create({ user: target._id, am: short, en: short, link: '/support' }).catch(() => undefined);
+      await audit({ actorId: String(adm._id), role: 'admin' }, { action: 'support.reply', targetType: 'user', targetId: target._id, summary: 'reply (via Telegram bot)' });
+      return void (await send(chatId, '✅ Reply sent.'));
+    }
+  }
   // tm-tgsupport: any plain text (or /support text) goes to the Truth Market team, same inbox as the website's Support chat.
   if (!cmd.startsWith('/') || cmd === '/support') {
     const text = msg.text.trim().replace(/^\/support(@\w+)?\s*/i, '').slice(0, 1000);
@@ -150,7 +168,7 @@ export async function handleUpdate(update: any): Promise<void> {
     if ((await SupportMessage.countDocuments({ user: u._id })) >= 500) return void (await send(chatId, 'This conversation is full. Please write to us on the website.'));
     const last = await SupportMessage.findOne({ user: u._id }).sort({ createdAt: -1 }).select('from createdAt').lean();
     await SupportMessage.create({ user: u._id, sender: u._id, from: 'user', text, readByUser: true });
-    void sendTelegramToAdmins(`💬 ${u.name ?? 'A user'} (via bot):\n${text}`);
+    void forwardSupportToAdmins(String(u._id), u.name ?? 'A user', undefined, text).then((n) => (n ? undefined : sendTelegramToAdmins(`💬 ${u.name ?? 'A user'} (via bot):\n${text}`))).catch(() => undefined);
     return void (await send(chatId, '✅ Sent to the team. The answer will come here and in the app.'));
   }
   return void (await send(chatId, '/market - newest listings\n/orders - your orders\n/unlink - stop alerts here\n\nPayments, handover and refunds are always done inside the app.', [openApp('/')]));
@@ -177,4 +195,15 @@ export async function registerWebhook(): Promise<void> {
     { command: 'unlink', description: 'Stop alerts here' },
   ] });
   console.log(`Telegram bot webhook ${ok ? 'registered' : 'NOT registered'}`);
+}
+
+/** tm-tgreply: sends a support message (with its text) to every linked admin. Returns how many admins got it (0 = fall back to the admin bot). */
+export async function forwardSupportToAdmins(userId: string, name: string, about: string | undefined, text: string): Promise<number> {
+  if (isTest || !token()) return 0;
+  const admins = await User.find({ role: 'admin', telegramChatId: { $exists: true, $ne: null } }).select('telegramChatId').lean();
+  let n = 0;
+  for (const a of admins) {
+    if (await send(a.telegramChatId as string, `💬 ${name}${about ? ` (about ${about})` : ''}:\n${text}\n\n↩️ Reply to this message to answer. [ref:${userId}]`)) n++;
+  }
+  return n;
 }

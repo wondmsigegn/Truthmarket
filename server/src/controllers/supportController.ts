@@ -8,6 +8,7 @@ import { SupportMessage } from '../models/SupportMessage';
 import { User } from '../models/User';
 import { audit } from '../services/audit';
 import { sendTelegramToAdmins } from '../services/notify';
+import { forwardSupportToAdmins } from '../services/telegramBot'; // tm-tgreply
 import { sendSms } from '../services/sms';
 import { ApiError, asyncHandler } from '../utils/http';
 
@@ -76,7 +77,7 @@ export const sendMine = asyncHandler(async (req: Request, res: Response) => {
   const quiet = true; // tm-tgforward: every message is forwarded to the team's Telegram, with its text
   if (quiet) {
     const who = await User.findById(uid).select('name').lean();
-    void sendTelegramToAdmins(`💬 ${who?.name ?? 'A user'}${ctx.ctxLabel ? ` (about ${ctx.ctxLabel})` : ''}:\n${b.text}`);
+    void forwardSupportToAdmins(uid, who?.name ?? 'A user', ctx.ctxLabel, b.text).then((n) => (n ? undefined : sendTelegramToAdmins(`💬 ${who?.name ?? 'A user'}${ctx.ctxLabel ? ` (about ${ctx.ctxLabel})` : ''}:\n${b.text}`))).catch(() => undefined); // tm-tgreply
   }
   res.status(201).json({ message: view(m, 'user') });
 });
