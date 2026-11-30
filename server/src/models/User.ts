@@ -102,6 +102,9 @@ const userSchema = new Schema(
     loginFailures: { type: Number, default: 0, select: false },
     loginLockUntil: { type: Date, select: false },
     payoutLockUntil: { type: Date, select: false },
+    /** Telegram bot (tm-tgbot): the chat this account gets alerts in, and a short-lived connect code (hashed). */
+    telegramChatId: { type: String, maxlength: 30, index: true, sparse: true },
+    telegramLink: { type: new Schema({ hash: String, expiresAt: Date }, { _id: false }), select: false },
   },
   { timestamps: true },
 );

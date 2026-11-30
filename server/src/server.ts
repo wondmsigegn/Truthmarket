@@ -23,6 +23,8 @@ import favoriteRoutes from './routes/favoriteRoutes';
 import notificationRoutes from './routes/notificationRoutes';
 import reviewRoutes from './routes/reviewRoutes';
 import walletRoutes from './routes/walletRoutes';
+import telegramRoutes from './routes/telegramRoutes'; // tm-tgbot
+import { registerWebhook } from './services/telegramBot'; // tm-tgbot
 import webhookRoutes from './routes/webhookRoutes';
 import { reportError, heartbeat } from './services/monitor';
 import { startSweeper } from './services/escrowService';
@@ -101,6 +103,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/wallet', walletRoutes);
+app.use('/api/telegram', telegramRoutes); // tm-tgbot
 app.use('/api/admin', adminRoutes); // every route here is behind requireAuth + requireAdmin
 
 app.use(notFound);
@@ -122,6 +125,7 @@ async function main() {
   server.requestTimeout = 30_000; // a request that takes longer than 30s to arrive is dropped (slow-connection attacks)
   server.headersTimeout = 15_000;
   startSweeper();
+  void registerWebhook(); // tm-tgbot: tells Telegram where to send bot messages (only when the bot is set up in Render)
 
   const shutdown = async () => {
     server.close();

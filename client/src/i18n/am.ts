@@ -929,4 +929,9 @@ export const AM: Record<string, string> = {
   'Remove this picture?': 'ይህን ፎቶ ልሰርዘው?',
   'Paste the link to your account first (for example https://t.me/my_channel).': 'የመለያህን ሊንክ መጀመሪያ ለጥፍ (ለምሳሌ https://t.me/my_channel)።',
   'Paste the link to your account and press "Read link" first, so we can check it.': 'የመለያህን ሊንክ ለጥፈህ መጀመሪያ "Read link" ን ተጫን፤ እንድናረጋግጠው።',
+  'Telegram alerts': 'የቴሌግራም ማሳወቂያ',
+  'Get payment and order alerts in Telegram.': 'የክፍያና የትዕዛዝ ማሳወቂያ በቴሌግራም ያግኙ።',
+  'Connect Telegram': 'ቴሌግራም አገናኝ',
+  'Connected': 'ተገናኝቷል',
+  'Disconnect': 'አቋርጥ',
 };
