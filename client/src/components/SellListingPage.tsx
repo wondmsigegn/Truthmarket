@@ -334,6 +334,7 @@ export default function SellListingPage() {
   function nextFrom(n: number) {
     setError('');
     if (n === 1) {
+      if (!isSite && !/^(https?:\/\/)?[^\s/]+\.[^\s]{2,}/i.test(linkInput.trim())) return setError('Paste the link to your account first (for example https://t.me/my_channel).'); // tm-linkreq
       if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
       if (isSite) {
         if (!f.url.trim()) return setError('Enter the website address, for example example.com.');
@@ -349,6 +350,7 @@ export default function SellListingPage() {
     e.preventDefault();
     setError('');
     if (blocked) return setError('Verify your National ID and phone number before you sell.');
+    if (!isSite && !/^(https?:\/\/)?[^\s/]+\.[^\s]{2,}/i.test(linkInput.trim())) return setError('Paste the link to your account first (for example https://t.me/my_channel).'); // tm-linkreq
     if (!agreed) return setError('Tick the box to confirm that you own this and have permission to sell it.');
     if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
     if (isSite) {
@@ -566,7 +568,7 @@ export default function SellListingPage() {
           </div>
         <section className="rounded-2xl border border-slate-300 bg-slate-50 p-4">
           <label className="text-sm font-bold">
-            {t('Paste the link to your account')}
+            {t('Paste the link to your account')} <span className="text-red-500" aria-hidden="true">*</span>
             <div className="mt-1.5 flex gap-2">
               <input
                 className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"

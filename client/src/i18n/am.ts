@@ -927,4 +927,5 @@ export const AM: Record<string, string> = {
   'Picture': 'ፎቶ',
   'Add a picture': 'ፎቶ ጨምር',
   'Remove this picture?': 'ይህን ፎቶ ልሰርዘው?',
+  'Paste the link to your account first (for example https://t.me/my_channel).': 'የመለያህን ሊንክ መጀመሪያ ለጥፍ (ለምሳሌ https://t.me/my_channel)።',
 };
