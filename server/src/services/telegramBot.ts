@@ -1,7 +1,9 @@
 import crypto from 'crypto';
 import { EscrowOrder } from '../models/EscrowOrder';
 import { Listing } from '../models/Listing';
+import { SupportMessage } from '../models/SupportMessage'; // tm-tgsupport
 import { User } from '../models/User';
+import { sendTelegramToAdmins } from './notify'; // tm-tgsupport
 
 /**
  * Customer Telegram bot (separate from the admin bot in notify.ts). Settings live ONLY in Render:
@@ -138,6 +140,20 @@ export async function handleUpdate(update: any): Promise<void> {
   if (cmd === '/unlink') {
     await User.updateMany({ telegramChatId: chatId }, { $unset: { telegramChatId: '' } });
     return void (await send(chatId, 'Disconnected. You will no longer get alerts here.'));
+  }
+  // tm-tgsupport: any plain text (or /support text) goes to the Truth Market team, same inbox as the website's Support chat.
+  if (!cmd.startsWith('/') || cmd === '/support') {
+    const text = msg.text.trim().replace(/^\/support(@\w+)?\s*/i, '').slice(0, 1000);
+    if (!text) return void (await send(chatId, 'Write your question here and the team will answer you.'));
+    const u = await User.findOne({ telegramChatId: chatId }).select('_id name').lean();
+    if (!u) return void (await send(chatId, 'To write to support, first connect your Truth Market account: on the website open Account > Telegram alerts > Connect Telegram.', [openApp('/account', 'Open Account')]));
+    if ((await SupportMessage.countDocuments({ user: u._id })) >= 500) return void (await send(chatId, 'This conversation is full. Please write to us on the website.'));
+    const last = await SupportMessage.findOne({ user: u._id }).sort({ createdAt: -1 }).select('from createdAt').lean();
+    await SupportMessage.create({ user: u._id, sender: u._id, from: 'user', text, readByUser: true });
+    if (!last || last.from === 'admin' || Date.now() - new Date(last.createdAt as Date).getTime() > 10 * 60_000) {
+      void sendTelegramToAdmins(`💬 New support message from ${u.name ?? 'a user'} (via Telegram bot). Open Admin > Support.`);
+    }
+    return void (await send(chatId, '✅ Sent to the team. The answer will come here and in the app.'));
   }
   return void (await send(chatId, '/market - newest listings\n/orders - your orders\n/unlink - stop alerts here\n\nPayments, handover and refunds are always done inside the app.', [openApp('/')]));
 }
