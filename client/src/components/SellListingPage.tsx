@@ -194,6 +194,7 @@ export default function SellListingPage() {
   const [proofSent, setProofSent] = useState(false);
   const [techInput, setTechInput] = useState('');
   const [linkInput, setLinkInput] = useState('');
+  const [linkReadUrl, setLinkReadUrl] = useState(''); // the exact link that was read successfully (tm-linkread)
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkMsg, setLinkMsg] = useState('');
   const [linkAvatar, setLinkAvatar] = useState('');
@@ -244,6 +245,7 @@ export default function SellListingPage() {
         ageMonths: r.ageMonths !== undefined ? String(r.ageMonths) : s.ageMonths,
         totalLikes: r.totalLikes !== undefined ? String(r.totalLikes) : s.totalLikes,
       }));
+      setLinkReadUrl(url);
       setLinkAvatar(r.avatarUrl ?? '');
       if (!photo || photoAuto) void autoPhoto(r.platform, r.handle, r.avatarUrl, r.avatarData);
       if (r.found) setLinkMsg(`✓ ${PLATFORM_META[r.platform].label}: ${(r.subscribers ?? 0).toLocaleString('en-US')} ${t('followers read from the platform. We check them again when you submit.')}`);
@@ -334,7 +336,7 @@ export default function SellListingPage() {
   function nextFrom(n: number) {
     setError('');
     if (n === 1) {
-      if (!isSite && !/^(https?:\/\/)?[^\s/]+\.[^\s]{2,}/i.test(linkInput.trim())) return setError('Paste the link to your account first (for example https://t.me/my_channel).'); // tm-linkreq
+      if (!isSite && linkReadUrl !== linkInput.trim()) return setError('Paste the link to your account and press "Read link" first, so we can check it.'); // tm-linkread
       if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
       if (isSite) {
         if (!f.url.trim()) return setError('Enter the website address, for example example.com.');
@@ -350,7 +352,7 @@ export default function SellListingPage() {
     e.preventDefault();
     setError('');
     if (blocked) return setError('Verify your National ID and phone number before you sell.');
-    if (!isSite && !/^(https?:\/\/)?[^\s/]+\.[^\s]{2,}/i.test(linkInput.trim())) return setError('Paste the link to your account first (for example https://t.me/my_channel).'); // tm-linkreq
+    if (!isSite && linkReadUrl !== linkInput.trim()) return setError('Paste the link to your account and press "Read link" first, so we can check it.'); // tm-linkread
     if (!agreed) return setError('Tick the box to confirm that you own this and have permission to sell it.');
     if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
     if (isSite) {
