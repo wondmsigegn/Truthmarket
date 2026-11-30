@@ -336,7 +336,7 @@ export default function SellListingPage() {
   function nextFrom(n: number) {
     setError('');
     if (n === 1) {
-      if (!isSite && linkReadUrl !== linkInput.trim()) return setError('Paste the link to your account and press "Read link" first, so we can check it.'); // tm-linkread
+      if (!isSite && (!linkReadUrl || linkReadUrl !== linkInput.trim())) return setError('Paste the link to your account and press "Read link" first, so we can check it.'); // tm-linkread
       if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
       if (isSite) {
         if (!f.url.trim()) return setError('Enter the website address, for example example.com.');
@@ -352,7 +352,7 @@ export default function SellListingPage() {
     e.preventDefault();
     setError('');
     if (blocked) return setError('Verify your National ID and phone number before you sell.');
-    if (!isSite && linkReadUrl !== linkInput.trim()) return setError('Paste the link to your account and press "Read link" first, so we can check it.'); // tm-linkread
+    if (!isSite && (!linkReadUrl || linkReadUrl !== linkInput.trim())) return setError('Paste the link to your account and press "Read link" first, so we can check it.'); // tm-linkread
     if (!agreed) return setError('Tick the box to confirm that you own this and have permission to sell it.');
     if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
     if (isSite) {
