@@ -36,6 +36,7 @@ import OrdersPage from './components/OrdersPage';
 import DashboardPage from './components/DashboardPage';
 import AccountPage from './components/AccountPage';
 import PrivacyPolicy from './components/PrivacyPolicy';
+import InfoPage, { InfoFooterLinks } from './components/InfoPages'; // tm-infopages
 import { useAppConfig } from './lib/config';
 import SellListingPage from './components/SellListingPage';
 import VisitTracker from './components/VisitTracker';
@@ -76,6 +77,7 @@ function Layout() {
         {t("Platforms may forbid selling accounts, so check each platform's rules before you buy or sell.")}{' '}
         <Link to="/terms" className="font-semibold underline">{t('Terms of Service')}</Link>{' · '}
         <Link to="/privacy" className="font-semibold underline">{t('Privacy Policy')}</Link>
+        <InfoFooterLinks />
         <div><InstallButton /></div>
       </footer>
       <AssistantWidget />
@@ -97,6 +99,12 @@ export default function App() {
         <Route path="/listing/:id" element={<ListingDetailPage />} />
         <Route path="/seller/:id" element={<SellerProfilePage />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/how-it-works" element={<InfoPage page="how" />} />
+        <Route path="/faq" element={<InfoPage page="faq" />} />
+        <Route path="/trust" element={<InfoPage page="trust" />} />
+        <Route path="/refund-policy" element={<InfoPage page="refund" />} />
+        <Route path="/dispute-policy" element={<InfoPage page="dispute" />} />
+        <Route path="/contact" element={<InfoPage page="contact" />} />
         <Route path="/verify" element={<Guard><KycPage /></Guard>} />
         <Route path="/sell" element={<Guard><SellListingPage /></Guard>} />
         <Route path="/security" element={<Guard><SecurityPage /></Guard>} />
