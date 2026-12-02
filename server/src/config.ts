@@ -68,7 +68,8 @@ export const config = {
    * (handover note on file, amount at or under the cap, seller already has a completed sale, no open report on the listing).
    * Everything else waits for an admin. AUTO_RELEASE=off sends every order to an admin.
    */
-  autoRelease: { mode: (process.env.AUTO_RELEASE === 'off' ? 'off' : 'safe') as 'off' | 'safe', maxETB: Math.max(0, Number(process.env.AUTO_RELEASE_MAX_ETB || 0) || 0) /* 0 = no amount limit */ },
+  autoRelease: { /* tm-autorelease-off: default is OFF; auto-release only when AUTO_RELEASE=safe is set on purpose */
+  mode: (process.env.AUTO_RELEASE === 'safe' ? 'safe' : 'off') as 'off' | 'safe', maxETB: Math.max(0, Number(process.env.AUTO_RELEASE_MAX_ETB || 0) || 0) /* 0 = no amount limit */ },
 
   kyc: {
     /** OFF by default. Turning it on means nobody checks the ID photo against the person, so use it only while a real verification service backs it. */
