@@ -16,7 +16,7 @@ const body = z.object({
 async function figures() {
   const [earnedRows, withdrawnRows] = await Promise.all([
     LedgerEntry.aggregate<{ total: number }>([{ $match: { type: 'trustmedia_revenue' } }, { $group: { _id: null, total: { $sum: '$amountETB' } } }]),
-    OwnerWithdrawal.aggregate<{ total: number }>([{ $group: { _id: null, total: { $sum: '$amountETB' } } }]),
+    OwnerWithdrawal.aggregate<{ total: number }>([{ $match: { voidedAt: { $exists: false } } }, { $group: { _id: null, total: { $sum: '$amountETB' } } }]),
   ]);
   const earnedETB = earnedRows[0]?.total ?? 0;
   const withdrawnETB = withdrawnRows[0]?.total ?? 0;
@@ -30,7 +30,7 @@ export const ownerEarnings = asyncHandler(async (_req: Request, res: Response) =
   const names = new Map((await User.find({ _id: { $in: rows.map((r) => r.admin) } }).select('name').lean()).map((u) => [String(u._id), u.name] as const));
   res.json({
     ...(await figures()),
-    items: rows.map((r) => ({ id: String(r._id), amountETB: r.amountETB, reference: r.reference, note: r.note ?? '', at: r.createdAt, by: names.get(String(r.admin)) ?? 'Admin' })),
+    items: rows.map((r) => ({ id: String(r._id), amountETB: r.amountETB, reference: r.reference, note: r.note ?? '', at: r.createdAt, voided: !!r.voidedAt, voidReason: r.voidReason ?? '', by: names.get(String(r.admin)) ?? 'Admin' })),
   });
 });
 
@@ -42,4 +42,13 @@ export const recordOwnerWithdrawal = asyncHandler(async (req: Request, res: Resp
   const row = await OwnerWithdrawal.create({ admin: req.user!.id, amountETB: b.amountETB, reference: b.reference, note: b.note });
   await audit(req, { action: 'owner.withdrawal', targetType: 'revenue', targetId: row._id, summary: `${b.amountETB} ETB of earned profit recorded as withdrawn (ref ${b.reference})` });
   res.status(201).json({ ok: true, ...(await figures()) });
+});
+
+/** POST /api/admin/revenue/owner/:id/void { reason } - cancel a record made by mistake or as a test. It stays in the history and in the audit log. */
+export const voidOwnerWithdrawal = asyncHandler(async (req: Request, res: Response) => {
+  const { reason } = z.object({ reason: z.string().trim().min(3).max(200) }).parse(req.body); // tm-ownerundo
+  const row = await OwnerWithdrawal.findOneAndUpdate({ _id: req.params.id, voidedAt: { $exists: false } }, { $set: { voidedAt: new Date(), voidReason: reason } });
+  if (!row) throw new ApiError(404, 'Record not found or already cancelled');
+  await audit(req, { action: 'owner.withdrawal.void', targetType: 'revenue', targetId: row._id, summary: `cancelled ${row.amountETB} ETB record (ref ${row.reference}): ${reason}` });
+  res.json({ ok: true, ...(await figures()) });
 });

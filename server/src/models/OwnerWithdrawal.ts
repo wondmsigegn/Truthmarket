@@ -12,6 +12,9 @@ const schema = new Schema(
     /** Reference of the real transfer (Chapa / bank / Telebirr), so the record can be checked later. */
     reference: { type: String, required: true, trim: true, minlength: 4, maxlength: 80 },
     note: { type: String, trim: true, maxlength: 200 },
+    /** tm-ownerundo: a cancelled record stays in the history but no longer counts. */
+    voidedAt: { type: Date },
+    voidReason: { type: String, trim: true, maxlength: 200 },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );

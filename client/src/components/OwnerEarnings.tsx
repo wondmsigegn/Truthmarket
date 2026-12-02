@@ -7,7 +7,7 @@ interface Data {
   earnedETB: number;
   withdrawnETB: number;
   availableETB: number;
-  items: { id: string; amountETB: number; reference: string; note: string; at: string; by: string }[];
+  items: { id: string; amountETB: number; reference: string; note: string; at: string; by: string; voided?: boolean; voidReason?: string }[];
 }
 
 const field = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
@@ -44,6 +44,18 @@ export default function OwnerEarnings() {
     }
   }
 
+  async function undo(id: string) {
+    const reason = window.prompt(t('Why cancel this record? (at least 3 letters)')); // tm-ownerundo
+    if (!reason || reason.trim().length < 3) return;
+    try {
+      await api(`/admin/revenue/owner/${id}/void`, { method: 'POST', body: { reason: reason.trim() } });
+      setMsg({ ok: true, text: t('Cancelled.') });
+      await load();
+    } catch (err) {
+      setMsg({ ok: false, text: errorMessage(err) });
+    }
+  }
+
   return (
     <section className="mt-8" aria-labelledby="owner-earn">
       <h2 id="owner-earn" className="text-lg font-extrabold">{t('My earnings (profit)')}</h2>
@@ -67,8 +79,8 @@ export default function OwnerEarnings() {
           <ul className="mt-4 divide-y divide-slate-200 text-sm">
             {d.items.map((i) => (
               <li key={i.id} className="flex items-start justify-between gap-3 py-2">
-                <span><b>{formatETB(i.amountETB)}</b> <span className="text-slate-500">· {i.reference}{i.note ? ` · ${i.note}` : ''}</span></span>
-                <span className="whitespace-nowrap text-xs text-slate-500">{formatDate(i.at)}</span>
+                <span className={i.voided ? 'line-through opacity-60' : ''}><b>{formatETB(i.amountETB)}</b> <span className="text-slate-500">· {i.reference}{i.note ? ` · ${i.note}` : ''}</span>{i.voided && <span className="ml-1 no-underline text-xs font-bold text-amber-600">({t('Cancelled')}: {i.voidReason})</span>}</span>
+                <span className="flex flex-col items-end gap-1 whitespace-nowrap text-xs text-slate-500">{formatDate(i.at)}{!i.voided && <button type="button" onClick={() => void undo(i.id)} className="font-bold text-red-600 underline">{t('Undo')}</button>}</span>
               </li>
             ))}
           </ul>

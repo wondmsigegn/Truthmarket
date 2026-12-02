@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { exportCsv, getCommissionSettings, payables, putCommissionSettings, reports, summary, transactions } from '../controllers/adminRevenueController';
-import { ownerEarnings, recordOwnerWithdrawal } from '../controllers/ownerEarningsController'; // tm-owner
+import { ownerEarnings, recordOwnerWithdrawal, voidOwnerWithdrawal } from '../controllers/ownerEarningsController'; // tm-owner
 import { adminList as listDisputes, adminResolve as resolveDispute } from '../controllers/disputeController';
 import { adminListReceipts } from '../controllers/receiptController';
 import { adminListReports, adminResolveReport } from '../controllers/reportController';
@@ -39,6 +39,7 @@ router.get('/revenue/export.csv', exportCsv);
 router.get('/revenue/payables', payables);
 router.get('/revenue/owner', ownerEarnings); // tm-owner (admin only: the whole router is behind requireAuth + requireAdmin)
 router.post('/revenue/owner', recordOwnerWithdrawal); // tm-owner
+router.post('/revenue/owner/:id/void', voidOwnerWithdrawal); // tm-ownerundo
 router.get('/audit', listAudit);
 router.get('/receipts', adminListReceipts);
 router.get('/reports', adminListReports);

@@ -944,4 +944,7 @@ export const AM: Record<string, string> = {
   'Record my withdrawal': 'ማውጣቴን መዝግብ',
   'Record that you already sent {n} ETB to yourself?': 'ለራስህ {n} ብር አስቀድመህ ልከሃል? ልመዝግብ?',
   'Only completed sales count. Money held for sellers is never included. This page does not move money: send it from your Chapa dashboard first, then record it here.': 'የተጠናቀቁ ሽያጮች ብቻ ይቆጠራሉ። ለሻጮች የተያዘ ገንዘብ አይካተትም። ይህ ገጽ ገንዘብ አይልክም፦ መጀመሪያ ከ Chapa ዳሽቦርድ ላክ፣ ከዚያ እዚህ መዝግብ።',
+  'Why cancel this record? (at least 3 letters)': 'ለምን ይሰረዝ? (ቢያንስ 3 ፊደል)',
+  'Cancelled.': 'ተሰርዟል።',
+  'Undo': 'ሰርዝ',
 };
