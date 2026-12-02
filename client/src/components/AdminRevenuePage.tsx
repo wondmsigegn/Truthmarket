@@ -1,4 +1,5 @@
 import RevenueChart from './RevenueChart';
+import OwnerEarnings from './OwnerEarnings'; // tm-owner
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, apiDownload, errorMessage, qs } from '../api';
@@ -195,6 +196,8 @@ export default function AdminRevenuePage() {
           <Card tone={s && s.needsRefund.count > 0 ? 'warn' : undefined} label={t('Payments needing a refund')} value={formatETB(s?.needsRefund.total ?? 0)} sub={t('{n} orders', { n: s?.needsRefund.count ?? 0 })} />
         </div>
       </section>
+
+      <OwnerEarnings />
 
       {/* ---- rates */}
       <section className="mt-8" aria-labelledby="rev-rates">
