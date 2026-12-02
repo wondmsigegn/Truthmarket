@@ -51,3 +51,34 @@ Keep a copy of all of them in a password manager.
 - [ ] Have the Terms of Service and Privacy Policy reviewed by a lawyer (they are drafts, not legal advice).
 - [ ] Swap to Chapa **live** keys, set `ENABLE_LIVE_PAYMENTS=true`. Keep `AUTO_PAYOUTS` and `AUTO_REFUNDS` **false** at first.
 - [ ] First live sales: small price, people you trust, watch the Render log and Telegram.
+
+<!-- tm-status-2026-12-02 -->
+## Status on 2 Dec 2026 (added after the test round)
+
+### Done and tested in test mode
+- [x] Escrow purchase: pay (Chapa test) -> held in escrow -> seller hand-over -> inspection -> release -> Completed
+- [x] Dispute -> admin decision -> refund -> "Money to return" -> marked returned with a note (Admin > Refunds)
+- [x] Seller withdrawal request -> admin "Mark paid"
+- [x] Owner profit: Admin > Commission & Revenue > "My earnings (profit)" (earned, taken out, available; records a transfer, never moves money; Undo keeps history + audit)
+- [x] KYC with SMS code and manual admin approval (no auto-approval)
+- [x] Admin 2FA, admin audit log, suspend/activate users
+- [x] Listing photo gallery, link read required before an account can be listed
+- [x] Telegram Mini App (site opens inside Telegram) and chat bot (@Truthmarketapp_bot): /market, /orders, account connect, bell alerts, support chat both ways, admin reply from Telegram
+
+### Must be done before real money
+- [ ] Chapa LIVE keys (business verification) - set only in Render, then confirm a real webhook delivery
+- [ ] Render Starter plan + Disk (ID photos are lost on a Free redeploy; Free also sleeps)
+- [ ] AfroMessage: out of beta, credit added (Starter bundle), phone verified, own sender name; then NOTIFY_SMS=true
+- [ ] MongoDB Atlas backups (Free tier has none): paid tier or scheduled export
+- [ ] Render `LISTING_AUTO_APPROVE=false` so new listings wait in Pending for an admin
+- [ ] Clear test data: old test refunds, test orders/listings, test owner records (use Undo)
+- [ ] Lawyer review of Terms of Service and Privacy Policy (ID data storage, disputes, refunds)
+
+### Should be done soon after launch
+- [ ] Own domain (Vercel + PUBLIC_APP_URL + Chapa return URLs)
+- [ ] Email provider (EMAIL_PROVIDER is still console: no email is sent)
+- [ ] Telegram bot token only in Render (TELEGRAM_PUBLIC_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET); rotate if it was ever shown
+- [ ] Run one full test with two real phones before opening to the public
+
+### Rules that must never change
+- No auto-approval of KYC; escrow is never released by time alone; no auto payouts/refunds without admin; commission data is admin-only; a payment is never marked successful without server verification; the seller always receives exactly the price he typed.
