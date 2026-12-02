@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import { PERIODS, CSV_COLUMNS, exportTransactions, revenueReport, revenueSummary, searchTransactions, sellerBalances } from '../services/revenueService';
 import { getSettingsWithHistory, updateRates } from '../services/settings';
+import { repriceListings } from '../services/repricing'; // tm-reprice
 import { asyncHandler } from '../utils/http';
 import { toCsv } from '../utils/csv';
 
@@ -65,6 +66,9 @@ const settingsBody = z.object({
 export const putCommissionSettings = asyncHandler(async (req: Request, res: Response) => {
   const b = settingsBody.parse(req.body);
   await audit(req, { action: 'commission.update', targetType: 'settings', targetId: 'commission', summary: `seller ${b.sellerCommissionPct}%, buyer ${b.buyerFeePct}%` });
-  await updateRates(req.user!.id, { sellerCommissionBps: Math.round(b.sellerCommissionPct * 100), buyerFeeBps: Math.round(b.buyerFeePct * 100) });
+  const newRates = await updateRates(req.user!.id, { sellerCommissionBps: Math.round(b.sellerCommissionPct * 100), buyerFeeBps: Math.round(b.buyerFeePct * 100) });
+  // tm-reprice: the seller keeps exactly the amount he typed; the price buyers pay follows the new rates.
+  const repriced = await repriceListings(newRates.sellerCommissionRate);
+  if (repriced > 0) await audit(req, { action: 'commission.reprice', targetType: 'settings', targetId: 'commission', summary: `${repriced} open listings re-priced so sellers still receive what they typed` });
   res.json(await getSettingsWithHistory());
 });
