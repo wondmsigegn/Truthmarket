@@ -67,6 +67,7 @@ Keep a copy of all of them in a password manager.
 
 ### Must be done before real money
 - [ ] Chapa LIVE keys (business verification) - set only in Render, then confirm a real webhook delivery
+- [ ] Hosting of the website: Vercel Hobby is for personal / non-commercial use only (Vercel Terms of Service, section 4, "Hobby Plan"). Before real money: move to Vercel Pro (~20 USD/month, needs a card in USD) or another host whose terms allow commercial use <!-- tm-vercel-hobby -->
 - [ ] Render Starter plan + Disk (ID photos are lost on a Free redeploy; Free also sleeps)
 - [ ] AfroMessage: out of beta, credit added (Starter bundle), phone verified, own sender name; then NOTIFY_SMS=true
 - [ ] MongoDB Atlas backups (Free tier has none): paid tier or scheduled export
