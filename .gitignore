@@ -6,3 +6,5 @@ dist
 storage/
 *.zip
 key*.txt
+# database backups contain private data
+backups/
