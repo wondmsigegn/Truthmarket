@@ -83,3 +83,29 @@ Keep a copy of all of them in a password manager.
 
 ### Rules that must never change
 - No auto-approval of KYC; escrow is never released by time alone; no auto payouts/refunds without admin; commission data is admin-only; a payment is never marked successful without server verification; the seller always receives exactly the price he typed.
+
+<!-- tm-status-2026-12-03 -->
+## Status on 3 Dec 2026
+
+### Done
+- [x] Escrow never auto-releases by default: `AUTO_RELEASE` now defaults to `off` in `server/src/config.ts`. (Also check in Render > Environment that `AUTO_RELEASE=off` is set. `safe` mode only if you turn it on on purpose.)
+- [x] Live Chapa keys are refused unless `ENABLE_LIVE_PAYMENTS=true` (guard in `config.ts`).
+- [x] Public information pages: /how-it-works, /faq, /trust, /refund-policy, /dispute-policy, /contact (Amharic + English, footer links). Legal review is still open.
+- [x] Project documentation in `docs/` (architecture, database schema, API, environment variables, payment flow, escrow ledger, rollback plan, changelog, testing report, implementation plan). Generated from the code: regenerate after big changes.
+- [x] Old test refunds (3 x 649 ETB) closed with a note that no real money was charged.
+- [x] Atlas backup: cluster is Free (M0) with automatic backups OFF, so backups are made by script. `node server/scripts/backup-db.mjs` saves every collection to `backups/` (never committed). `--verify` restores the newest backup into temporary collections and compares counts. First run on 3 Dec 2026: 18 collections, 314 documents, restore check OK. A copy was downloaded off the Codespace.
+
+### Backup routine (Free plan)
+- Make a backup before every big change and at least once a week.
+- Keep copies somewhere private (they contain personal data: emails, phones, password hashes, encrypted ID data). Never commit or share them.
+- Before real money: move to Atlas M10 or higher (continuous backups, point-in-time restore; needs a USD card), or keep scripted backups on a fixed schedule.
+
+### Still open before real money
+- [ ] Chapa LIVE keys (only with the owner's explicit approval) and the Chapa webhook delivery check.
+- [ ] Hosting: Render Starter + persistent disk (ID photos are lost on a Free redeploy) and a commercial frontend plan (Vercel Hobby is non-commercial; Vercel Pro or another host).
+- [ ] AfroMessage credit, phone verification and own sender name; then `NOTIFY_SMS=true`.
+- [ ] Real email provider (`EMAIL_PROVIDER` is `console`); email verification only after that.
+- [ ] Own domain.
+- [ ] `LISTING_AUTO_APPROVE=false` (currently kept On by the owner's choice for testing).
+- [ ] Legal review of terms, privacy, refund and dispute pages, and confirmation of the Ethiopian rules for holding customer money (the escrow here is bookkeeping, not a licensed escrow account).
+- [ ] Client-side and end-to-end tests; ledger balance and IDOR tests.
