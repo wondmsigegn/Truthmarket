@@ -424,26 +424,12 @@ function Section({ block }: { block: Block }) {
 }
 
 export default function InfoPage({ page }: { page: InfoKey }) {
-  const { lang, setLang } = useI18n();
+  const { lang } = useI18n(); // tm-infoswitch-removed
   const t = COPY[page][lang];
   return (
     <main lang={lang} className="mx-auto w-full max-w-3xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t.title}</h1>
-        <div role="group" aria-label="Language" className="inline-flex overflow-hidden rounded-full border-[1.5px] border-slate-900 text-sm font-bold">
-          {(['am', 'en'] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              lang={l}
-              aria-pressed={lang === l}
-              onClick={() => setLang(l)}
-              className={`px-4 py-1.5 transition-colors ${lang === l ? 'bg-blue-600 text-white' : 'hover:bg-slate-100'}`}
-            >
-              {l === 'am' ? 'አማ' : 'EN'}
-            </button>
-          ))}
-        </div>
       </div>
       <p className="mt-1 text-sm text-slate-500">{UPDATED[lang]}</p>
       <p className="mt-4 leading-relaxed text-slate-700">{t.intro}</p>
