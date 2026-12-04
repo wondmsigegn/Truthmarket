@@ -358,3 +358,37 @@ svg polyline[stroke] {
 [role="progressbar"] > div {
   border-radius: 9999px;
 }
+/* === Sleek Chart & Donut Graphic Polish === */
+.tm-card svg,
+.tm-tile svg {
+  overflow: visible;
+}
+
+/* Smooth chart lines & glowing endpoints */
+.tm-card svg path[stroke],
+.tm-card svg polyline[stroke] {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 4px 12px rgba(16, 185, 129, 0.28));
+}
+
+/* Data markers / dots polish */
+.tm-card svg circle[r] {
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.tm-card svg circle[r]:hover {
+  filter: drop-shadow(0 0 8px rgba(124, 58, 237, 0.65));
+}
+
+/* Donut / radial progress ring elevation */
+.tm-card svg circle[stroke-dasharray] {
+  stroke-linecap: round;
+  filter: drop-shadow(0 6px 18px rgba(16, 185, 129, 0.24));
+}
+
+/* Subtle glass-like inner highlight on chart containers */
+.tm-card [class*="recharts-wrapper"],
+.tm-card canvas {
+  border-radius: 16px;
+}
