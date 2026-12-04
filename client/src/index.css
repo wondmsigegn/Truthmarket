@@ -232,99 +232,61 @@ html[data-palette="navy"]:not(.dark) body.bg-white { background-color: #F8FAFC; 
 html[data-palette="navy"]:not(.dark) .from-emerald-500 { --tw-gradient-from: #10B981; --tw-gradient-to: #10B981; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
 html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }
 
-/* === Light Mode Blue-Black Background & Readable Contrast === */
-:root:not(.dark) {
-  background-color: #0B1026;
-  color: #F8FAFC;
-  color-scheme: dark;
-}
-
+/* === Clean High-Contrast Light Mode (Blue-Black Base) === */
+:root:not(.dark),
 :root:not(.dark) body {
-  background-color: #0B1026;
-  color: #F8FAFC;
-}
-
-:root:not(.dark) .bg-white {
-  background-color: #111836 !important;
-  color: #F8FAFC !important;
-}
-
-:root:not(.dark) .text-slate-900,
-:root:not(.dark) .text-gray-900 {
-  color: #F8FAFC !important;
-}
-
-:root:not(.dark) .text-slate-700,
-:root:not(.dark) .text-gray-700 {
-  color: #E2E8F0 !important;
-}
-
-:root:not(.dark) .text-slate-600,
-:root:not(.dark) .text-slate-500,
-:root:not(.dark) .text-gray-600,
-:root:not(.dark) .text-gray-500 {
-  color: #CBD5E1 !important;
-}
-
-/* === Fix Remaining Light Mode Contrast on Blue-Black === */
-:root:not(.dark) button,
-:root:not(.dark) [role="tab"],
-:root:not(.dark) .tab,
-:root:not(.dark) p,
-:root:not(.dark) span,
-:root:not(.dark) h1,
-:root:not(.dark) h2,
-:root:not(.dark) h3,
-:root:not(.dark) h4,
-:root:not(.dark) label {
-  color: inherit;
-}
-
-/* Active gold pill button keeps dark readable text */
-:root:not(.dark) .bg-amber-400,
-:root:not(.dark) .bg-amber-500,
-:root:not(.dark) [class*="bg-[#d9a736]"],
-:root:not(.dark) [class*="bg-[#f59e0b]"] {
-  color: #0B1026 !important;
-}
-
-/* Fix light-tinted card with white text */
-:root:not(.dark) [class*="bg-blue-50"],
-:root:not(.dark) [class*="bg-indigo-50"],
-:root:not(.dark) [class*="bg-violet-50"] {
-  background-color: #162044 !important;
-  color: #F8FAFC !important;
-}
-
-/* === Final Light Mode Contrast Polish (Header, Active Card & Badges) === */
-:root:not(.dark) header,
-:root:not(.dark) nav[aria-label*="top"],
-:root:not(.dark) .sticky.top-0,
-:root:not(.dark) [class*="bg-white/"] {
   background-color: #0B1026 !important;
   color: #F8FAFC !important;
 }
 
-/* Fix light-colored cards/pills that had white text forced on them */
-:root:not(.dark) [class*="bg-blue-50"],
-:root:not(.dark) [class*="bg-emerald-50"],
-:root:not(.dark) [class*="bg-amber-50"],
-:root:not(.dark) [class*="bg-slate-100"],
-:root:not(.dark) [class*="bg-gray-100"] {
-  background-color: #162044 !important;
+/* Top banner & header readability */
+:root:not(.dark) header,
+:root:not(.dark) [role="banner"] {
+  background-color: #111836 !important;
   color: #F8FAFC !important;
 }
 
-/* Ensure badges with light backgrounds keep dark readable text */
-:root:not(.dark) [class*="bg-white"]:not(body):not(html) {
-  background-color: #E2E8F0 !important;
+/* Cards & stat boxes: dark surface with crisp light text */
+:root:not(.dark) [class*="bg-white"],
+:root:not(.dark) [class*="bg-slate-50"],
+:root:not(.dark) [class*="bg-slate-100"],
+:root:not(.dark) [class*="bg-gray-50"],
+:root:not(.dark) [class*="bg-gray-100"],
+:root:not(.dark) [class*="bg-blue-50"],
+:root:not(.dark) [class*="bg-indigo-50"],
+:root:not(.dark) [class*="bg-violet-50"],
+:root:not(.dark) [class*="bg-emerald-50"],
+:root:not(.dark) [class*="bg-amber-50"] {
+  background-color: #131C3B !important;
+  color: #F8FAFC !important;
+}
+
+/* Ensure all text inside those cards is readable light ink */
+:root:not(.dark) [class*="bg-white"] *,
+:root:not(.dark) [class*="bg-blue-50"] *,
+:root:not(.dark) [class*="bg-slate-50"] *,
+:root:not(.dark) [class*="bg-slate-100"] * {
+  color: #F8FAFC !important;
+}
+
+/* Keep gold pills/buttons with dark text for strong contrast */
+:root:not(.dark) .bg-amber-400,
+:root:not(.dark) .bg-amber-500,
+:root:not(.dark) .bg-amber-400 *,
+:root:not(.dark) .bg-amber-500 *,
+:root:not(.dark) [class*="bg-[#d9a736]"],
+:root:not(.dark) [class*="bg-[#d9a736]"] *,
+:root:not(.dark) [class*="bg-[#f59e0b]"],
+:root:not(.dark) [class*="bg-[#f59e0b]"] * {
   color: #0B1026 !important;
 }
 
-/* Keep primary buttons and active purple/gold pills crisp */
+/* Keep purple/violet active buttons with crisp white text */
 :root:not(.dark) .bg-violet-600,
 :root:not(.dark) .bg-purple-600,
+:root:not(.dark) .bg-violet-600 *,
+:root:not(.dark) .bg-purple-600 *,
 :root:not(.dark) [class*="bg-[#7C3AED]"],
-:root:not(.dark) [class*="bg-[#7c3aed]"] {
+:root:not(.dark) [class*="bg-[#7C3AED]"] * {
   color: #FFFFFF !important;
 }
