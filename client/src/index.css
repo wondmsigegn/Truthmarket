@@ -231,3 +231,7 @@ html[data-palette="navy"]:not(.dark) {
 html[data-palette="navy"]:not(.dark) body.bg-white { background-color: #F8FAFC; }
 html[data-palette="navy"]:not(.dark) .from-emerald-500 { --tw-gradient-from: #10B981; --tw-gradient-to: #10B981; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
 html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }
+
+/* tm-palette2: text on emerald surfaces is navy (7:1). Light mode, navy palette only. */
+html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"],
+html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"] * { color: #0F172A; }
