@@ -264,3 +264,62 @@ html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"] * { color: #0F1
 .dark .card {
   box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
 }
+/* Refined UI Polish: Light/Dark Bar Harmony, Crisp Buttons & Readable Hierarchy */
+@layer base {
+  body {
+    line-height: 1.5;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  button:active,
+  [role="button"]:active {
+    transform: scale(0.985);
+  }
+}
+
+/* Light mode bottom bar harmony while keeping dark mode deep and sleek */
+html:not(.dark) .tm-bar {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid #E2E8F0;
+}
+
+.dark .tm-bar {
+  backdrop-filter: blur(12px);
+}
+
+/* Softer card borders and cleaner spacing across market & dashboard */
+.tm-card,
+.tm-tile {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.tm-card:hover {
+  border-color: rgba(124, 58, 237, 0.45);
+}
+/* Market cards & action buttons polish */
+.tm-card,
+[class*="listing-card"] {
+  border-radius: 18px;
+  border-width: 1px;
+  overflow: hidden;
+}
+
+/* Make sure primary action & buy buttons stay high-contrast and crisp */
+button[class*="bg-gradient"],
+a[class*="bg-gradient"],
+[role="button"][class*="bg-gradient"] {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Badges & pills clean spacing */
+span[class*="rounded-full"],
+span[class*="rounded-md"] {
+  letter-spacing: 0.01em;
+}
