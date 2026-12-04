@@ -24,16 +24,28 @@ function Pic({ l }: { l: Listing }) {
   );
 }
 
+interface MyStats {
+  items: { id: string; views: number; favorites: number; status: string }[];
+  totals: { listings: number; views: number; favorites: number; sold: number; earnedETB: number };
+}
+
 /** The seller's own channels, accounts and websites with their status. */
 export default function MyListingsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const L = (en: string, am: string) => (lang === 'am' ? am : en); // tm-analytics-ui
   const [items, setItems] = useState<Listing[] | null>(null);
   const [error, setError] = useState('');
+  const [stats, setStats] = useState<MyStats | null>(null);
 
   useEffect(() => {
     api<ListingPage>('/listings?mine=true&limit=50')
       .then((r) => setItems(r.items))
       .catch((e) => setError(errorMessage(e)));
+  }, []);
+
+  // Own numbers only (the server returns just this seller's listings). If it fails, the page works without them.
+  useEffect(() => {
+    api<MyStats>('/listings/mine/stats').then(setStats).catch(() => setStats(null));
   }, []);
 
   return (
@@ -50,9 +62,28 @@ export default function MyListingsPage() {
           <Link to="/sell" className="mt-4 inline-block rounded-full bg-[var(--gold)] px-6 py-3 text-sm font-extrabold text-[var(--gold-ink)]">{t('Sell a channel')}</Link>
         </div>
       )}
+      {stats && stats.totals.listings > 0 && (
+        <section aria-label={L('Your numbers', 'የእርስዎ ቁጥሮች')} className="mt-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {([
+              [L('Views', 'እይታዎች'), String(stats.totals.views)],
+              [L('Saved by buyers', 'ያስቀመጡ ሰዎች'), String(stats.totals.favorites)],
+              [L('Sold', 'የተሸጡ'), String(stats.totals.sold)],
+              [L('You received', 'የተቀበሉት'), formatETB(stats.totals.earnedETB)],
+            ] as [string, string][]).map(([label, value]) => (
+              <div key={label} className="rounded-2xl border border-slate-200 bg-white p-3 text-center">
+                <p className="text-lg font-extrabold">{value}</p>
+                <p className="text-xs font-semibold text-slate-600">{label}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-slate-500">{L('Views count each visitor once per hour. Your own visits are not counted. You only see a number for saves, never who saved.', 'እይታ ለእያንዳንዱ ጎብኚ በሰዓት አንድ ጊዜ ይቆጠራል። የራስዎ ጉብኝት አይቆጠርም። ስንት ሰው እንዳስቀመጠ ቁጥሩን ብቻ ያያሉ፤ ማን እንደሆነ አይታይም።')}</p>
+        </section>
+      )}
       <ul className="mt-5 space-y-3">
         {(items ?? []).map((l) => {
           const s = STATUS[l.status];
+          const st = stats?.items.find((x) => x.id === l._id);
           return (
             <li key={l._id} className="rounded-2xl border-2 border-[var(--blue)] bg-white p-4">
               <div className="flex items-start gap-3">
@@ -61,6 +92,9 @@ export default function MyListingsPage() {
                   <p className="truncate text-base font-extrabold">{displayHandle(l.platform, l.handle)}</p>
                   <p className="text-sm text-slate-600">{PLATFORM_META[l.platform].label}{l.platform !== 'website' ? ` · ${formatCompact(l.subscribers)}` : ''}</p>
                   <p className="mt-1 text-sm font-bold">{t('You receive')}: {formatETB(l.priceETB)}</p>
+                  {st && l.status !== 'pending' && l.status !== 'rejected' && (
+                    <p className="mt-1 text-xs font-semibold text-slate-600">{L('Views', 'እይታ')}: {st.views} · {L('Saved', 'የተቀመጠ')}: {st.favorites}</p>
+                  )}
                 </div>
                 <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${s.tone}`}>{t(s.label)}</span>
               </div>
