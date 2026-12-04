@@ -11,8 +11,8 @@
 
 /* === TruthMarket Vibrant Light Mode Tokens === */
 :root {
-  --tm-bg-page: #F8FAFC;
-  --tm-bg-surface: #FFFFFF;
+  --tm-bg-page: #0B1026;
+  --tm-bg-surface: #0B1026;
   --tm-border-strong: #CBD5E1;
 
   --tm-text-primary: #0B1026;
@@ -145,14 +145,14 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
 .tm-rule { border-bottom: 2px solid var(--gold-line); }
 
 /* cards on the account, dashboard and inbox pages */
-.tm-card { border: 1px solid var(--tm-line, #CBD5E1); border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 24px -14px rgb(16 24 40 / .3); }
+.tm-card { border: 1px solid var(--tm-line, #CBD5E1); border-radius: 1.5rem; background: #0B1026; box-shadow: 0 10px 24px -14px rgb(16 24 40 / .3); }
 .dark .tm-card { --tm-line: #2A3650; background: linear-gradient(135deg, #151F33, #1A2640); box-shadow: 0 14px 30px -16px rgb(0 0 0 / .8); }
 .tm-tile { border-radius: 1.25rem; border: 1px solid var(--tm-line, #CBD5E1); padding: 1rem; }
 .dark .tm-tile { --tm-line: #2A3650; background: #111B2E; }
 
 /* the raised gold Sell button in the tab bar and the floating quick button */
 .tm-fab { background: linear-gradient(135deg, #F7D46A, #D49A1B); color: #1A1405; box-shadow: 0 10px 26px -6px rgb(232 185 60 / .7); }
-.tm-bar { background: #FFFFFF; }
+.tm-bar { background: #0B1026; }
 .dark .tm-bar { background: linear-gradient(180deg, #111B2E, #0B1426); border-color: #25324B; }
 
 /* ------------------------------------------------------------------
@@ -215,10 +215,10 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
    On:  open the site with ?palette=navy   Off: ?palette=classic   (remembered in this browser)
    Light mode only; the dark theme is not changed. Contrast checked: navy text on emerald 7.0:1, blue on white 5.2:1. */
 :root {
-  --tm-primary: #7C3AED; --tm-primary-contrast: #FFFFFF;
+  --tm-primary: #7C3AED; --tm-primary-contrast: #0B1026;
   --tm-accent: #10B981; --tm-accent-contrast: #7C3AED; --tm-accent-text: #047857;
-  --tm-info: #7C3AED; --tm-info-contrast: #FFFFFF;
-  --tm-bg: #F8FAFC; --tm-surface: #FFFFFF; --tm-border: #CBD5E1;
+  --tm-info: #7C3AED; --tm-info-contrast: #0B1026;
+  --tm-bg: #0B1026; --tm-surface: #0B1026; --tm-border: #CBD5E1;
   --tm-text: #7C3AED; --tm-text-muted: #475569;
   --tm-success: #10B981; --tm-success-bg: #DCFCE7; --tm-success-text: #15803D;
   --tm-pending: #7C3AED; --tm-pending-bg: #EFF6FF; --tm-pending-text: #10B981;

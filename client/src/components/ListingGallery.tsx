@@ -18,7 +18,7 @@ async function shrink(file: File): Promise<string> {
       c.height = Math.max(1, Math.round(img.naturalHeight * k));
       const ctx = c.getContext('2d');
       if (!ctx) throw new Error('unreadable');
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#0B1026';
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
       for (const q of [0.78, 0.65, 0.52, 0.4]) {

@@ -32,7 +32,7 @@ async function shrinkPhoto(file: File): Promise<string> {
     const canvas = ctx.canvas;
     canvas.width = 256;
     canvas.height = 256;
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#0B1026';
     ctx.fillRect(0, 0, 256, 256);
     ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
     return canvas.toDataURL('image/jpeg', 0.82);
@@ -109,7 +109,7 @@ async function shrinkShot(file: File): Promise<string> {
     if (!ctx) throw new Error('unreadable');
     ctx.canvas.width = Math.round(img.naturalWidth * scale);
     ctx.canvas.height = Math.round(img.naturalHeight * scale);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#0B1026';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.drawImage(img, 0, 0, ctx.canvas.width, ctx.canvas.height);
     for (const q of [0.8, 0.65, 0.5, 0.4, 0.3]) {

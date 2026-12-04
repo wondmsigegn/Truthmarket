@@ -29,7 +29,7 @@ function apply(theme: Theme, animate: boolean) {
   }
   root.classList.toggle('dark', theme === 'dark');
   root.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#050505' : '#ffffff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#050505' : '#0B1026');
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
