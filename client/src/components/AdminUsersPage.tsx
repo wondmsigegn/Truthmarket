@@ -101,7 +101,7 @@ export default function AdminUsersPage() {
 
       <div className="mt-4 grid grid-cols-3 gap-3">
         <Tile label={t('Total users')} value={data?.summary.total ?? 0} dot="#4F8DFF" />
-        <Tile label={t('ID verified')} value={data?.summary.verified ?? 0} dot="#10B981" />
+        <Tile label={t('ID verified')} value={data?.summary.verified ?? 0} dot="#059669" />
         <Tile label={t('Suspended')} value={data?.summary.suspended ?? 0} dot="#EF4444" />
       </div>
 

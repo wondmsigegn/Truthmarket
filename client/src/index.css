@@ -1,3 +1,19 @@
+
+/* === TruthMarket Vibrant Light Mode Tokens === */
+:root {
+  --tm-bg-page: #F8FAFC;
+  --tm-bg-surface: #FFFFFF;
+  --tm-border-strong: #CBD5E1;
+
+  --tm-text-primary: #090D16;
+  --tm-text-secondary: #475569;
+
+  --tm-electric-blue: #1D4ED8;
+  --tm-vivid-emerald: #059669;
+  --tm-rich-gold: #D97706;
+  --tm-vivid-violet: #7C3AED;
+}
+
 @import "tailwindcss";
 
 /* `dark:` utilities follow the .dark class on <html> (set by ThemeProvider), not the OS setting. */
@@ -49,9 +65,9 @@ html {
 .dark .bg-amber-50 { background-color: #3d2e0a; }
 
 /* the black "ink" buttons and badges become light chips in dark mode */
-.dark .bg-slate-900, .dark .hover\:bg-slate-900:hover { background-color: #e2e8f0; color: #0f172a; }
-.dark .bg-slate-900.text-white, .dark .hover\:bg-slate-900:hover.hover\:text-white, .dark .hover\:text-white:hover { color: #0f172a; }
-.dark .hover\:bg-slate-700:hover { background-color: #f8fafc; }
+.dark .bg-slate-900, .dark .hover\:bg-slate-900:hover { background-color: #CBD5E1; color: #1D4ED8; }
+.dark .bg-slate-900.text-white, .dark .hover\:bg-slate-900:hover.hover\:text-white, .dark .hover\:text-white:hover { color: #1D4ED8; }
+.dark .hover\:bg-slate-700:hover { background-color: #F8FAFC; }
 
 /* text */
 .dark .text-slate-900 { color: #f1f5f9; }
@@ -76,7 +92,7 @@ html {
 
 /* form fields */
 .dark input, .dark select, .dark textarea { color-scheme: dark; }
-.dark input::placeholder, .dark textarea::placeholder { color: #64748b; }
+.dark input::placeholder, .dark textarea::placeholder { color: #475569; }
 .dark .accent-blue-600 { accent-color: #4f7dff; }
 
 /* Cross-fade for the whole page, only while the user flips the switch (ThemeProvider adds .theme-switching for
@@ -119,9 +135,9 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
 .tm-rule { border-bottom: 2px solid var(--gold-line); }
 
 /* cards on the account, dashboard and inbox pages */
-.tm-card { border: 1px solid var(--tm-line, #E2E8F0); border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 24px -14px rgb(16 24 40 / .3); }
+.tm-card { border: 1px solid var(--tm-line, #CBD5E1); border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 24px -14px rgb(16 24 40 / .3); }
 .dark .tm-card { --tm-line: #2A3650; background: linear-gradient(135deg, #151F33, #1A2640); box-shadow: 0 14px 30px -16px rgb(0 0 0 / .8); }
-.tm-tile { border-radius: 1.25rem; border: 1px solid var(--tm-line, #E2E8F0); padding: 1rem; }
+.tm-tile { border-radius: 1.25rem; border: 1px solid var(--tm-line, #CBD5E1); padding: 1rem; }
 .dark .tm-tile { --tm-line: #2A3650; background: #111B2E; }
 
 /* the raised gold Sell button in the tab bar and the floating quick button */
@@ -189,19 +205,19 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
    On:  open the site with ?palette=navy   Off: ?palette=classic   (remembered in this browser)
    Light mode only; the dark theme is not changed. Contrast checked: navy text on emerald 7.0:1, blue on white 5.2:1. */
 :root {
-  --tm-primary: #0F172A; --tm-primary-contrast: #FFFFFF;
-  --tm-accent: #10B981; --tm-accent-contrast: #0F172A; --tm-accent-text: #047857;
-  --tm-info: #2563EB; --tm-info-contrast: #FFFFFF;
-  --tm-bg: #F8FAFC; --tm-surface: #FFFFFF; --tm-border: #E2E8F0;
-  --tm-text: #0F172A; --tm-text-muted: #64748B;
-  --tm-success: #16A34A; --tm-success-bg: #DCFCE7; --tm-success-text: #15803D;
+  --tm-primary: #1D4ED8; --tm-primary-contrast: #FFFFFF;
+  --tm-accent: #059669; --tm-accent-contrast: #1D4ED8; --tm-accent-text: #047857;
+  --tm-info: #1D4ED8; --tm-info-contrast: #FFFFFF;
+  --tm-bg: #F8FAFC; --tm-surface: #FFFFFF; --tm-border: #CBD5E1;
+  --tm-text: #1D4ED8; --tm-text-muted: #475569;
+  --tm-success: #059669; --tm-success-bg: #DCFCE7; --tm-success-text: #15803D;
   --tm-pending: #D97706; --tm-pending-bg: #FEF3C7; --tm-pending-text: #B45309;
   --tm-danger: #DC2626; --tm-danger-bg: #FEE2E2; --tm-danger-text: #B91C1C;
 }
 html[data-palette="navy"]:not(.dark) {
-  --gold: #10B981; --gold-ink: #0F172A; --gold-text: #047857; --gold-soft: #DCFCE7; --gold-line: #10B981;
-  --blue: #2563EB; --blue-soft: #DBEAFE; --blue-text: #2563EB;
+  --gold: #059669; --gold-ink: #1D4ED8; --gold-text: #047857; --gold-soft: #DCFCE7; --gold-line: #059669;
+  --blue: #1D4ED8; --blue-soft: #DBEAFE; --blue-text: #1D4ED8;
 }
 html[data-palette="navy"]:not(.dark) body.bg-white { background-color: #F8FAFC; }
-html[data-palette="navy"]:not(.dark) .from-emerald-500 { --tw-gradient-from: #34D399; --tw-gradient-to: #10B981; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }
+html[data-palette="navy"]:not(.dark) .from-emerald-500 { --tw-gradient-from: #10B981; --tw-gradient-to: #059669; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #059669; }
