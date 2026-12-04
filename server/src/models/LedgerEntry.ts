@@ -5,8 +5,8 @@ import { Schema, model } from 'mongoose';
  *
  *   listing_price        original listing price (memo, moves no money)
  *   payment_received     buyer payment: price + buyer fee, verified with the payment provider
- *   buyer_fee            the 5% added on top of the price (revenue, held until the sale completes)
- *   platform_commission  the 10% SELLER COMMISSION taken from the seller's proceeds (revenue, held until the sale completes)
+ *   buyer_fee            the buyer fee added on top of the price (rate set in Admin Settings) (revenue, held until the sale completes)
+ *   platform_commission  the SELLER COMMISSION (rate set in Admin Settings) taken from the seller's proceeds (revenue, held until the sale completes)
  *   seller_escrow        seller net proceeds (price - commission), locked during the inspection window
  *   seller_release       seller net proceeds released to the seller's payable balance
  *   trustmedia_revenue   commission + fee, recognised ONLY when the sale completes

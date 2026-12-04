@@ -20,7 +20,7 @@ export async function sellerEarnings(userId: string) {
   ]);
 
   const sales = orders.map((o) => {
-    // The 10% (or whatever it was on that day) comes from the rate copied onto the order, not from today's setting.
+    // The seller commission (whatever it was on that day) comes from the rate copied onto the order, not from today's setting.
     const b = computeBreakdown(o.priceETB, o.commissionRate, 0);
     const l = o.listing as unknown as { title?: string; handle?: string; domain?: string; platform?: string } | null;
     return {

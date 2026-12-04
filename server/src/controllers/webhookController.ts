@@ -19,7 +19,7 @@ interface ChapaEvent {
  *
  *  1. Reject anything whose HMAC-SHA256 signature does not match (401).
  *  2. On charge.success, settle the order. settlePayment asks Chapa's verify API to confirm the payment and the
- *     amount, then atomically moves PENDING_PAYMENT -> FUNDS_HELD_IN_ESCROW and posts the 10% / 90% ledger split.
+ *     amount, then atomically moves PENDING_PAYMENT -> FUNDS_HELD_IN_ESCROW and posts the commission / seller-share ledger split.
  *     No admin approval is involved.
  *  3. Answer 200 for everything we understood (including duplicates and unknown orders) so Chapa stops retrying;
  *     answer 500 only when Chapa could not be reached, so Chapa retries the delivery later.
