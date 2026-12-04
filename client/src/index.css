@@ -235,3 +235,32 @@ html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }
 /* tm-palette2: text on emerald surfaces is navy (7:1). Light mode, navy palette only. */
 html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"],
 html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"] * { color: #0F172A; }
+/* Sleek Typography & Modern Card Polish */
+@layer base {
+  html {
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: 'Inter', 'Figtree', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+}
+
+.tabular-nums,
+[class*="balance"],
+[class*="price"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-card,
+.card {
+  border-radius: 16px;
+}
+
+.dark .tm-card,
+.dark .card {
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+}
