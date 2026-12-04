@@ -8,6 +8,7 @@ import { I18nProvider } from './i18n/I18nContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ThemeProvider } from './theme/ThemeContext';
 import './index.css';
+import './palette'; // tm-palette
 
 // Installable app + offline page. Production only (in development a service worker would hide your code changes).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
