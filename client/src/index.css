@@ -10,7 +10,7 @@
 
   --tm-electric-blue: #1D4ED8;
   --tm-vivid-emerald: #059669;
-  --tm-rich-gold: #D97706;
+  --tm-rich-gold: #1D4ED8;
   --tm-vivid-violet: #7C3AED;
 }
 
@@ -107,7 +107,7 @@ html.theme-switching *::after {
 }
 
 /* the amber notice and badge colours in dark mode (price badge "Fair", KYC gate) */
-.dark .border-amber-500 { border-color: #b45309; }
+.dark .border-amber-500 { border-color: #059669; }
 
 /* a long Amharic word must never push a card or button wider than the screen */
 html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
@@ -211,7 +211,7 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
   --tm-bg: #F8FAFC; --tm-surface: #FFFFFF; --tm-border: #CBD5E1;
   --tm-text: #1D4ED8; --tm-text-muted: #475569;
   --tm-success: #059669; --tm-success-bg: #DCFCE7; --tm-success-text: #15803D;
-  --tm-pending: #D97706; --tm-pending-bg: #FEF3C7; --tm-pending-text: #B45309;
+  --tm-pending: #1D4ED8; --tm-pending-bg: #EFF6FF; --tm-pending-text: #059669;
   --tm-danger: #DC2626; --tm-danger-bg: #FEE2E2; --tm-danger-text: #B91C1C;
 }
 html[data-palette="navy"]:not(.dark) {
