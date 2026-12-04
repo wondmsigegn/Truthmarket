@@ -290,3 +290,57 @@ html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }
 :root:not(.dark) [class*="bg-[#7C3AED]"] * {
   color: #FFFFFF !important;
 }
+
+/* === Fix Circled Light Mode Spots (Top Banner, ACTIVE Card & SALES VOLUME Card) === */
+:root:not(.dark) [class*="bg-amber-100"],
+:root:not(.dark) [class*="bg-yellow-100"],
+:root:not(.dark) [class*="bg-amber-50"],
+:root:not(.dark) [class*="bg-yellow-50"] {
+  background-color: #1A2242 !important;
+  color: #FDE68A !important;
+}
+
+:root:not(.dark) [class*="bg-amber-100"] *,
+:root:not(.dark) [class*="bg-yellow-100"] *,
+:root:not(.dark) [class*="bg-amber-50"] *,
+:root:not(.dark) [class*="bg-yellow-50"] * {
+  color: #FDE68A !important;
+}
+
+/* Force light-tinted cards (ACTIVE & SALES VOLUME) to dark Blue-Navy with crisp white text */
+:root:not(.dark) [class*="bg-blue-100"],
+:root:not(.dark) [class*="bg-sky-50"],
+:root:not(.dark) [class*="bg-sky-100"],
+:root:not(.dark) [class*="bg-indigo-100"],
+:root:not(.dark) [class*="bg-emerald-100"] {
+  background-color: #141E42 !important;
+  color: #F8FAFC !important;
+}
+
+:root:not(.dark) [class*="bg-blue-100"] *,
+:root:not(.dark) [class*="bg-sky-50"] *,
+:root:not(.dark) [class*="bg-sky-100"] *,
+:root:not(.dark) [class*="bg-indigo-100"] *,
+:root:not(.dark) [class*="bg-emerald-100"] * {
+  color: #F8FAFC !important;
+}
+
+/* Top header & brand title readability in light mode */
+:root:not(.dark) header,
+:root:not(.dark) header *,
+:root:not(.dark) nav,
+:root:not(.dark) nav * {
+  color: #F8FAFC !important;
+}
+
+/* Re-apply readable dark ink on bright gold/amber active pills */
+:root:not(.dark) .bg-amber-400,
+:root:not(.dark) .bg-amber-500,
+:root:not(.dark) .bg-amber-400 *,
+:root:not(.dark) .bg-amber-500 *,
+:root:not(.dark) [class*="bg-[#d9a736]"],
+:root:not(.dark) [class*="bg-[#d9a736]"] *,
+:root:not(.dark) [class*="bg-[#f59e0b]"],
+:root:not(.dark) [class*="bg-[#f59e0b]"] * {
+  color: #0B1026 !important;
+}
