@@ -91,6 +91,8 @@ const listingSchema = new Schema(
     /** Set by an admin only. Featured active listings are shown first in the marketplace with a gold badge. */
     featured: { type: Boolean, default: false },
     featuredAt: Date,
+    /** tm-analytics: how many times visitors opened this listing. Never sent with the listing; only the owner sees it via /listings/mine/stats. */
+    views: { type: Number, default: 0, min: 0, select: false },
   },
   { timestamps: true },
 );

@@ -267,6 +267,60 @@ export const getStats = asyncHandler(async (_req: Request, res: Response) => {
   res.json({ stats });
 });
 
+/* tm-analytics: simple view counter. Owner, admins and bots are not counted; one count per visitor per listing per hour (kept in memory, resets on restart). */
+const recentViews = new Map<string, number>();
+function countView(req: Request, id: string, sellerId: string, status: string): void {
+  try {
+    if (status !== 'active') return;
+    if (req.user && (req.user.role === 'admin' || req.user.id === sellerId)) return;
+    if (/bot|crawl|spider|preview|facebookexternalhit/i.test(String(req.headers['user-agent'] ?? ''))) return;
+    const now = Date.now();
+    const key = `${req.ip}|${id}`;
+    const last = recentViews.get(key);
+    if (last && now - last < 3_600_000) return;
+    if (recentViews.size > 5000) recentViews.clear();
+    recentViews.set(key, now);
+    void Promise.resolve(Listing.updateOne({ _id: id }, { $inc: { views: 1 } })).catch(() => undefined);
+  } catch { /* counting must never break the page */ }
+}
+
+/** GET /api/listings/mine/stats - the signed-in seller's OWN numbers: views, saves (a count only, never who), status and earnings. */
+export const getMyStats = asyncHandler(async (req: Request, res: Response) => {
+  const rows = await Listing.find({ seller: req.user!.id })
+    .select('+views title platform handle status sellerNetETB createdAt soldAt')
+    .sort({ createdAt: -1 }).limit(200).lean();
+  const ids = rows.map((l) => l._id);
+  const favRows = ids.length
+    ? await User.aggregate<{ _id: unknown; n: number }>([
+        { $match: { favorites: { $in: ids } } },
+        { $unwind: '$favorites' },
+        { $match: { favorites: { $in: ids } } },
+        { $group: { _id: '$favorites', n: { $sum: 1 } } },
+      ])
+    : [];
+  const favs = new Map(favRows.map((f) => [String(f._id), f.n]));
+  const items = rows.map((l) => ({
+    id: String(l._id), title: l.title, platform: l.platform, handle: l.handle, status: l.status,
+    views: (l as unknown as { views?: number }).views ?? 0,
+    favorites: favs.get(String(l._id)) ?? 0,
+    receiveETB: l.sellerNetETB ?? 0,
+    createdAt: l.createdAt, soldAt: l.soldAt ?? null,
+  }));
+  const byStatus: Record<string, number> = Object.fromEntries(STATUSES.map((s) => [s, 0]));
+  for (const i of items) byStatus[i.status] = (byStatus[i.status] ?? 0) + 1;
+  res.json({
+    items,
+    totals: {
+      listings: items.length,
+      views: items.reduce((a, i) => a + i.views, 0),
+      favorites: items.reduce((a, i) => a + i.favorites, 0),
+      sold: byStatus.sold ?? 0,
+      earnedETB: items.filter((i) => i.status === 'sold').reduce((a, i) => a + i.receiveETB, 0),
+      byStatus,
+    },
+  });
+});
+
 export const getListing = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   if (!isValidObjectId(id)) throw new ApiError(400, 'Invalid listing id');
@@ -275,6 +329,7 @@ export const getListing = asyncHandler(async (req: Request, res: Response) => {
   const sellerId = String((listing.seller as unknown as { _id: unknown })._id);
   const canSee = listing.status === 'active' || req.user?.role === 'admin' || req.user?.id === sellerId;
   if (!canSee) throw new ApiError(404, 'Listing not found');
+  countView(req, id, sellerId, String(listing.status)); // tm-analytics
   res.json({ listing: shapeListingPrice(hideProof(withRating(listing), req.user?.role === 'admin'), await getRates(), req.user) });
 });
 
