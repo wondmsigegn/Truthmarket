@@ -69,7 +69,7 @@ function matchField(val, cond) {
   if (!isOpObject(cond)) return eq(val, cond);
   return Object.entries(cond).every(([op, arg]) => {
     switch (op) {
-      case '$in': return arg.some((x) => (x instanceof RegExp ? typeof val === 'string' && x.test(val) : eq(val, x)));
+      case '$in': return arg.some((x) => (x instanceof RegExp ? typeof val === 'string' && x.test(val) : Array.isArray(val) ? val.some((v) => eq(v, x)) : eq(val, x))); // tm-analytics: array fields match element-wise like MongoDB
       case '$nin': return !arg.some((x) => eq(val, x));
       case '$ne': return !eq(val, arg);
       case '$gt': return val !== undefined && val !== null && cmp(val, arg) > 0;
@@ -107,6 +107,8 @@ function maybeFail(modelName, method) {
 class Schema {
   constructor(def, opts) { this.def = def || {}; this.opts = opts || {}; this.indexes = []; }
   index(spec, options) { this.indexes.push({ spec, options: options || {} }); return this; }
+  pre() { return this; } // tm-fakehooks: hooks are not run in tests (Notification's hooks do nothing when NODE_ENV=test)
+  post() { return this; }
 }
 Schema.Types = { ObjectId: 'ObjectId', Mixed: 'Mixed' };
 
@@ -305,6 +307,10 @@ function aggregate(list, pipeline) {
   for (const stage of pipeline) {
     const [op, arg] = Object.entries(stage)[0];
     if (op === '$match') cur = cur.filter((d) => matches(d, arg));
+    else if (op === '$unwind') { // tm-analytics
+      const field = String(typeof arg === 'string' ? arg : arg.path).replace(/^\$/, '');
+      cur = cur.flatMap((d) => { const a = getPath(d, field); return Array.isArray(a) ? a.map((v) => { const c = clone(d); setPath(c, field, v); return c; }) : []; });
+    }
     else if (op === '$sort') cur = sortDocs(cur, arg);
     else if (op === '$limit') cur = cur.slice(0, arg);
     else if (op === '$group') {
