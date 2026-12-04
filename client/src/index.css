@@ -265,3 +265,33 @@ html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }
 :root:not(.dark) .text-gray-500 {
   color: #CBD5E1 !important;
 }
+
+/* === Fix Remaining Light Mode Contrast on Blue-Black === */
+:root:not(.dark) button,
+:root:not(.dark) [role="tab"],
+:root:not(.dark) .tab,
+:root:not(.dark) p,
+:root:not(.dark) span,
+:root:not(.dark) h1,
+:root:not(.dark) h2,
+:root:not(.dark) h3,
+:root:not(.dark) h4,
+:root:not(.dark) label {
+  color: inherit;
+}
+
+/* Active gold pill button keeps dark readable text */
+:root:not(.dark) .bg-amber-400,
+:root:not(.dark) .bg-amber-500,
+:root:not(.dark) [class*="bg-[#d9a736]"],
+:root:not(.dark) [class*="bg-[#f59e0b]"] {
+  color: #0B1026 !important;
+}
+
+/* Fix light-tinted card with white text */
+:root:not(.dark) [class*="bg-blue-50"],
+:root:not(.dark) [class*="bg-indigo-50"],
+:root:not(.dark) [class*="bg-violet-50"] {
+  background-color: #162044 !important;
+  color: #F8FAFC !important;
+}
