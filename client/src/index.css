@@ -295,3 +295,36 @@ html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }
   background-color: #162044 !important;
   color: #F8FAFC !important;
 }
+
+/* === Final Light Mode Contrast Polish (Header, Active Card & Badges) === */
+:root:not(.dark) header,
+:root:not(.dark) nav[aria-label*="top"],
+:root:not(.dark) .sticky.top-0,
+:root:not(.dark) [class*="bg-white/"] {
+  background-color: #0B1026 !important;
+  color: #F8FAFC !important;
+}
+
+/* Fix light-colored cards/pills that had white text forced on them */
+:root:not(.dark) [class*="bg-blue-50"],
+:root:not(.dark) [class*="bg-emerald-50"],
+:root:not(.dark) [class*="bg-amber-50"],
+:root:not(.dark) [class*="bg-slate-100"],
+:root:not(.dark) [class*="bg-gray-100"] {
+  background-color: #162044 !important;
+  color: #F8FAFC !important;
+}
+
+/* Ensure badges with light backgrounds keep dark readable text */
+:root:not(.dark) [class*="bg-white"]:not(body):not(html) {
+  background-color: #E2E8F0 !important;
+  color: #0B1026 !important;
+}
+
+/* Keep primary buttons and active purple/gold pills crisp */
+:root:not(.dark) .bg-violet-600,
+:root:not(.dark) .bg-purple-600,
+:root:not(.dark) [class*="bg-[#7C3AED]"],
+:root:not(.dark) [class*="bg-[#7c3aed]"] {
+  color: #FFFFFF !important;
+}
