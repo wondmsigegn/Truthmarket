@@ -84,7 +84,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
   return (
     <>
     {/* tm-phone-card: phones show a tighter card (about 2-3 per screen) */}
-    <article className="tm-phone-card relative flex overflow-hidden rounded-2xl border-[1.5px] border-slate-900 bg-white shadow-[2px_2px_0_0_#1D4ED8] dark:shadow-[2px_2px_0_0_#2f6bff] sm:hidden">
+    <article className="tm-phone-card relative flex overflow-hidden rounded-2xl border-[1.5px] border-slate-900 bg-white shadow-[2px_2px_0_0_#7C3AED] dark:shadow-[2px_2px_0_0_#2f6bff] sm:hidden">
       <div style={{ background: theme.strip }} className="flex w-8 shrink-0 flex-col items-center gap-2 py-2.5 text-white">
         <PlatformIcon platform={listing.platform} mono className="h-3.5 w-3.5" />
         <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] [rotate:180deg] [writing-mode:vertical-rl]">{label}</span>
@@ -174,7 +174,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
       </div>
     </article>
 
-    <article className="relative hidden overflow-hidden rounded-2xl border-[1.5px] border-slate-900 bg-white shadow-[3px_3px_0_0_#1D4ED8] transition hover:-translate-y-0.5 dark:shadow-[3px_3px_0_0_#2f6bff] sm:flex">
+    <article className="relative hidden overflow-hidden rounded-2xl border-[1.5px] border-slate-900 bg-white shadow-[3px_3px_0_0_#7C3AED] transition hover:-translate-y-0.5 dark:shadow-[3px_3px_0_0_#2f6bff] sm:flex">
       {/* Left accent strip: icon on top, platform name reading upwards */}
       <div style={{ background: theme.strip }} className="flex w-9 shrink-0 flex-col items-center gap-3 py-3 text-white sm:w-10">
         <PlatformIcon platform={listing.platform} mono className="h-4 w-4" />

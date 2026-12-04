@@ -103,7 +103,7 @@ function Gauge({ percent, label }: { percent: number; label: string }) {
     <div className="relative mx-auto h-36 w-36" role="img" aria-label={`${percent}% ${label}`}>
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="9" />
-        <circle cx="50" cy="50" r={r} fill="none" stroke="#059669" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(percent / 100) * c} ${c}`} />
+        <circle cx="50" cy="50" r={r} fill="none" stroke="#10B981" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(percent / 100) * c} ${c}`} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>

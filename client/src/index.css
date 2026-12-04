@@ -1,16 +1,26 @@
 
+/* === Cosmic Mix Palette (From Uploaded Images) === */
+:root {
+  --cosmic-violet: #7C3AED;
+  --cosmic-cyan: #06B6D4;
+  --cosmic-gold: #F59E0B;
+  --cosmic-emerald: #10B981;
+  --cosmic-nebula: #0B1026;
+}
+
+
 /* === TruthMarket Vibrant Light Mode Tokens === */
 :root {
   --tm-bg-page: #F8FAFC;
   --tm-bg-surface: #FFFFFF;
   --tm-border-strong: #CBD5E1;
 
-  --tm-text-primary: #090D16;
+  --tm-text-primary: #0B1026;
   --tm-text-secondary: #475569;
 
-  --tm-electric-blue: #1D4ED8;
-  --tm-vivid-emerald: #059669;
-  --tm-rich-gold: #1D4ED8;
+  --tm-electric-blue: #7C3AED;
+  --tm-vivid-emerald: #10B981;
+  --tm-rich-gold: #7C3AED;
   --tm-vivid-violet: #7C3AED;
 }
 
@@ -65,8 +75,8 @@ html {
 .dark .bg-amber-50 { background-color: #3d2e0a; }
 
 /* the black "ink" buttons and badges become light chips in dark mode */
-.dark .bg-slate-900, .dark .hover\:bg-slate-900:hover { background-color: #CBD5E1; color: #1D4ED8; }
-.dark .bg-slate-900.text-white, .dark .hover\:bg-slate-900:hover.hover\:text-white, .dark .hover\:text-white:hover { color: #1D4ED8; }
+.dark .bg-slate-900, .dark .hover\:bg-slate-900:hover { background-color: #CBD5E1; color: #7C3AED; }
+.dark .bg-slate-900.text-white, .dark .hover\:bg-slate-900:hover.hover\:text-white, .dark .hover\:text-white:hover { color: #7C3AED; }
 .dark .hover\:bg-slate-700:hover { background-color: #F8FAFC; }
 
 /* text */
@@ -107,7 +117,7 @@ html.theme-switching *::after {
 }
 
 /* the amber notice and badge colours in dark mode (price badge "Fair", KYC gate) */
-.dark .border-amber-500 { border-color: #059669; }
+.dark .border-amber-500 { border-color: #10B981; }
 
 /* a long Amharic word must never push a card or button wider than the screen */
 html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
@@ -150,7 +160,7 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
    secondary colour (links, selected chips, info boxes, focus); gold stays the main action colour
    (buttons, logo, Sell button). Later rules win over the navy values above.
    ------------------------------------------------------------------ */
-:root { --blue: #1D4ED8; --blue-soft: #DBEAFE; --blue-text: #1D4ED8; }
+:root { --blue: #7C3AED; --blue-soft: #DBEAFE; --blue-text: #7C3AED; }
 .dark { --blue: #4F8DFF; --blue-soft: rgb(79 141 255 / 0.16); --blue-text: #7DB0FF; }
 
 .dark .bg-white { background-color: #111113; }
@@ -205,19 +215,19 @@ html[lang='am'] body { overflow-wrap: anywhere; word-break: normal; }
    On:  open the site with ?palette=navy   Off: ?palette=classic   (remembered in this browser)
    Light mode only; the dark theme is not changed. Contrast checked: navy text on emerald 7.0:1, blue on white 5.2:1. */
 :root {
-  --tm-primary: #1D4ED8; --tm-primary-contrast: #FFFFFF;
-  --tm-accent: #059669; --tm-accent-contrast: #1D4ED8; --tm-accent-text: #047857;
-  --tm-info: #1D4ED8; --tm-info-contrast: #FFFFFF;
+  --tm-primary: #7C3AED; --tm-primary-contrast: #FFFFFF;
+  --tm-accent: #10B981; --tm-accent-contrast: #7C3AED; --tm-accent-text: #047857;
+  --tm-info: #7C3AED; --tm-info-contrast: #FFFFFF;
   --tm-bg: #F8FAFC; --tm-surface: #FFFFFF; --tm-border: #CBD5E1;
-  --tm-text: #1D4ED8; --tm-text-muted: #475569;
-  --tm-success: #059669; --tm-success-bg: #DCFCE7; --tm-success-text: #15803D;
-  --tm-pending: #1D4ED8; --tm-pending-bg: #EFF6FF; --tm-pending-text: #059669;
+  --tm-text: #7C3AED; --tm-text-muted: #475569;
+  --tm-success: #10B981; --tm-success-bg: #DCFCE7; --tm-success-text: #15803D;
+  --tm-pending: #7C3AED; --tm-pending-bg: #EFF6FF; --tm-pending-text: #10B981;
   --tm-danger: #DC2626; --tm-danger-bg: #FEE2E2; --tm-danger-text: #B91C1C;
 }
 html[data-palette="navy"]:not(.dark) {
-  --gold: #059669; --gold-ink: #1D4ED8; --gold-text: #047857; --gold-soft: #DCFCE7; --gold-line: #059669;
-  --blue: #1D4ED8; --blue-soft: #DBEAFE; --blue-text: #1D4ED8;
+  --gold: #10B981; --gold-ink: #7C3AED; --gold-text: #047857; --gold-soft: #DCFCE7; --gold-line: #10B981;
+  --blue: #7C3AED; --blue-soft: #DBEAFE; --blue-text: #7C3AED;
 }
 html[data-palette="navy"]:not(.dark) body.bg-white { background-color: #F8FAFC; }
-html[data-palette="navy"]:not(.dark) .from-emerald-500 { --tw-gradient-from: #10B981; --tw-gradient-to: #059669; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #059669; }
+html[data-palette="navy"]:not(.dark) .from-emerald-500 { --tw-gradient-from: #10B981; --tw-gradient-to: #10B981; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }

@@ -14,7 +14,7 @@ interface Analytics { granularity?: 'day' | 'month'; months: Month[]; listingSta
 // One fixed colour per meaning. Text never wears these colours; a dot or a line carries them.
 const BLUE = '#4F8DFF';
 const GOLD = '#C28A12';
-const GREEN = '#059669';
+const GREEN = '#10B981';
 const RED = '#EF4444';
 const VIOLET = '#8B5CF6';
 const PINK = '#EC4899';

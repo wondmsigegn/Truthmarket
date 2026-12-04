@@ -189,7 +189,7 @@ export default function AdminDashboard() {
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => {
           const on = tab === tb.id;
-          const dot = ({ pending: '#C28A12', active: '#059669', escrow: '#4F8DFF', sold: '#8B5CF6', rejected: '#EF4444' } as Record<string, string>)[tb.id] ?? '#4F8DFF';
+          const dot = ({ pending: '#C28A12', active: '#10B981', escrow: '#4F8DFF', sold: '#8B5CF6', rejected: '#EF4444' } as Record<string, string>)[tb.id] ?? '#4F8DFF';
           return (
             <button
               key={tb.id}
