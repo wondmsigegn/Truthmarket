@@ -220,3 +220,11 @@ html[data-palette="navy"].dark [class*="bg-[var(--gold)]"],
 html[data-palette="navy"].dark [class*="bg-[var(--gold)]"] * { color: #FFFFFF; }
 html[data-palette="navy"]:not(.dark) body.bg-white { background-color: #EEF2F8; }
 html[data-palette="navy"]:not(.dark) { --tm-bg: #EEF2F8; }
+
+/* tm-fab-dim: navy palette - green "+" button in light mode, blue in dark mode; a slightly deeper, calmer light background.
+   #0F172A on #E4EAF3 is about 14:1; muted grey text darkened to #526076 (about 5:1 on the page background). */
+html[data-palette="navy"]:not(.dark) .tm-fab { background: linear-gradient(135deg, #34D399, #10B981); color: #0F172A; box-shadow: 0 10px 26px -6px rgb(16 185 129 / .6); }
+html[data-palette="navy"].dark .tm-fab { background: linear-gradient(135deg, #3B82F6, #2563EB); color: #FFFFFF; box-shadow: 0 10px 26px -6px rgb(37 99 235 / .6); }
+html[data-palette="navy"]:not(.dark) body.bg-white { background-color: #E4EAF3; }
+html[data-palette="navy"]:not(.dark) { --tm-bg: #E4EAF3; }
+html[data-palette="navy"]:not(.dark) .text-slate-500 { color: #526076; }
