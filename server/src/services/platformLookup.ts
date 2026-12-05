@@ -368,6 +368,8 @@ export async function fetchSocialProfile(platform: 'instagram' | 'facebook', han
     if (res.status !== 200) return { kind: 'error' };
     const html = (await res.text()).slice(0, 1_500_000);
     const page = platform === 'instagram' ? parseInstagramPage(html) : parseFacebookPage(html);
+    if (page && !page.avatarUrl) avatarLog(platform + ': page was read but has no usable picture (tag missing, host not allowed or address too long)');
+    if (!page) avatarLog(platform + ': page answered 200 but no follower text was found (' + html.length + ' chars)');
     return page ? { kind: 'ok', ...page } : { kind: 'error' };
   } catch {
     return { kind: 'error' };
@@ -381,23 +383,31 @@ function jsonPicture(html: string): string | undefined {
 }
 
 const AVATAR_DOWNLOAD_HOSTS = [...IG_AVATAR_HOSTS, ...TT_AVATAR_HOSTS];
-const MAX_AVATAR_DOWNLOAD = 300_000;
+
+/** tm-igdiag: one short line in the server log saying why a picture was not taken (never the address itself). */
+function avatarLog(reason: string): void {
+  // eslint-disable-next-line no-console
+  console.warn('[avatar] ' + reason);
+}
+const MAX_AVATAR_DOWNLOAD = 800_000; // tm-igdiag: was 300 KB, some profile pictures are bigger
 
 /** Downloads a profile picture the page pointed to and returns it as a data URL (the app shrinks it and stores its own copy). Only https pictures on known picture hosts, never redirected, small. */
 export async function downloadAvatar(src: string | undefined): Promise<string | undefined> {
-  if (!src || process.env.NODE_ENV === 'test') return undefined;
+  if (process.env.NODE_ENV === 'test') return undefined;
+  if (!src) { avatarLog('no picture address was found on the page'); return undefined; }
   try {
     const u = new URL(src);
-    if (u.protocol !== 'https:') return undefined;
-    if (!AVATAR_DOWNLOAD_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))) return undefined;
+    if (u.protocol !== 'https:') { avatarLog('picture is not https'); return undefined; }
+    if (!AVATAR_DOWNLOAD_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))) { avatarLog('picture host not allowed: ' + u.hostname.split('.').slice(-2).join('.')); return undefined; }
     const res = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(6000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; TruthMarketBot/1.0)', accept: 'image/*' } });
-    if (res.status !== 200) return undefined;
+    if (res.status !== 200) { avatarLog('picture download answered HTTP ' + res.status); return undefined; }
     const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) return undefined;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) { avatarLog('picture type not accepted: ' + type.slice(0, 30)); return undefined; }
     const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length < 200 || buf.length > MAX_AVATAR_DOWNLOAD) return undefined;
+    if (buf.length < 200 || buf.length > MAX_AVATAR_DOWNLOAD) { avatarLog('picture size not accepted: ' + buf.length + ' bytes'); return undefined; }
     return `data:${type};base64,${buf.toString('base64')}`;
-  } catch {
+  } catch (e) {
+    avatarLog('picture download failed: ' + (e instanceof Error ? e.name : 'error'));
     return undefined;
   }
 }

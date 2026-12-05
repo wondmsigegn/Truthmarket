@@ -238,7 +238,7 @@ export default function SellListingPage() {
         platform: r.platform,
         transferMethods: s.platform === r.platform ? s.transferMethods : [],
         handle: r.handle,
-        title: s.title || r.title || '',
+        title: r.title ? String(r.title) : s.title,
         subscribers: r.subscribers !== undefined ? String(r.subscribers) : s.subscribers,
         avgViews: r.avgViews !== undefined ? String(r.avgViews) : s.avgViews,
         engagementRate: r.engagementRate !== undefined ? String(r.engagementRate) : s.engagementRate,
