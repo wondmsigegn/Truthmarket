@@ -210,3 +210,13 @@ html[data-palette="navy"]:not(.dark) .to-sky-600 { --tw-gradient-to: #10B981; }
 html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"],
 html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"] * { color: #0F172A; }
 /* tm-restore-css: restored from 767072a on purpose (purple edits from another AI removed) */
+
+/* tm-blue-dark: with the navy palette, dark mode uses blue (not gold); light mode gets a softer page background.
+   White on #2563EB = 5.2:1, #7DB0FF on near-black is well above 7:1, #0F172A on #EEF2F8 is about 15:1. */
+html[data-palette="navy"].dark {
+  --gold: #2563EB; --gold-ink: #FFFFFF; --gold-text: #7DB0FF; --gold-soft: rgb(37 99 235 / 0.20); --gold-line: #3B82F6;
+}
+html[data-palette="navy"].dark [class*="bg-[var(--gold)]"],
+html[data-palette="navy"].dark [class*="bg-[var(--gold)]"] * { color: #FFFFFF; }
+html[data-palette="navy"]:not(.dark) body.bg-white { background-color: #EEF2F8; }
+html[data-palette="navy"]:not(.dark) { --tm-bg: #EEF2F8; }
