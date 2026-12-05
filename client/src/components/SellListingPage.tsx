@@ -767,6 +767,7 @@ export default function SellListingPage() {
               <label className="text-sm font-bold">
                 <span className="tm-dot bg-rose-400" aria-hidden="true" />{t(meta.viewsLabel)}
                 <input className={`${field} tm-ico tm-ico-eye`} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} />
+                {f.platform === 'instagram' && (<span className="mt-1 block text-xs font-normal opacity-70">{/* tm-igreach */}{t('Optional. Instagram does not publish this. Open Instagram → Insights → Reach and type the number you see. Leave empty if unsure.')}</span>)}
               </label>
               {f.platform === 'instagram' && (
                 <label className="text-sm font-bold">

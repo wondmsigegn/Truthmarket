@@ -102,7 +102,7 @@ const createSchema = z
     } else {
       if (!b.handle || b.handle.length < 2) issue(['handle'], 'Enter the account username');
       if (b.subscribers === undefined) issue(['subscribers'], 'Audience size is required');
-      if (b.avgViews === undefined) issue(['avgViews'], 'Average views are required');
+      if (b.avgViews === undefined && b.platform !== 'instagram') issue(['avgViews'], 'Average views are required'); // tm-igreach (Instagram reach is not public)
       if (b.engagementRate === undefined) issue(['engagementRate'], 'Engagement rate is required');
     }
   });

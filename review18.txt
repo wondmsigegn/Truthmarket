@@ -1,0 +1,127 @@
+server/src/controllers/listingController.ts-79-    // Social metrics (required for social platforms, ignored for websites)
+server/src/controllers/listingController.ts-80-    subscribers: z.number().int().min(0).max(2_000_000_000).optional(),
+server/src/controllers/listingController.ts:81:    avgViews: z.number().int().min(0).max(2_000_000_000).optional(),
+server/src/controllers/listingController.ts-82-    engagementRate: z.number().min(0).max(100).optional(),
+server/src/controllers/listingController.ts-83-    ageMonths: z.number().int().min(0).max(240).default(0),
+server/src/controllers/listingController.ts-84-    totalLikes: z.number().int().min(0).max(100_000_000_000).optional(),
+server/src/controllers/listingController.ts-85-    avgLikes: z.number().int().min(0).max(1_000_000_000).optional(), // tm-avglikes
+--
+server/src/controllers/listingController.ts-103-      if (!b.handle || b.handle.length < 2) issue(['handle'], 'Enter the account username');
+server/src/controllers/listingController.ts-104-      if (b.subscribers === undefined) issue(['subscribers'], 'Audience size is required');
+server/src/controllers/listingController.ts:105:      if (b.avgViews === undefined) issue(['avgViews'], 'Average views are required');
+server/src/controllers/listingController.ts-106-      if (b.engagementRate === undefined) issue(['engagementRate'], 'Engagement rate is required');
+server/src/controllers/listingController.ts-107-    }
+server/src/controllers/listingController.ts-108-  });
+server/src/controllers/listingController.ts-109-
+--
+server/src/controllers/listingController.ts-120-      handle: site.domain,
+server/src/controllers/listingController.ts-121-      subscribers: 0,
+server/src/controllers/listingController.ts:122:      avgViews: 0,
+server/src/controllers/listingController.ts-123-      totalLikes: 0,
+server/src/controllers/listingController.ts-124-      engagementRate: 0,
+server/src/controllers/listingController.ts-125-      monetized: revenueETB > 0,
+server/src/controllers/listingController.ts-126-      website: { ...w, url: site.url, techStack, monthlyRevenueETB: Math.round(revenueETB) },
+--
+server/src/controllers/listingController.ts-347-    const yt = await fetchYoutubeChannel(link.handle);
+server/src/controllers/listingController.ts-348-    if (yt.kind === 'ok') {
+server/src/controllers/listingController.ts:349:      res.json({ ...link, handle: yt.handle ?? link.handle, found: true, title: yt.title, avatarUrl: yt.avatarUrl, subscribers: yt.subscribers, avgViews: yt.avgViews, ageMonths: yt.ageMonths });
+server/src/controllers/listingController.ts-350-      return;
+server/src/controllers/listingController.ts-351-    }
+server/src/controllers/listingController.ts-352-    if (yt.kind === 'not_found') throw new ApiError(422, 'This YouTube channel was not found. Check the link.');
+server/src/controllers/listingController.ts-353-    res.json({ ...link, found: false, note: yt.kind === 'error' ? 'unreachable' : 'manual_numbers' });
+--
+server/src/controllers/listingController.ts-378-  const tg = await fetchTelegramChannel(link.handle);
+server/src/controllers/listingController.ts-379-  if (tg.kind === 'ok') {
+server/src/controllers/listingController.ts:380:    const engagementRate = tg.avgViews !== undefined ? Math.min(100, Math.round((tg.avgViews / Math.max(1, tg.subscribers)) * 1000) / 10) : undefined;
+server/src/controllers/listingController.ts:381:    res.json({ ...link, found: true, title: tg.title, avatarUrl: tg.avatarUrl, subscribers: tg.subscribers, avgViews: tg.avgViews, engagementRate });
+server/src/controllers/listingController.ts-382-    return;
+server/src/controllers/listingController.ts-383-  }
+server/src/controllers/listingController.ts-384-  if (tg.kind === 'not_channel') throw new ApiError(422, 'This Telegram link is not a public channel or group (it may be private, a bot, or a person).');
+server/src/controllers/listingController.ts-385-  res.json({ ...link, found: false, note: 'unreachable' });
+--
+server/src/controllers/listingController.ts-418-    if (tg.kind === 'ok') {
+server/src/controllers/listingController.ts-419-      body.subscribers = tg.subscribers;
+server/src/controllers/listingController.ts:420:      if (tg.avgViews !== undefined) {
+server/src/controllers/listingController.ts:421:        body.avgViews = tg.avgViews;
+server/src/controllers/listingController.ts:422:        body.engagementRate = Math.min(100, Math.round((tg.avgViews / Math.max(1, tg.subscribers)) * 1000) / 10);
+server/src/controllers/listingController.ts-423-      }
+server/src/controllers/listingController.ts-424-      Object.assign(lookedUp, { avatarUrl: tg.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
+server/src/controllers/listingController.ts-425-    }
+server/src/controllers/listingController.ts-426-  }
+--
+server/src/controllers/listingController.ts-431-      body.subscribers = yt.subscribers;
+server/src/controllers/listingController.ts-432-      // Engagement is not read for YouTube: lifetime views / subscribers is not a real engagement rate, so the seller states it.
+server/src/controllers/listingController.ts:433:      if (yt.avgViews !== undefined) body.avgViews = yt.avgViews;
+server/src/controllers/listingController.ts-434-      body.ageMonths = yt.ageMonths;
+server/src/controllers/listingController.ts-435-      if (yt.handle) body.handle = yt.handle;
+server/src/controllers/listingController.ts-436-      Object.assign(lookedUp, { avatarUrl: yt.avatarUrl, metricsSource: 'platform', metricsFetchedAt: new Date() });
+server/src/controllers/listingController.ts-437-    }
+--
+client/src/components/SellListingPage.tsx-134-  description: string;
+client/src/components/SellListingPage.tsx-135-  subscribers: string;
+client/src/components/SellListingPage.tsx:136:  avgViews: string;
+client/src/components/SellListingPage.tsx-137-  engagementRate: string;
+client/src/components/SellListingPage.tsx-138-  ageMonths: string;
+client/src/components/SellListingPage.tsx-139-  totalLikes: string;
+client/src/components/SellListingPage.tsx-140-  avgLikes: string; // tm-avglikes
+--
+client/src/components/SellListingPage.tsx-163-  description: '',
+client/src/components/SellListingPage.tsx-164-  subscribers: '',
+client/src/components/SellListingPage.tsx:165:  avgViews: '',
+client/src/components/SellListingPage.tsx-166-  engagementRate: '',
+client/src/components/SellListingPage.tsx-167-  ageMonths: '',
+client/src/components/SellListingPage.tsx-168-  totalLikes: '',
+client/src/components/SellListingPage.tsx-169-  avgLikes: '',
+--
+client/src/components/SellListingPage.tsx-235-    setLinkAvatar('');
+client/src/components/SellListingPage.tsx-236-    try {
+client/src/components/SellListingPage.tsx:237:      const r = await api<{ platform: Platform; handle: string; found: boolean; title?: string; avatarUrl?: string; avatarData?: string; subscribers?: number; avgViews?: number; totalLikes?: number; engagementRate?: number; ageMonths?: number; note?: string }>('/listings/lookup', { method: 'POST', body: { url } });
+client/src/components/SellListingPage.tsx-238-      setF((s) => ({
+client/src/components/SellListingPage.tsx-239-        ...s,
+client/src/components/SellListingPage.tsx-240-        platform: r.platform,
+client/src/components/SellListingPage.tsx-241-        transferMethods: s.platform === r.platform ? s.transferMethods : [],
+--
+client/src/components/SellListingPage.tsx-243-        title: r.title ? String(r.title) : s.title,
+client/src/components/SellListingPage.tsx-244-        subscribers: r.subscribers !== undefined ? String(r.subscribers) : s.subscribers,
+client/src/components/SellListingPage.tsx:245:        avgViews: r.avgViews !== undefined ? String(r.avgViews) : s.avgViews,
+client/src/components/SellListingPage.tsx-246-        engagementRate: r.engagementRate !== undefined ? String(r.engagementRate) : s.engagementRate,
+client/src/components/SellListingPage.tsx-247-        ageMonths: r.ageMonths !== undefined ? String(r.ageMonths) : s.ageMonths,
+client/src/components/SellListingPage.tsx-248-        totalLikes: r.totalLikes !== undefined ? String(r.totalLikes) : s.totalLikes,
+client/src/components/SellListingPage.tsx-249-      }));
+--
+client/src/components/SellListingPage.tsx-274-            platform: f.platform,
+client/src/components/SellListingPage.tsx-275-            subscribers: Number(f.subscribers),
+client/src/components/SellListingPage.tsx:276:            avgViews: Number(f.avgViews) || 0,
+client/src/components/SellListingPage.tsx-277-            engagementRate: Number(f.engagementRate) || 0,
+client/src/components/SellListingPage.tsx-278-            ageMonths: Number(f.ageMonths) || 0,
+client/src/components/SellListingPage.tsx-279-            monetized: f.monetized,
+client/src/components/SellListingPage.tsx-280-          }),
+client/src/components/SellListingPage.tsx:281:    [f.platform, f.subscribers, f.avgViews, f.engagementRate, f.ageMonths, f.monetized, f.monthlyVisits, f.monthlyRevenue, f.revenueCurrency, f.domainAgeMonths, f.transferMethods, usdToEtb],
+client/src/components/SellListingPage.tsx-282-  );
+client/src/components/SellListingPage.tsx-283-
+client/src/components/SellListingPage.tsx-284-  const price = Number(f.priceETB);
+client/src/components/SellListingPage.tsx-285-
+--
+client/src/components/SellListingPage.tsx-291-  function suggestEngagement() {
+client/src/components/SellListingPage.tsx-292-    const s = Number(f.subscribers);
+client/src/components/SellListingPage.tsx:293:    const v = Number(f.avgViews);
+client/src/components/SellListingPage.tsx-294-    if (s > 0 && v >= 0) set('engagementRate', Math.min(100, (v / s) * 100).toFixed(1));
+client/src/components/SellListingPage.tsx-295-  }
+client/src/components/SellListingPage.tsx-296-
+client/src/components/SellListingPage.tsx-297-  // Takes the account's own profile picture after a link is read. A picture the seller chose by hand is never replaced.
+--
+client/src/components/SellListingPage.tsx-398-              description: f.description,
+client/src/components/SellListingPage.tsx-399-              subscribers: Math.round(Number(f.subscribers)),
+client/src/components/SellListingPage.tsx:400:              avgViews: Math.round(Number(f.avgViews)),
+client/src/components/SellListingPage.tsx-401-              engagementRate: Number(f.engagementRate),
+client/src/components/SellListingPage.tsx-402-              ageMonths: Math.round(Number(f.ageMonths) || 0),
+client/src/components/SellListingPage.tsx-403-              monetized: f.monetized,
+client/src/components/SellListingPage.tsx-404-              ...((f.platform === 'tiktok' || f.platform === 'facebook') && Number(f.totalLikes) > 0 ? { totalLikes: Math.round(Number(f.totalLikes)) } : {}),
+--
+client/src/components/SellListingPage.tsx-767-              <label className="text-sm font-bold">
+client/src/components/SellListingPage.tsx-768-                <span className="tm-dot bg-rose-400" aria-hidden="true" />{t(meta.viewsLabel)}
+client/src/components/SellListingPage.tsx:769:                <input className={`${field} tm-ico tm-ico-eye`} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} />
+client/src/components/SellListingPage.tsx-770-              </label>
+client/src/components/SellListingPage.tsx-771-              {f.platform === 'instagram' && (
+client/src/components/SellListingPage.tsx-772-                <label className="text-sm font-bold">
+client/src/components/SellListingPage.tsx-773-                  <span className="tm-dot bg-pink-400" aria-hidden="true" />{t('Average likes per post (optional)')}
