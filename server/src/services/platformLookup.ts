@@ -311,13 +311,14 @@ export type SocialLookup = { kind: 'ok'; title: string; avatarUrl?: string; foll
 
 const IG_AVATAR_HOSTS = ['cdninstagram.com', 'fbcdn.net', 'fbsbx.com'];
 
+/* tm-igdiag2: signed picture addresses are long; 5000 is a bounded size; only the picture bytes are kept, never this address */
 function safeMetaAvatar(src: string | undefined): string | undefined {
   if (!src) return undefined;
   try {
     const u = new URL(decodeEntities(src));
     if (u.protocol !== 'https:') return undefined;
     if (!IG_AVATAR_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith('.' + h))) return undefined;
-    return u.toString().length <= 600 ? u.toString() : undefined;
+    return u.toString().length <= 5000 ? u.toString() : undefined;
   } catch {
     return undefined;
   }
@@ -368,7 +369,13 @@ export async function fetchSocialProfile(platform: 'instagram' | 'facebook', han
     if (res.status !== 200) return { kind: 'error' };
     const html = (await res.text()).slice(0, 1_500_000);
     const page = platform === 'instagram' ? parseInstagramPage(html) : parseFacebookPage(html);
-    if (page && !page.avatarUrl) avatarLog(platform + ': page was read but has no usable picture (tag missing, host not allowed or address too long)');
+    if (page && !page.avatarUrl) {
+      const part = (s: string | undefined): string => {
+        if (!s) return 'missing';
+        try { const u = new URL(decodeEntities(s)); return u.protocol + '//' + u.hostname.split('.').slice(-2).join('.') + ' length=' + s.length; } catch { return 'unreadable length=' + s.length; }
+      };
+      avatarLog(platform + ' picture detail: og:image ' + part(meta(html, 'og:image')) + ' | page json ' + part(jsonPicture(html)));
+    }
     if (!page) avatarLog(platform + ': page answered 200 but no follower text was found (' + html.length + ' chars)');
     return page ? { kind: 'ok', ...page } : { kind: 'error' };
   } catch {

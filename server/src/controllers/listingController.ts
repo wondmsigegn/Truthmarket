@@ -458,6 +458,7 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
     const icon = faviconUrl(body.handle);
     if (icon) lookedUp.avatarUrl = icon;
   }
+  if (lookedUp.avatarUrl && lookedUp.avatarUrl.length > 300) delete lookedUp.avatarUrl; // tm-avatarlen: the database keeps at most 300 characters
   if (photoBuf) Object.assign(lookedUp, { photo: photoBuf, hasPhoto: true });
   // The seller types the amount they want to RECEIVE. The listed (gross) price is derived from it with the current seller rate.
   const rates = await getRates();
