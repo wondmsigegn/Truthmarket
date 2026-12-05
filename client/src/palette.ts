@@ -1,10 +1,11 @@
-// tm-palette: ?palette=navy turns the optional navy/emerald palette on (remembered); ?palette=classic turns it off.
+// tm-palette-default: the navy/emerald palette is the default. ?palette=classic switches to the old gold look (remembered); ?palette=navy switches back.
 try {
   const q = new URLSearchParams(window.location.search).get('palette');
-  if (q === 'navy') localStorage.setItem('tm-palette', 'navy');
-  if (q === 'classic') localStorage.removeItem('tm-palette');
-  if (localStorage.getItem('tm-palette') === 'navy') document.documentElement.dataset.palette = 'navy';
+  if (q === 'classic') localStorage.setItem('tm-palette', 'classic');
+  if (q === 'navy') localStorage.removeItem('tm-palette');
+  if (localStorage.getItem('tm-palette') !== 'classic') document.documentElement.dataset.palette = 'navy';
 } catch {
-  /* storage blocked: the classic palette stays */
+  /* storage blocked: the navy default applies */
+  document.documentElement.dataset.palette = 'navy';
 }
 export {};
