@@ -23,6 +23,43 @@ const TAB_OF: Record<OrderStatus, Tab> = {
 const btn = 'rounded-lg px-4 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50';
 
 /** The seller must say what they handed over and how, so the buyer and the admin can check it later. */
+// tm-releasecheck: the buyer ticks what he checked before the money is released. Guidance only: the server rules for release do not change.
+function ReleaseGate({ busy, onRelease }: { busy: boolean; onRelease: () => void }) {
+  const { t } = useI18n();
+  const items = [
+    'I can log in to the account myself',
+    'I changed the password and the recovery e-mail or phone',
+    'I turned on or reset two-step verification (2FA)',
+    'The followers, posts and details match the listing',
+  ];
+  const [on, setOn] = useState<boolean[]>(items.map(() => false));
+  const all = on.every(Boolean);
+  return (
+    <div className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3">
+      <p className="text-sm font-bold">{t('Before you release the money, check:')}</p>
+      <ul className="mt-2 space-y-2">
+        {items.map((it, i) => (
+          <li key={it}>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-blue-600" checked={on[i]} onChange={(e) => setOn((s) => s.map((v, j) => (j === i ? e.target.checked : v)))} />
+              <span>{t(it)}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-slate-600">{t('Something is wrong? Do not release. Open a dispute instead.')}</p>
+      <button
+        type="button"
+        disabled={busy || !all}
+        onClick={() => window.confirm(t('Release the money to the seller? This cannot be undone.')) && onRelease()}
+        className="mt-3 inline-flex min-h-11 items-center rounded-full bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+      >
+        {t('I received it - release funds')}
+      </button>
+    </div>
+  );
+}
+
 function HandoverForm({ busy, onSubmit }: { busy: boolean; onSubmit: (note: string) => void }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -234,9 +271,7 @@ export default function OrdersPage() {
                 )}
                 {isBuyer && o.status === 'TRANSFERRED' && (
                   <>
-                    <button disabled={busy} onClick={() => window.confirm(t('Release the money to the seller? This cannot be undone.')) && act(o, 'confirmReceipt')} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>
-                      {t('I received it - release funds')}
-                    </button>
+                    <ReleaseGate busy={busy} onRelease={() => act(o, 'confirmReceipt')} />
                     <DisputeStart orderId={o._id} onDone={load} />
                   </>
                 )}
