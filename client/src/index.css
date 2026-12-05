@@ -228,3 +228,9 @@ html[data-palette="navy"].dark .tm-fab { background: linear-gradient(135deg, #3B
 html[data-palette="navy"]:not(.dark) body.bg-white { background-color: #E4EAF3; }
 html[data-palette="navy"]:not(.dark) { --tm-bg: #E4EAF3; }
 html[data-palette="navy"]:not(.dark) .text-slate-500 { color: #526076; }
+
+/* tm-admin-gold: admin menu pill + avatar. Gold by default, green with the navy palette (light), blue in dark mode.
+   #0F172A on #10B981 is about 7:1 and white on #2563EB is about 5:1. */
+.tm-admin-gold { background: linear-gradient(135deg, #F7D46A, #D49A1B); }
+html[data-palette="navy"]:not(.dark) .tm-admin-gold { background: linear-gradient(135deg, #34D399, #10B981); color: #0F172A; }
+html[data-palette="navy"].dark .tm-admin-gold { background: linear-gradient(135deg, #3B82F6, #2563EB); color: #FFFFFF; }

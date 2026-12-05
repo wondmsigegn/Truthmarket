@@ -201,7 +201,7 @@ function TrendChart({ months, series, money, title }: { months: Month[]; series:
       {hover !== null && (
         <div
           className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
-          style={{ left: `${Math.min(84, Math.max(16, (x(hover) / W) * 100))}%` }}
+          style={{ left: `${Math.min(70, Math.max(30, (x(hover) / W) * 100))}%` }}
         >
           <p className="font-extrabold">{months[hover].month}</p>
           {series.map((s) => (

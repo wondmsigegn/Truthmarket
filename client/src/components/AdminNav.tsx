@@ -45,7 +45,7 @@ export default function AdminNav() {
     <nav aria-label={t('Admin dashboard')} className="mx-auto w-full max-w-6xl px-4 pt-3">
       {/* tm-nav2: who is signed in. Language and theme are already in the header. */}
       <div className="mb-3 flex items-center gap-3 md:hidden">
-        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] text-sm font-extrabold text-[#1A1405]">{initials}</span>
+        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full tm-admin-gold text-sm font-extrabold text-[#1A1405]">{initials}</span>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-extrabold">{user.name}</p>
           <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{t('Admin')}</p>
@@ -59,7 +59,7 @@ export default function AdminNav() {
               key={it.to}
               to={it.to}
               aria-current={on ? 'page' : undefined}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold transition ${on ? 'border-transparent bg-[linear-gradient(135deg,#F7D46A,#D49A1B)] text-[#1A1405] shadow-sm' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'}`}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold transition ${on ? 'border-transparent tm-admin-gold text-[#1A1405] shadow-sm' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'}`}
             >
               {t(it.label)}
             </Link>
