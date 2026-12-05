@@ -245,3 +245,13 @@ html[data-palette="navy"]:not(.dark) { --tm-bg: #DCE3EE; --tm-surface: #F3F6FB; 
 html[data-palette="navy"]:not(.dark) .tm-card, html[data-palette="navy"]:not(.dark) .tm-bar { background: #F3F6FB; }
 html[data-palette="navy"]:not(.dark) .bg-slate-50, html[data-palette="navy"]:not(.dark) .hover\:bg-slate-50:hover { background-color: #E8EDF5; }
 html[data-palette="navy"]:not(.dark) .border-slate-200 { border-color: #C5D0DF; }
+
+/* tm-light-blue: with the navy palette, LIGHT mode uses blue (not green) for buttons, toggles, badges, the "+" button and the admin menu.
+   White on #2563EB = 5.2:1; blue text #1D4ED8 on the soft cards = about 6:1. Dark mode is already blue. */
+html[data-palette="navy"]:not(.dark) {
+  --gold: #2563EB; --gold-ink: #FFFFFF; --gold-text: #1D4ED8; --gold-soft: #DBEAFE; --gold-line: #2563EB;
+}
+html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"],
+html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"] * { color: #FFFFFF; }
+html[data-palette="navy"]:not(.dark) .tm-fab { background: linear-gradient(135deg, #3B82F6, #2563EB); color: #FFFFFF; box-shadow: 0 10px 26px -6px rgb(37 99 235 / .55); }
+html[data-palette="navy"]:not(.dark) .tm-admin-gold { background: linear-gradient(135deg, #3B82F6, #2563EB); color: #FFFFFF; }
