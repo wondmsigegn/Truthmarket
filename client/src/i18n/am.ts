@@ -77,6 +77,7 @@ export const AM: Record<string, string> = {
   'Followers': 'ተከታዮች',
   'Monthly visitors': 'ወርሃዊ ጎብኚዎች',
   'Avg post views': 'አማካይ የፖስት እይታ',
+  'Month in progress': 'ወሩ ገና አልተጠናቀቀም',
   'Average likes per post (optional)': 'አማካይ ላይክ በአንድ ፖስት (አማራጭ)', // tm-amig
   'Avg likes (stated by seller)': 'አማካይ ላይክ (ሻጩ የገለጸው)', // tm-amig
   'Instagram does not publish this number. Buyers see it marked as stated by you.': 'Instagram ይህን ቁጥር በይፋ አያሳይም። ገዢዎች "ሻጩ የገለጸው" ተብሎ ምልክት ተደርጎ ያዩታል።', // tm-amig

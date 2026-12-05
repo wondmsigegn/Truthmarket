@@ -65,6 +65,19 @@ function niceMax(v: number): number {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
 }
 
+// tm-chart-pro: smooth curve through the points (horizontal tangents, so it never dips below zero or overshoots)
+function smoothPath(pts: { x: number; y: number }[]): string {
+  if (pts.length === 0) return '';
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const mx = (a.x + b.x) / 2;
+    d += ` C ${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`;
+  }
+  return d;
+}
+
 /** Change of the last month against the one before it. null when there is nothing to compare. */
 function change(vals: number[], halves?: boolean): { text: string; up: boolean } | null {
   // Daily ranges compare the later half with the earlier half (one day against one day is too noisy).
@@ -79,8 +92,9 @@ function change(vals: number[], halves?: boolean): { text: string; up: boolean }
   return { text: `${Math.abs(pc)}%`, up: pc > 0 };
 }
 
-function Delta({ vals, badIsUp, halves }: { vals: number[]; badIsUp?: boolean; halves?: boolean }) {
+function Delta({ vals, badIsUp, halves, partial }: { vals: number[]; badIsUp?: boolean; halves?: boolean; partial?: boolean }) {
   const { t } = useI18n();
+  if (partial) return <span className="text-[11px] font-semibold text-slate-500">{t('Month in progress')}</span>;
   const c = change(vals, halves);
   if (!c) return <span className="text-[11px] font-semibold text-slate-500">{t('No change')}</span>;
   const good = badIsUp ? !c.up : c.up;
@@ -93,7 +107,7 @@ function Delta({ vals, badIsUp, halves }: { vals: number[]; badIsUp?: boolean; h
   );
 }
 
-function Tile({ label, value, vals, color, active, onClick, badIsUp, halves }: { label: string; value: string; vals: number[]; color: string; active: boolean; onClick: () => void; badIsUp?: boolean; halves?: boolean }) {
+function Tile({ label, value, vals, color, active, onClick, badIsUp, halves, partial }: { label: string; value: string; vals: number[]; color: string; active: boolean; onClick: () => void; badIsUp?: boolean; halves?: boolean; partial?: boolean }) {
   const { t } = useI18n();
   return (
     <button
@@ -108,8 +122,8 @@ function Tile({ label, value, vals, color, active, onClick, badIsUp, halves }: {
       </span>
       <span className="mt-1.5 block truncate text-2xl font-extrabold leading-tight tabular-nums">{value}</span>
       <span className="mt-1.5 flex items-center gap-1.5">
-        <Delta vals={vals} badIsUp={badIsUp} halves={halves} />
-        <span className="text-[11px] text-slate-500">{halves ? t('vs earlier days') : t('vs last month')}</span>
+        <Delta vals={vals} badIsUp={badIsUp} halves={halves} partial={partial} />
+        {!partial && <span className="text-[11px] text-slate-500">{halves ? t('vs earlier days') : t('vs last month')}</span>}
       </span>
     </button>
   );
@@ -159,13 +173,24 @@ function TrendChart({ months, series, money, title }: { months: Month[]; series:
         {months.map((m, i) => (n > 8 ? (n - 1 - i) % Math.ceil(n / 6) === 0 : true) && (
           <text key={m.month} x={x(i)} y={H - 8} textAnchor="middle" fontSize="9" fontWeight={hover === i ? 800 : 500} fill="currentColor" fillOpacity={hover === i ? 0.95 : 0.6}>{monthName(m.month)}</text>
         ))}
-        {series.length === 1 && n > 1 && (
+        {false && (
           <path d={`M ${x(0)} ${y(0)} ${months.map((m, i) => `L ${x(i)} ${y(series[0].pick(m))}`).join(' ')} L ${x(n - 1)} ${y(0)} Z`} fill="url(#tm-area)" />
         )}
+        {n > 1 && series.map((s, si) => (
+          <g key={`area-${s.name}`}>
+            <defs>
+              <linearGradient id={`tm-area-${si}`} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor={s.color} stopOpacity={series.length > 1 ? 0.18 : 0.3} />
+                <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={`${smoothPath(months.map((m, i) => ({ x: x(i), y: y(s.pick(m)) })))} L ${x(n - 1)} ${y(0)} L ${x(0)} ${y(0)} Z`} fill={`url(#tm-area-${si})`} />
+          </g>
+        ))}
         {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="currentColor" strokeOpacity="0.3" />}
         {series.map((s) => (
           <g key={s.name}>
-            <polyline fill="none" stroke={s.color} strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" points={months.map((m, i) => `${x(i)},${y(s.pick(m))}`).join(' ')} />
+            <path fill="none" stroke={s.color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" d={smoothPath(months.map((m, i) => ({ x: x(i), y: y(s.pick(m)) })))} />
             {months.map((m, i) => (i === n - 1 || i === hover) && (
               <circle key={m.month} cx={x(i)} cy={y(s.pick(m))} r={i === hover ? 4.5 : 4} fill={s.color} className="stroke-white dark:stroke-[#141416]" strokeWidth="2" />
             ))}
@@ -263,10 +288,11 @@ export default function AdminAnalytics() {
 
   const m = data.months;
   const daily = data.granularity === 'day';
+  const partial = !daily && m[m.length - 1]?.month === new Date().toISOString().slice(0, 7); // tm-chart-pro: the current month is not finished
   const title = t(RANGE_LIST.find((r) => r.id === range)?.title ?? 'Analytics (last 6 months)');
   const nm = (monthly: string, day: string) => t(daily ? day : monthly);
   const sales: Series = { name: nm('Sales volume per month', 'Sales volume'), color: BLUE, pick: (x) => x.salesETB };
-  const profit: Series = { name: nm('Profit per month', 'Profit'), color: GOLD, pick: (x) => x.profitETB };
+  const profit: Series = { name: nm('Profit per month', 'Profit'), color: GREEN, pick: (x) => x.profitETB };
   const metrics: Metric[] = [
     { id: 'money', label: t('Sales & profit'), money: true, badIsUp: false, series: [sales, profit] },
     { id: 'users', label: t('Users'), money: false, badIsUp: false, series: [{ name: nm('New users per month', 'New users'), color: BLUE, pick: (x) => x.newUsers }] },
@@ -301,10 +327,10 @@ export default function AdminAnalytics() {
       </div>
 
       <div className={`mt-3 grid grid-cols-2 gap-3 transition-opacity lg:grid-cols-4 ${busy ? 'opacity-60' : ''}`}>
-        <Tile halves={daily} label={nm('Sales volume per month', 'Sales volume')} value={formatETB(sum(sales))} vals={m.map(sales.pick)} color={BLUE} active={metricId === 'money'} onClick={() => setMetricId('money')} />
-        <Tile halves={daily} label={nm('Profit per month', 'Profit')} value={formatETB(sum(profit))} vals={m.map(profit.pick)} color={GOLD} active={false} onClick={() => setMetricId('money')} />
-        <Tile halves={daily} label={nm('Accounts sold per month', 'Accounts sold')} value={String(m.reduce((a, x) => a + x.accountsSold, 0))} vals={m.map((x) => x.accountsSold)} color={VIOLET} active={metricId === 'sold'} onClick={() => setMetricId('sold')} />
-        <Tile halves={daily} label={nm('New users per month', 'New users')} value={String(m.reduce((a, x) => a + x.newUsers, 0))} vals={m.map((x) => x.newUsers)} color={BLUE} active={metricId === 'users'} onClick={() => setMetricId('users')} />
+        <Tile halves={daily} partial={partial} label={nm('Sales volume per month', 'Sales volume')} value={formatETB(sum(sales))} vals={m.map(sales.pick)} color={BLUE} active={metricId === 'money'} onClick={() => setMetricId('money')} />
+        <Tile halves={daily} partial={partial} label={nm('Profit per month', 'Profit')} value={formatETB(sum(profit))} vals={m.map(profit.pick)} color={GREEN} active={false} onClick={() => setMetricId('money')} />
+        <Tile halves={daily} partial={partial} label={nm('Accounts sold per month', 'Accounts sold')} value={String(m.reduce((a, x) => a + x.accountsSold, 0))} vals={m.map((x) => x.accountsSold)} color={VIOLET} active={metricId === 'sold'} onClick={() => setMetricId('sold')} />
+        <Tile halves={daily} partial={partial} label={nm('New users per month', 'New users')} value={String(m.reduce((a, x) => a + x.newUsers, 0))} vals={m.map((x) => x.newUsers)} color={BLUE} active={metricId === 'users'} onClick={() => setMetricId('users')} />
       </div>
 
       <section className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -328,7 +354,7 @@ export default function AdminAnalytics() {
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
               <span className="text-slate-600">{s.name}</span>
               <span className="font-extrabold tabular-nums">{metric.money ? formatETB(sum(s)) : sum(s)}</span>
-              <Delta vals={m.map(s.pick)} badIsUp={metric.badIsUp} halves={daily} />
+              <Delta vals={m.map(s.pick)} badIsUp={metric.badIsUp} halves={daily} partial={partial} />
             </li>
           ))}
         </ul>
