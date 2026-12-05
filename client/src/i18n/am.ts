@@ -77,6 +77,10 @@ export const AM: Record<string, string> = {
   'Followers': 'ተከታዮች',
   'Monthly visitors': 'ወርሃዊ ጎብኚዎች',
   'Avg post views': 'አማካይ የፖስት እይታ',
+  'Average likes per post (optional)': 'አማካይ ላይክ በአንድ ፖስት (አማራጭ)', // tm-amig
+  'Avg likes (stated by seller)': 'አማካይ ላይክ (ሻጩ የገለጸው)', // tm-amig
+  'Instagram does not publish this number. Buyers see it marked as stated by you.': 'Instagram ይህን ቁጥር በይፋ አያሳይም። ገዢዎች "ሻጩ የገለጸው" ተብሎ ምልክት ተደርጎ ያዩታል።', // tm-amig
+  'Optional. Instagram does not publish this. Open Instagram → Insights → Reach and type the number you see. Leave empty if unsure.': 'አማራጭ። Instagram ይህን በይፋ አያሳይም። Instagram → Insights → Reach ክፈትና የሚታየውን ቁጥር ተይብ። እርግጠኛ ካልሆንክ ባዶ ተው።', // tm-amig
   'Avg video views': 'አማካይ የቪዲዮ እይታ',
   'Avg post reach': 'አማካይ የፖስት ተደራሽነት',
   'Monthly pageviews': 'ወርሃዊ የገጽ እይታ',

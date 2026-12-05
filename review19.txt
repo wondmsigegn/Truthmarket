@@ -1,0 +1,5 @@
+client/src/i18n/am.ts
+client/src/components/SellListingPage.tsx
+client/src/types.ts
+client/src/i18n/am.ts:79:  'Avg post views': 'አማካይ የፖስት እይታ',
+client/src/types.ts:44:  telegram: { label: 'Telegram', audienceLabel: 'Subscribers', viewsLabel: 'Avg post views', badge: 'bg-sky-100 text-sky-800' },
