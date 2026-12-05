@@ -135,6 +135,7 @@ export default function ListingDetailPage() {
                   </>
                 )}
                 <Fact label={t('Age')} value={formatAge(listing.ageMonths)} />
+                {listing.platform === 'instagram' && (listing.avgLikes ?? 0) > 0 && <Fact label={t('Avg likes (stated by seller)')} value={formatCompact(listing.avgLikes ?? 0)} />}
                 {listing.platform === 'tiktok' && listing.avgViews > 0 && (listing.totalLikes ?? 0) > 0 && <Fact label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
               </>
             )}

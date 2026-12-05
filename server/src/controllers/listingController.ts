@@ -82,6 +82,7 @@ const createSchema = z
     engagementRate: z.number().min(0).max(100).optional(),
     ageMonths: z.number().int().min(0).max(240).default(0),
     totalLikes: z.number().int().min(0).max(100_000_000_000).optional(),
+    avgLikes: z.number().int().min(0).max(1_000_000_000).optional(), // tm-avglikes
     monetized: z.boolean().default(false),
     website: websiteSchema.optional(),
     priceETB: z.number().int().min(100).max(100_000_000),

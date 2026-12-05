@@ -58,6 +58,8 @@ const listingSchema = new Schema(
     ageMonths: { type: Number, default: 0, min: 0, max: 240 },
     /** TikTok total likes. Read from the public profile when possible, otherwise typed by the seller. 0 means not given. */
     totalLikes: { type: Number, default: 0, min: 0, validate: Number.isInteger },
+    /** tm-avglikes: Instagram only. Average likes per post as STATED by the seller (cannot be read from Instagram). 0 = not given. */
+    avgLikes: { type: Number, default: 0, min: 0, validate: Number.isInteger },
     monetized: { type: Boolean, default: false },
     verified: { type: Boolean, default: false },
     /** Profile picture and numbers read from the platform itself (Telegram). Set only by the server, never by the seller. */

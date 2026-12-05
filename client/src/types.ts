@@ -161,6 +161,8 @@ export interface Listing {
   ageMonths: number;
   /** TikTok only: total likes (0 or missing = not given). */
   totalLikes?: number;
+  /** tm-avglikes: Instagram only, average likes per post stated by the seller (0 or missing = not given). */
+  avgLikes?: number;
   monetized: boolean;
   verified: boolean;
   featured?: boolean;

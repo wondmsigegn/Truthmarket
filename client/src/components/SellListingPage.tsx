@@ -137,6 +137,7 @@ interface FormState {
   engagementRate: string;
   ageMonths: string;
   totalLikes: string;
+  avgLikes: string; // tm-avglikes
   monetized: boolean;
   priceETB: string;
   transferMethods: TransferMethod[];
@@ -165,6 +166,7 @@ const EMPTY: FormState = {
   engagementRate: '',
   ageMonths: '',
   totalLikes: '',
+  avgLikes: '',
   monetized: false,
   priceETB: '',
   transferMethods: [],
@@ -400,6 +402,7 @@ export default function SellListingPage() {
               ageMonths: Math.round(Number(f.ageMonths) || 0),
               monetized: f.monetized,
               ...((f.platform === 'tiktok' || f.platform === 'facebook') && Number(f.totalLikes) > 0 ? { totalLikes: Math.round(Number(f.totalLikes)) } : {}),
+              ...(f.platform === 'instagram' && Number(f.avgLikes) > 0 ? { avgLikes: Math.round(Number(f.avgLikes)) } : {}),
               priceETB: Math.round(price),
               transferMethods: f.transferMethods,
             }, photo),
@@ -765,6 +768,13 @@ export default function SellListingPage() {
                 <span className="tm-dot bg-rose-400" aria-hidden="true" />{t(meta.viewsLabel)}
                 <input className={`${field} tm-ico tm-ico-eye`} type="number" min={0} inputMode="numeric" value={f.avgViews} onChange={(e) => set('avgViews', e.target.value)} onBlur={() => !f.engagementRate && suggestEngagement()} />
               </label>
+              {f.platform === 'instagram' && (
+                <label className="text-sm font-bold">
+                  <span className="tm-dot bg-pink-400" aria-hidden="true" />{t('Average likes per post (optional)')}
+                  <input className={field} type="number" min={0} inputMode="numeric" value={f.avgLikes} onChange={(e) => set('avgLikes', e.target.value)} placeholder="25" />
+                  <span className="mt-1 block text-xs font-normal text-slate-500">{t('Instagram does not publish this number. Buyers see it marked as stated by you.')}</span>
+                </label>
+              )}
               {(f.platform === 'tiktok' || f.platform === 'facebook') && (
                 <label className="text-sm font-bold">
                   <span className="tm-dot bg-pink-400" aria-hidden="true" />{t('Total likes')}
