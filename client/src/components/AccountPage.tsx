@@ -9,7 +9,7 @@ import ThemeToggle from '../theme/ThemeToggle';
 import LanguageToggle from './LanguageToggle';
 import type { Wallet } from '../types';
 
-// tm-tiles-fit. tm-account-v2: Jano-style account hub (coloured icon tile on every row, grouped sections).
+// tm-flag (Ethiopian flag colours, compact rows). tm-tiles-fit. tm-account-v2: Jano-style account hub (coloured icon tile on every row, grouped sections).
 import TelegramConnect from './TelegramConnect'; // tm-tgbot
 function initials(name: string) {
   const p = name.trim().split(/\s+/);
@@ -22,15 +22,15 @@ const Chevron = () => (
 
 // Complete class strings so Tailwind keeps them.
 const TONES = {
-  sky: 'border-sky-500/50 bg-sky-500/15 text-sky-500',
-  teal: 'border-teal-500/50 bg-teal-500/15 text-teal-500',
-  violet: 'border-violet-500/50 bg-violet-500/15 text-violet-500',
-  rose: 'border-rose-500/50 bg-rose-500/15 text-rose-500',
-  amber: 'border-amber-500/50 bg-amber-500/15 text-amber-500',
-  emerald: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-500',
-  orange: 'border-orange-500/50 bg-orange-500/15 text-orange-500',
-  red: 'border-red-500/50 bg-red-500/15 text-red-500',
-  indigo: 'border-indigo-500/50 bg-indigo-500/15 text-indigo-500',
+  sky: 'border-transparent bg-[#078930] text-white',
+  teal: 'border-transparent bg-[#078930] text-white',
+  violet: 'border-transparent bg-[#DA121A] text-white',
+  rose: 'border-transparent bg-[#DA121A] text-white',
+  amber: 'border-transparent bg-[#FCDD09] text-[#1A1405]',
+  emerald: 'border-transparent bg-[#078930] text-white',
+  orange: 'border-transparent bg-[#DA121A] text-white',
+  red: 'border-transparent bg-[#DA121A] text-white',
+  indigo: 'border-transparent bg-[#FCDD09] text-[#1A1405]',
 } as const;
 type Tone = keyof typeof TONES;
 
@@ -55,20 +55,20 @@ const ICONS = {
 
 function Icon({ name, tone }: { name: keyof typeof ICONS; tone: Tone }) {
   return (
-    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border ${TONES[tone]}`}>
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
+    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${TONES[tone]}`}>
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
     </span>
   );
 }
 
 function Group({ title, dot, children }: { title: string; dot: string; children: ReactNode }) {
   return (
-    <section className="mt-6">
+    <section className="mt-4">
       <h2 className="flex items-center gap-2 px-1 text-xs font-extrabold uppercase tracking-widest text-slate-500">
         <span className={`h-2.5 w-2.5 rounded-full ${dot}`} aria-hidden="true" />
         {title}
       </h2>
-      <ul className="mt-2 divide-y divide-slate-200 overflow-hidden rounded-3xl border-2 border-[var(--blue)] bg-white">{children}</ul>
+      <ul className="mt-2 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-300 bg-white">{children}</ul>
     </section>
   );
 }
@@ -76,13 +76,13 @@ function Group({ title, dot, children }: { title: string; dot: string; children:
 interface ItemProps { to?: string; href?: string; onClick?: () => void; label: string; icon: keyof typeof ICONS; tone: Tone; badge?: ReactNode; danger?: boolean }
 
 function Item({ to, href, onClick, label, icon, tone, badge, danger }: ItemProps) {
-  const cls = `flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left font-bold transition hover:bg-slate-50 ${danger ? 'text-red-600' : ''}`;
+  const cls = `flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left font-bold transition hover:bg-slate-50 ${danger ? 'text-red-600' : ''}`;
   const inner = (
     <>
       <Icon name={icon} tone={tone} />
       <span className="flex-1">{label}</span>
       {badge}
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-100 text-slate-500"><Chevron /></span>
+      <span className="grid h-7 w-7 place-items-center rounded-lg bg-slate-100 text-slate-500"><Chevron /></span>
     </>
   );
   return (
@@ -94,7 +94,7 @@ function Item({ to, href, onClick, label, icon, tone, badge, danger }: ItemProps
 
 function ToggleRow({ label, icon, tone, children }: { label: string; icon: keyof typeof ICONS; tone: Tone; children: ReactNode }) {
   return (
-    <li className="flex min-h-16 items-center gap-3 px-4 py-3">
+    <li className="flex min-h-12 items-center gap-3 px-4 py-2">
       <Icon name={icon} tone={tone} />
       <span className="flex-1 font-bold">{label}</span>
       {children}
@@ -124,8 +124,8 @@ export default function AccountPage() {
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-6">
-      <section className="overflow-hidden rounded-3xl border-2 border-[var(--blue)] bg-white p-6 text-center shadow-sm">
-        <div className="mx-auto grid h-28 w-28 place-items-center rounded-full border-4 border-slate-200 bg-gradient-to-br from-[#F7D46A] to-[#D49A1B] text-4xl font-extrabold text-slate-900">{initials(user.name)}</div>
+      <section className="overflow-hidden rounded-2xl border border-slate-300 bg-white p-5 text-center shadow-sm">
+        <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border-4 border-[#FCDD09] bg-[#078930] text-3xl font-extrabold text-white ring-4 ring-[#DA121A]">{initials(user.name)}</div>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight">{user.name}</h1>
         <p className="mx-auto mt-2 inline-block max-w-full truncate rounded-full border border-slate-200 px-4 py-1.5 text-sm text-slate-600">{user.email}</p>
         <p className="mt-3"><Link to="/verify" className="inline-block rounded-full bg-[var(--gold-soft)] px-3 py-1 text-xs font-bold text-[var(--gold-text)]">{idLabel}</Link></p>
@@ -149,35 +149,35 @@ export default function AccountPage() {
         )}
       </section>
 
-      <Group title={t('Personalize')} dot="bg-sky-400">
+      <Group title={t('Personalize')} dot="bg-[#078930]">
         <Item to="/verify" icon="user" tone="sky" label={t('Personal details')} />
         <ToggleRow label={t('Language')} icon="globe" tone="indigo"><LanguageToggle /></ToggleRow>
         <ToggleRow label={t('Appearance')} icon="moon" tone="violet"><ThemeToggle /></ToggleRow>
       </Group>
 
-      <Group title={t('Account')} dot="bg-teal-400">
+      <Group title={t('Account')} dot="bg-[#FCDD09]">
         <Item to="/security" icon="shield" tone="teal" label={t('Security')} />
-        <Item to="/dashboard" icon="grid" tone="sky" label={t('Dashboard')} />
+        <Item to="/dashboard" icon="grid" tone="amber" label={t('Dashboard')} />
         {!isAdmin && <Item to="/my-listings" icon="list" tone="violet" label={t('Channels')} />}
-        {isAdmin && <Item to="/admin" icon="admin" tone="amber" label={t('Admin dashboard')} />}
+        {isAdmin && <Item to="/admin" icon="admin" tone="red" label={t('Admin dashboard')} />}
       </Group>
 
       <TelegramConnect />
 
-      <Group title={t('Messages')} dot="bg-indigo-400">
+      <Group title={t('Messages')} dot="bg-[#DA121A]">
         <Item to="/orders" icon="inbox" tone="sky" label={t('Inbox')} />
-        <Item to={isAdmin ? '/admin/support' : '/support'} icon="chat" tone="teal" label={isAdmin ? t('Support inbox') : t('Chat with Admin')} />
+        <Item to={isAdmin ? '/admin/support' : '/support'} icon="chat" tone="amber" label={isAdmin ? t('Support inbox') : t('Chat with Admin')} />
       </Group>
 
       {!isAdmin && (
-        <Group title={t('Wallet')} dot="bg-emerald-400">
+        <Group title={t('Wallet')} dot="bg-[#078930]">
           <Item to="/wallet" icon="wallet" tone="emerald" label={t('My wallet')} badge={<span className="rounded-full border border-emerald-500/50 bg-emerald-500/15 px-3 py-1 text-sm font-bold text-emerald-600">{formatETB(wallet?.availableETB ?? 0)}</span>} />
-          <Item to="/wallet" icon="swap" tone="violet" label={t('Transactions')} />
+          <Item to="/wallet" icon="swap" tone="amber" label={t('Transactions')} />
           <Item to="/wallet" icon="up" tone="orange" label={t('Withdraw')} />
         </Group>
       )}
 
-      <Group title={t('Need help?')} dot="bg-sky-400">
+      <Group title={t('Need help?')} dot="bg-[#FCDD09]">
         {TELEGRAM_URL ? <Item href={TELEGRAM_URL} icon="headset" tone="sky" label={t('Contact us')} /> : <Item to="/terms" icon="doc" tone="sky" label={t('Terms of Service')} />}
         <Item to="/privacy" icon="lock" tone="indigo" label={t('Privacy Policy')} />
       </Group>
