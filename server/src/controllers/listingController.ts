@@ -1,3 +1,4 @@
+import { notifyPriceDrop } from '../services/priceWatch';
 import { randomInt } from 'crypto';
 import { Request, Response } from 'express';
 import { FilterQuery, isValidObjectId } from 'mongoose';
@@ -585,13 +586,14 @@ export const updateListingPrice = asyncHandler(async (req: Request, res: Respons
   const { id } = req.params;
   if (!isValidObjectId(id)) throw new ApiError(400, 'Invalid listing id');
   const { priceETB: net } = priceBody.parse(req.body);
-  const l = await Listing.findById(id).select('seller status title').lean();
+  const l = await Listing.findById(id).select('seller status title priceETB').lean(); // tm-pricewatch
   if (!l || String(l.seller) !== req.user!.id) throw new ApiError(404, 'Listing not found'); // a stranger learns nothing
   if (l.status !== 'pending' && l.status !== 'active') throw new ApiError(409, 'The price is locked while a sale is in progress and after the listing is sold.');
   const rates = await getRates();
   const gross = grossForNet(net, rates.sellerCommissionRate);
   const r = await Listing.updateOne({ _id: id, status: { $in: ['pending', 'active'] } }, { $set: { priceETB: gross, sellerNetETB: net } });
   if ((r.modifiedCount ?? 0) !== 1 && (r.matchedCount ?? 0) !== 1) throw new ApiError(409, 'The listing changed. Reload and try again.');
+  if (l.status === 'active') void notifyPriceDrop(id, Number(l.priceETB ?? 0), gross);
   await audit(req, { action: 'listing.price', targetType: 'listing', targetId: id, summary: `${l.title}: seller now receives ${net} ETB` });
   res.json({ priceETB: net });
 });
@@ -617,6 +619,7 @@ export const adminEditListing = asyncHandler(async (req: Request, res: Response)
   if (l.status === 'escrow' || l.status === 'sold') throw new ApiError(409, 'A listing that is in escrow or sold cannot be edited.');
   if (await EscrowOrder.exists({ listing: id, status: { $in: OPEN_ORDER_STATUSES } })) throw new ApiError(409, 'This listing has an open escrow order. Resolve the order first.');
   const changed: string[] = [];
+  let dropFrom = 0;
   if (body.title !== undefined && body.title !== l.title) { l.title = body.title; changed.push('title'); }
   if (body.description !== undefined && body.description !== l.description) { l.description = body.description; changed.push('description'); }
   if (body.category !== undefined && body.category !== l.category) { l.category = body.category; changed.push('category'); }
@@ -628,10 +631,11 @@ export const adminEditListing = asyncHandler(async (req: Request, res: Response)
   }
   if (body.sellerReceivesETB !== undefined) {
     const gross = grossForNet(body.sellerReceivesETB, (await getRates()).sellerCommissionRate);
-    if (gross !== l.priceETB) { l.priceETB = gross; l.sellerNetETB = body.sellerReceivesETB; changed.push('price'); }
+    if (gross !== l.priceETB) { dropFrom = l.priceETB; l.priceETB = gross; l.sellerNetETB = body.sellerReceivesETB; changed.push('price'); }
   }
   if (changed.length) {
     await l.save();
+    if (dropFrom > 0 && l.status === 'active') void notifyPriceDrop(id, dropFrom, l.priceETB);
     await audit(req, { action: 'listing.edit', targetType: 'listing', targetId: id, summary: `${l.title}: changed ${changed.join(', ')}` });
   }
   res.json({ ok: true, changed });
