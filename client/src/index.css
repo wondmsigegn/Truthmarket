@@ -259,3 +259,8 @@ html[data-palette="navy"]:not(.dark) .tm-admin-gold { background: linear-gradien
 /* tm-navblue: active bottom-nav item is blue with the navy palette (light #2563EB on #F3F6FB, dark #7DB0FF on the dark bar). */
 html[data-palette="navy"]:not(.dark) nav:has(.tm-fab) a[aria-current="page"] { color: #2563EB !important; }
 html[data-palette="navy"].dark nav:has(.tm-fab) a[aria-current="page"] { color: #7DB0FF !important; }
+
+/* tm-navblue2: also colour the children (icon + label) of the active bottom-nav item; dark mode uses the light blue. */
+html[data-palette="navy"]:not(.dark) nav:has(.tm-fab) a[aria-current="page"] * { color: #2563EB !important; }
+html[data-palette="navy"].dark nav:has(.tm-fab) a[aria-current="page"],
+html[data-palette="navy"].dark nav:has(.tm-fab) a[aria-current="page"] * { color: #7DB0FF !important; }
