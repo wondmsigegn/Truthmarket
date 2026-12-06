@@ -5,6 +5,8 @@ const schema = new Schema(
   {
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     platform: { type: String, maxlength: 20 },
+    /** tm-alertplatforms: several platforms in one alert (empty = any). The older single `platform` still works. */
+    platforms: { type: [String], default: [] },
     category: { type: String, maxlength: 60 },
     minSubscribers: { type: Number, min: 0 },
     maxPriceETB: { type: Number, min: 0 },

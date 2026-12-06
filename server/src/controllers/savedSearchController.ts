@@ -4,12 +4,14 @@ import { z } from 'zod';
 import { asyncHandler } from '../utils/http';
 import { ApiError } from '../utils/http';
 import { SavedSearch } from '../models/SavedSearch';
+import { PLATFORMS } from '../models/Listing'; // tm-alertplatforms
 
 const MAX_ALERTS = 5;
 const num = z.preprocess((v) => (v === '' || v === undefined || v === null ? undefined : Number(v)), z.number().int().min(0).max(1_000_000_000).optional());
 const text = (n: number) => z.preprocess((v) => (v === '' || v === null ? undefined : v), z.string().trim().max(n).optional());
 const createSchema = z.object({
   platform: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.string().regex(/^[a-z_]{1,20}$/).optional()),
+  platforms: z.preprocess((v) => (typeof v === 'string' && v ? v.split(',') : undefined), z.array(z.enum(PLATFORMS)).max(6).optional()).transform((a) => (a ? [...new Set(a)] : undefined)), // tm-alertplatforms
   category: text(60),
   minSubscribers: num,
   maxPriceETB: num,
@@ -24,7 +26,7 @@ export const listSavedSearches = asyncHandler(async (req: Request, res: Response
 /** POST /api/saved-searches?platform=&category=&minSubscribers=&maxPriceETB= - at least one filter, at most 5 alerts per user. */
 export const createSavedSearch = asyncHandler(async (req: Request, res: Response) => {
   const b = createSchema.parse(req.query);
-  if (!b.platform && !b.category && b.minSubscribers === undefined && b.maxPriceETB === undefined) {
+  if (!b.platform && !(b.platforms && b.platforms.length) && !b.category && b.minSubscribers === undefined && b.maxPriceETB === undefined) {
     throw new ApiError(400, 'Choose at least one filter first');
   }
   if ((await SavedSearch.countDocuments({ user: req.user!.id })) >= MAX_ALERTS) {

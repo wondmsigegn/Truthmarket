@@ -77,6 +77,7 @@ export const AM: Record<string, string> = {
   'Followers': 'ተከታዮች',
   'Monthly visitors': 'ወርሃዊ ጎብኚዎች',
   'Avg post views': 'አማካይ የፖስት እይታ',
+  'Choose platforms for the alert': 'ለማንቂያው መድረኮችን ይምረጡ',
   'Share on Telegram': 'በቴሌግራም አጋራ',
   'Add a screenshot': 'ስክሪንሻት ጨምር',
   'View screenshots': 'ስክሪንሻቶችን አሳይ',

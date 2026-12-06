@@ -84,7 +84,8 @@ export async function pushNotification(userId: string, am: string, en: string, l
   const u = await User.findById(userId).select('telegramChatId').lean();
   if (!u?.telegramChatId) return;
   const path = link.startsWith('/') ? link : '/orders';
-  await send(u.telegramChatId, `🔔 ${en}\n\n${am}`, [openApp(path, 'Open')]);
+  const linkLine = path.startsWith('/listing/') ? `\n\n${appUrl()}${path}` : ''; // tm-alertplatforms: the plain link too
+  await send(u.telegramChatId, `🔔 ${en}\n\n${am}${linkLine}`, [openApp(path, 'Open')]);
 }
 
 /* ---------- commands ---------- */

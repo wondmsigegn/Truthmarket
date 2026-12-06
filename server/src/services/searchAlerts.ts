@@ -18,6 +18,7 @@ export async function notifySavedSearches(listing: unknown): Promise<void> {
       user: { $ne: l.seller },
       $and: [
         { platform: { $in: [null, l.platform ?? null] } },
+        { $or: [{ platforms: { $exists: false } }, { platforms: { $size: 0 } }, { platforms: l.platform ?? '' }] }, // tm-alertplatforms
         { category: { $in: [null, l.category ?? null] } },
         { $or: [{ minSubscribers: null }, { minSubscribers: { $lte: subs } }] },
         { $or: [{ maxPriceETB: null }, { maxPriceETB: { $gte: price } }] },
