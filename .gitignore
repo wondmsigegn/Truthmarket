@@ -8,3 +8,5 @@ storage/
 key*.txt
 # database backups contain private data
 backups/
+collect*.py
+review*.txt
