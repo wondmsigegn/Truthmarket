@@ -21,6 +21,7 @@ import screenshotRoutes from './routes/screenshotRoutes';
 import reportRoutes from './routes/reportRoutes';
 import favoriteRoutes from './routes/favoriteRoutes';
 import notificationRoutes from './routes/notificationRoutes';
+import savedSearchRoutes from './routes/savedSearchRoutes'; // tm-savedsearch
 import reviewRoutes from './routes/reviewRoutes';
 import walletRoutes from './routes/walletRoutes';
 import telegramRoutes from './routes/telegramRoutes'; // tm-tgbot
@@ -101,6 +102,7 @@ app.use('/api/escrow', escrowRoutes);
 app.use('/api/disputes', disputeRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/saved-searches', savedSearchRoutes); // tm-savedsearch
 app.use('/api/support', supportRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/telegram', telegramRoutes); // tm-tgbot

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import SavedAlertBar from './SavedAlertBar'; // tm-savedsearch
 import { api, errorMessage, qs } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -194,6 +195,7 @@ export default function Marketplace() {
         </p>
       </div>
 
+      <div className="mt-4"><SavedAlertBar platform={platform} category={category} minAudience={minAudience} maxPrice={maxPrice} loggedIn={!!user} /></div>
       <div className="mt-4">
       <div className="flex flex-wrap gap-1.5 sm:gap-2" role="tablist" aria-label={t('Platform filter')}>
         <button

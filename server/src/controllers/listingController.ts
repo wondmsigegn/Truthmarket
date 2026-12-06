@@ -1,3 +1,4 @@
+import { notifySavedSearches } from '../services/searchAlerts'; // tm-savedsearch
 import { notifyPriceDrop } from '../services/priceWatch';
 import { randomInt } from 'crypto';
 import { Request, Response } from 'express';
@@ -487,6 +488,7 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
   if (config.listingAutoApprove) {
     void sendTelegramToAdmins(`🆕 New listing is live (auto-approved): ${body.platform} ${body.handle}, ${body.priceETB} ETB.`).catch(() => undefined);
   }
+  if (config.listingAutoApprove) void notifySavedSearches(listing).catch(() => undefined); // tm-savedsearch
   const { proofCode, photo: _photo, ...publicDoc } = (typeof listing.toObject === 'function' ? listing.toObject() : listing) as Record<string, unknown>;
   res.status(201).json({ listing: shapeListingPrice(publicDoc as unknown as { priceETB: number; sellerNetETB?: number; seller?: unknown }, rates, req.user), proofCode });
 });
@@ -539,6 +541,7 @@ export const updateListingStatus = asyncHandler(async (req: Request, res: Respon
   if (body.status === 'rejected') current.rejectionReason = body.rejectionReason ?? 'Rejected by moderator';
   else current.rejectionReason = undefined;
   await current.save();
+  if (prevStatus === 'pending' && body.status === 'active') void notifySavedSearches(current).catch(() => undefined); // tm-savedsearch
   await audit(req, { action: 'listing.status', targetType: 'listing', targetId: id, summary: `${current.title}: ${prevStatus} -> ${body.status}${body.verified !== undefined ? (body.verified ? ' (verified)' : ' (badge removed)') : ''}` });
 
   res.json({ listing: current });
