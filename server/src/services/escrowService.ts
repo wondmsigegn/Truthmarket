@@ -224,6 +224,34 @@ export async function runSweep(): Promise<void> {
     }
   }
 
+  // 2b. tm-renew: an active listing nobody confirmed for 60 days gets ONE reminder (bell). Nothing is hidden or changed: the seller taps "Still for sale".
+  try {
+    const cutoff = new Date(now.getTime() - 60 * 24 * 3_600_000);
+    const old = await Listing.find({
+      status: 'active',
+      staleNoticeAt: { $exists: false },
+      createdAt: { $lte: cutoff },
+      $and: [
+        { $or: [{ approvedAt: { $exists: false } }, { approvedAt: { $lte: cutoff } }] },
+        { $or: [{ renewedAt: { $exists: false } }, { renewedAt: { $lte: cutoff } }] },
+      ],
+    }).select('seller handle').limit(50).lean();
+    for (const l of old) {
+      const claim = await Listing.updateOne({ _id: l._id, staleNoticeAt: { $exists: false } }, { $set: { staleNoticeAt: now } });
+      if ((claim.modifiedCount ?? 0) !== 1) continue;
+      const { Notification } = await import('../models/Notification');
+      const h = String(l.handle ?? '').slice(0, 60) || 'your listing';
+      await Notification.create({
+        user: l.seller,
+        am: `${h} አሁንም ይሸጣል? ከ60 ቀን በላይ ሆኖታል። በ My channels ውስጥ "አሁንም ይሸጣል" ይንኩ።`,
+        en: `Still selling ${h}? It has been listed for over 60 days. Open My channels and tap "Still for sale".`,
+        link: '/my-listings',
+      });
+    }
+  } catch (e) {
+    console.error('Sweep: listing reminder failed', (e as Error).message);
+  }
+
   // 3. Repair / upgrade ledgers: finishes a payment the server stopped in the middle of, and brings orders written
   //    before this release up to the current rules. Safe to repeat: every row is unique per order.
   const gaps = await EscrowOrder.find({

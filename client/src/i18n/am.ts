@@ -77,6 +77,8 @@ export const AM: Record<string, string> = {
   'Followers': 'ተከታዮች',
   'Monthly visitors': 'ወርሃዊ ጎብኚዎች',
   'Avg post views': 'አማካይ የፖስት እይታ',
+  'Still for sale': 'አሁንም ይሸጣል',
+  'Confirmed': 'ተረጋግጧል',
   'I can log in to the account myself': 'ወደ አካውንቱ በራሴ መግባት እችላለሁ',
   'I changed the password and the recovery e-mail or phone': 'የይለፍ ቃሉን እና የማገገሚያ ኢሜይሉን ወይም ስልኩን ቀይሬያለሁ',
   'I turned on or reset two-step verification (2FA)': 'ባለ ሁለት ደረጃ ማረጋገጫን (2FA) አብርቻለሁ ወይም እንደገና አስጀምሬያለሁ',

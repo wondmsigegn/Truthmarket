@@ -98,6 +98,7 @@ export default function MyListingsPage() {
                 </div>
                 <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${s.tone}`}>{t(s.label)}</span>
               </div>
+              {l.status === 'active' && <RenewButton listing={l} />}
               {l.status === 'rejected' && l.rejectionReason && (
                 <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{t('Reason')}: {l.rejectionReason}</p>
               )}
@@ -114,5 +115,31 @@ export default function MyListingsPage() {
         })}
       </ul>
     </main>
+  );
+}
+
+// tm-renew: shown on an active listing about 50 days after it was created or last confirmed.
+function RenewButton({ listing }: { listing: Listing }) {
+  const { t } = useI18n();
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const x = listing as unknown as { _id?: string; id?: string; renewedAt?: string; approvedAt?: string; createdAt?: string };
+  const since = new Date(x.renewedAt ?? x.approvedAt ?? x.createdAt ?? Date.now()).getTime();
+  if (done) return <p className="mt-2 text-sm font-semibold text-emerald-800" role="status">{t('Confirmed')}</p>;
+  if (Date.now() - since < 50 * 24 * 3_600_000) return null;
+  const id = x._id ?? x.id;
+  if (!id) return null;
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try { await api(`/listings/${id}/renew`, { method: 'POST' }); setDone(true); } catch { /* the button stays, the seller can try again */ } finally { setBusy(false); }
+      }}
+      className="mt-2 inline-flex min-h-10 items-center rounded-full border border-slate-300 px-4 py-1.5 text-sm font-bold hover:bg-slate-100 disabled:opacity-50"
+    >
+      {t('Still for sale')}
+    </button>
   );
 }

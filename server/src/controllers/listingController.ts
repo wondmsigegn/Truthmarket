@@ -640,3 +640,12 @@ export const adminEditListing = asyncHandler(async (req: Request, res: Response)
   }
   res.json({ ok: true, changed });
 });
+
+/** POST /api/listings/:id/renew - tm-renew: the seller confirms the listing is still for sale (restarts the 60-day reminder clock). Changes nothing else. */
+export const renewListing = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!isValidObjectId(id)) throw new ApiError(400, 'Invalid listing id');
+  const r = await Listing.updateOne({ _id: id, seller: req.user!.id, status: 'active' }, { $set: { renewedAt: new Date() }, $unset: { staleNoticeAt: 1 } });
+  if ((r.matchedCount ?? 0) !== 1) throw new ApiError(404, 'Listing not found'); // a stranger learns nothing
+  res.json({ ok: true });
+});

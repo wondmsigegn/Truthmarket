@@ -90,6 +90,9 @@ const listingSchema = new Schema(
     proofClaimedAt: Date,
     approvedAt: Date,
     soldAt: Date,
+    /** tm-renew: when the seller last confirmed the listing is still for sale, and when the one reminder was sent. */
+    renewedAt: Date,
+    staleNoticeAt: Date,
     /** Set by an admin only. Featured active listings are shown first in the marketplace with a gold badge. */
     featured: { type: Boolean, default: false },
     featuredAt: Date,

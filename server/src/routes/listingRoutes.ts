@@ -1,8 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import {
-  adminEditListing, claimProof, createListing, deleteListing, getProof, getListing, getListings, getAvatar, getStats, getMyStats, lookupLink, setFeatured, updateListingPrice, updateListingStatus,
-} from '../controllers/listingController';
+  adminEditListing, claimProof, createListing, deleteListing, getProof, getListing, getListings, getAvatar, getStats, getMyStats, lookupLink, setFeatured, updateListingPrice, updateListingStatus, renewListing } from '../controllers/listingController';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/auth';
 import { addGalleryPhoto, getGalleryPhoto, removeGalleryPhoto } from '../controllers/galleryController';
 import { requireKyc } from '../middleware/kycMiddleware';
@@ -11,7 +10,8 @@ const router = Router();
 
 router.get('/', optionalAuth, getListings);
 router.get('/stats', requireAuth, requireAdmin, getStats); // must stay above "/:id"
-router.get('/mine/stats', requireAuth, getMyStats); // tm-analytics: must stay above "/:id"
+router.get('/mine/stats', requireAuth, getMyStats);
+router.post('/:id/renew', requireAuth, renewListing); // tm-renew // tm-analytics: must stay above "/:id"
 router.get('/:id', optionalAuth, getListing);
 router.get('/:id/proof', requireAuth, getProof);
 router.get('/:id/avatar', getAvatar);
