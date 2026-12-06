@@ -255,3 +255,7 @@ html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"],
 html[data-palette="navy"]:not(.dark) [class*="bg-[var(--gold)]"] * { color: #FFFFFF; }
 html[data-palette="navy"]:not(.dark) .tm-fab { background: linear-gradient(135deg, #3B82F6, #2563EB); color: #FFFFFF; box-shadow: 0 10px 26px -6px rgb(37 99 235 / .55); }
 html[data-palette="navy"]:not(.dark) .tm-admin-gold { background: linear-gradient(135deg, #3B82F6, #2563EB); color: #FFFFFF; }
+
+/* tm-navblue: active bottom-nav item is blue with the navy palette (light #2563EB on #F3F6FB, dark #7DB0FF on the dark bar). */
+html[data-palette="navy"]:not(.dark) nav:has(.tm-fab) a[aria-current="page"] { color: #2563EB !important; }
+html[data-palette="navy"].dark nav:has(.tm-fab) a[aria-current="page"] { color: #7DB0FF !important; }

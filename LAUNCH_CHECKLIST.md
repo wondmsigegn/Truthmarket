@@ -131,3 +131,17 @@ Keep a copy of all of them in a password manager.
 - [ ] Legal review of Terms, Privacy and the refund and dispute policies.
 - [ ] `LISTING_AUTO_APPROVE=false` when the owner decides (kept On for now).
 - [ ] Remove test listings and test orders; ledger-balance test not written yet.
+
+<!-- tm-status-2026-12-06 -->
+## Status on 6 Dec 2026
+
+Done since 5 Dec (all in test mode, no real money):
+- [x] Buyer release checklist: four ticks before the buyer can press "I received it - release funds".
+- [x] Checkout wording corrected: funds are NOT released by time alone; an unusual order goes to the team first.
+- [x] Price-drop bell alerts for buyers who saved a listing (no amount in the message, 6-hour cooldown).
+- [x] 60-day listing reminder (alert only, nothing is hidden) and "Still for sale" button on My channels.
+- [x] Saved-search alerts: a buyer keeps up to 5; the seller never sees who. Live test with a second account still to do.
+- [x] Admin CSV export exists (Commission & Revenue).
+- [ ] "Similar sold prices": postponed until there are at least 5 real completed sales (no invented numbers).
+
+Still open before real money (unchanged): Chapa live keys (owner approval only), Render Starter + Disk, commercial frontend hosting (Vercel Hobby is non-commercial), AfroMessage credit and sender name then NOTIFY_SMS=true, email provider, own domain, Atlas M10 + backups, legal review, remove test listings and orders, ledger-balance test.
