@@ -29,6 +29,7 @@ import { registerWebhook } from './services/telegramBot'; // tm-tgbot
 import webhookRoutes from './routes/webhookRoutes';
 import { reportError, heartbeat } from './services/monitor';
 import { startSweeper } from './services/escrowService';
+import { startDailySummary } from './services/dailySummary'; // tm-dailysummary
 import { getRates } from './services/settings';
 
 const app = express();
@@ -127,6 +128,7 @@ async function main() {
   server.requestTimeout = 30_000; // a request that takes longer than 30s to arrive is dropped (slow-connection attacks)
   server.headersTimeout = 15_000;
   startSweeper();
+  startDailySummary(); // tm-dailysummary
   void registerWebhook(); // tm-tgbot: tells Telegram where to send bot messages (only when the bot is set up in Render)
 
   const shutdown = async () => {
