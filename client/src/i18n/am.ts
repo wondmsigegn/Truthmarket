@@ -259,7 +259,7 @@ export const AM: Record<string, string> = {
   'You pay on Chapa\'s secure page with Telebirr, CBE Birr, Awash or a card.': 'በቻፓ ደህንነቱ የተጠበቀ ገጽ በቴሌብር፣ በሲቢኢ ብር፣ በአዋሽ ወይም በካርድ ይከፍላሉ።',
   'When Chapa confirms the payment, {share} ({amount}) of the listing price is locked for the seller and {rate} is the Truth Market commission. The {fee} service fee is kept by Truth Market and does not reduce the seller\'s share. No one has to approve it.': 'ቻፓ ክፍያውን ሲያረጋግጥ፣ ከዝርዝሩ ዋጋ {share} ({amount}) ለሻጩ ይቆለፋል፤ {rate} የTruth Market ኮሚሽን ነው። የ{fee} የአገልግሎት ክፍያ በTruth Market ይያዛል፤ የሻጩን ድርሻ አይቀንስም። ማንም ማጽደቅ አያስፈልገውም።',
   'The seller hands over the account. You then have {hours} hours to check it.': 'ሻጩ መለያውን ያስተላልፋል። ከዚያ ለመፈተሽ {hours} ሰዓታት አሉዎት።',
-  'You release the funds, or they release automatically after {hours} hours if there is no problem. Report a problem and the funds stay locked.': 'ገንዘቡን እርስዎ ይለቃሉ፤ ወይም ችግር ከሌለ ከ{hours} ሰዓታት በኋላ በራስ ይለቀቃል። ችግር ካሳወቁ ገንዘቡ እንደተቆለፈ ይቆያል።',
+  'You release the funds when you are satisfied. When the {hours} hours end, a quick safety check runs; if anything is unusual, our team reviews it first. Report a problem and the funds stay locked.': 'ሲረኩ ገንዘቡን ትለቃለህ። {hours} ሰዓቱ ሲያልቅ ፈጣን የደህንነት ፍተሻ ይደረጋል፤ ያልተለመደ ነገር ካለ ቡድናችን መጀመሪያ ይመረምራል። ችግር ካሳወቅህ ገንዘቡ እንደተቆለፈ ይቆያል።', // tm-noautorelease
   'Cancel': 'ተወው',
   'Opening Chapa...': 'ቻፓን በመክፈት ላይ...',
   'Payments are off (demo mode)': 'ክፍያ ጠፍቷል (የሙከራ ሁነታ)',

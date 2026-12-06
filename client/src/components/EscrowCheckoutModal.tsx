@@ -119,7 +119,7 @@ export default function EscrowCheckoutModal({ listing, onClose }: Props) {
                 {t("When Chapa confirms the payment, the seller's part is locked in escrow. No one has to approve it.")}
               </li>
               <li>{t('The seller hands over the account. You then have {hours} hours to check it.', { hours: inspectionHours })}</li>
-              <li>{t('You release the funds, or they release automatically after {hours} hours if there is no problem. Report a problem and the funds stay locked.', { hours: inspectionHours })}</li>
+              <li>{t('You release the funds when you are satisfied. When the {hours} hours end, a quick safety check runs; if anything is unusual, our team reviews it first. Report a problem and the funds stay locked.', { hours: inspectionHours })}</li>
             </ol>
           </div>
 
