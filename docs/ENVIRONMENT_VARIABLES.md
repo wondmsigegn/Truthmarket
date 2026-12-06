@@ -28,7 +28,7 @@ Names only. Secrets live ONLY in the Render dashboard (or your own terminal), ne
 | `ENABLE_LIVE_PAYMENTS` | no | yes | server/src/config.ts | --- Real money switch ------------------------------------------------------------ Keep this false (or unset) until Chapa TEST-mode payments |
 | `GEMINI_API_KEY` | yes | no | server/src/config.ts |  |
 | `GEMINI_MODEL` | no | no | server/src/config.ts |  |
-| `INSPECTION_HOURS` | no | yes | server/src/config.ts | Buyer inspection window after the seller reports the handover; funds auto-release when it ends without a dispute |
+| `INSPECTION_HOURS` | no | yes | server/src/config.ts | Buyer inspection window after the seller reports the handover; funds are never released by time alone: when it ends, `AUTO_RELEASE` decides (off by default = the admin decides; `safe` = only orders that pass the safety checks are released automatically) |
 | `KYC_AUTO_APPROVE` | no | yes | server/src/config.ts | Identity. false (default, REQUIRED unless a real ID-verification service backs it) = every National ID is reviewed by an admin after the SMS |
 | `KYC_ENCRYPTION_KEY` | yes | yes | server/src/config.ts | --- Identity verification (National ID + phone + SMS code) ------------------ 32 random bytes, base64. Encrypts ID photos and numbers. LOSIN |
 | `KYC_HASH_KEY` | yes | yes | server/src/config.ts | At least 32 characters. Used for ID fingerprints and OTP hashes. node -e "console.log(require('crypto').randomBytes(32).toString('hex'))" |
