@@ -3,6 +3,7 @@ import { api, errorMessage } from '../api';
 import { useI18n } from '../i18n/I18nContext';
 import { formatDate } from '../lib/format';
 import type { Dispute } from '../types';
+import EvidencePhotos from './EvidencePhotos'; // tm-evidencephotos
 
 const field = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
 const REASONS: [string, string][] = [
@@ -62,7 +63,7 @@ export function DisputeStart({ orderId, onDone }: { orderId: string; onDone: () 
       <label className="block text-sm font-semibold">
         {t('Evidence links (optional, one per line, up to 5)')}
         <textarea className={field} rows={2} placeholder="https://..." value={links} onChange={(e) => setLinks(e.target.value)} />
-        <span className="mt-1 block text-xs font-normal text-slate-500">{t('Upload screenshots or videos to Telegram, Google Drive or Imgur and paste the link. Files are not stored here.')}</span>
+        <span className="mt-1 block text-xs font-normal text-slate-500">{t('Upload screenshots or videos to Telegram, Google Drive or Imgur and paste the link. You can also add screenshots after you send the report.')}</span>
       </label>
       {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
       <div className="flex gap-2">
@@ -118,6 +119,7 @@ export function DisputeThread({ orderId, admin = false, disputeId }: { orderId?:
           {d.evidenceLinks.map((u) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer nofollow" className="break-all font-semibold text-blue-700 underline">{u}</a></li>)}
         </ul>
       )}
+      <EvidencePhotos disputeId={d.id} count={(d as unknown as { photoCount?: number }).photoCount ?? 0} open={open} />
       <ul className="mt-3 space-y-2">
         {d.messages.map((m, i) => (
           <li key={i} className={`rounded-lg px-3 py-2 ${m.role === 'admin' ? 'bg-blue-100' : 'bg-white'}`}>

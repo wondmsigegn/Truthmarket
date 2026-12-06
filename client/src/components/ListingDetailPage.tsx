@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { shareLink, telegramShare } from '../lib/shareLink'; // tm-share
 import { api, errorMessage } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -84,8 +85,8 @@ export default function ListingDetailPage() {
   async function share() {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: listing!.title, url });
-      else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+      if (navigator.share) await navigator.share({ title: listing!.title, url: shareLink(listing!._id, url) }); // tm-share
+      else { await navigator.clipboard.writeText(shareLink(listing!._id, url)); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     } catch { /* the person closed the share sheet */ }
   }
 
@@ -178,6 +179,7 @@ export default function ListingDetailPage() {
               </button>
             )}
             <button type="button" onClick={share} className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold hover:bg-slate-50">{copied ? t('Link copied') : t('Share')}</button>
+            <a href={telegramShare(shareLink(listing._id, window.location.href), listing.title)} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold hover:bg-slate-50">{t('Share on Telegram')}</a> {/* tm-share */}
             {!isOwn && <Link to={`/support?listing=${listing._id}`} className="px-2 py-3 text-xs font-semibold text-slate-500 hover:text-[var(--blue-text)] hover:underline">{t('Ask support about this listing')}</Link>}
             {!isOwn && <button type="button" onClick={() => (user ? setReporting(true) : needLogin())} className="px-2 py-3 text-xs font-semibold text-slate-500 hover:text-red-700 hover:underline">{t('Report this listing')}</button>}
           </div>
