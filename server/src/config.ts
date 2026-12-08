@@ -178,6 +178,10 @@ export const paymentsMode = (): 'demo' | 'test' | 'live' => (!config.chapa.secre
 
 /** Called when the API starts, so a missing payment key fails loudly instead of at the first purchase. */
 export function assertPaymentConfig(): void {
+  if (process.env.PAYMENT_MODE === 'manual') {
+    console.warn('MANUAL PAYMENT MODE: buyers pay by bank transfer and an administrator confirms each payment.');
+    return;
+  }
   if (!config.chapa.secretKey) {
     // A real deployment must never start without a payment provider. Locally the site starts in labelled DEMO mode: browsing works,
     // checkout shows the price, fee and total, but no payment can be created or marked as paid.

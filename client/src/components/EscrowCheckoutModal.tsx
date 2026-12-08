@@ -1,3 +1,4 @@
+import { useManualPay } from '../lib/manualPay';
 import { useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from '../api';
 import { formatETB } from '../lib/format';
@@ -32,6 +33,7 @@ export default function EscrowCheckoutModal({ listing, onClose }: Props) {
   // An administrator's listing carries the internal gross price in priceETB and the buyer total in buyerPriceETB; everyone else gets the total in priceETB.
   const payable = (listing as { buyerPriceETB?: number }).buyerPriceETB ?? listing.priceETB;
   const { inspectionHours, paymentsMode } = useAppConfig();
+  const manual = useManualPay();
   const { t } = useI18n();
   const demo = paymentsMode === 'demo';
   const [busy, setBusy] = useState(false);
@@ -56,6 +58,7 @@ export default function EscrowCheckoutModal({ listing, onClose }: Props) {
     setError('');
     try {
       const r = await api<{ order: EscrowOrder; checkoutUrl: string }>('/escrow', { method: 'POST', body: { listingId: listing._id, expectedTotalETB: payable } });
+      if (!r.checkoutUrl) { window.location.assign('/orders'); return; } // bank transfer: the instructions are on the Orders page
       if (!isChapaUrl(r.checkoutUrl)) throw new Error('The payment link was not valid. Please try again.');
       window.location.assign(r.checkoutUrl); // the page unloads here, so busy stays on
     } catch (e) {
@@ -139,7 +142,7 @@ export default function EscrowCheckoutModal({ listing, onClose }: Props) {
             disabled={busy || demo}
             className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? t('Opening Chapa...') : demo ? t('Payments are off (demo mode)') : t('Pay {total} with Chapa', { total: formatETB(total) })}
+            {busy ? (manual ? t('Creating order...') : t('Opening Chapa...')) : demo ? t('Payments are off (demo mode)') : (manual ? t('Place order {total}', { total: formatETB(total) }) : t('Pay {total} with Chapa', { total: formatETB(total) }))}
           </button>
         </div>
       </div>

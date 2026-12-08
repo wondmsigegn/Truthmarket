@@ -49,6 +49,7 @@ export async function settlePayment(txRef: string, source: Source): Promise<Orde
     return order;
   }
 
+  if (order.paymentMethod === 'manual') return order; // bank transfer: only an administrator can confirm it (settleManual)
   const paid = await verifyTransaction(txRef);
   if (!paid || !paid.paid) return order; // not paid (yet)
 
@@ -373,4 +374,26 @@ export async function reconcileRefunds(): Promise<void> {
       console.error('Refund reconcile failed', String(o._id), (e as Error).message);
     }
   }
+}
+
+/** tm-manualpay: a bank-transfer payment confirmed by an administrator who saw the money in the bank. Same one-transaction step as settlePayment. */
+export async function settleManual(orderId: string, adminId: string, reference: string, amountETB: number): Promise<OrderDoc | null> {
+  const order = await EscrowOrder.findById(orderId);
+  if (!order || order.paymentMethod !== 'manual' || order.status !== 'PENDING_PAYMENT') return order;
+  const { commissionETB, sellerEscrowETB } = splitAmount(order.priceETB, order.commissionRate);
+  const settled = await runAtomic(async (session) => {
+    const updated = await EscrowOrder.findOneAndUpdate(
+      { _id: order._id, status: 'PENDING_PAYMENT', paymentMethod: 'manual' },
+      {
+        $set: { status: 'FUNDS_HELD_IN_ESCROW', fundsHeldAt: new Date(), commissionETB, sellerEscrowETB, paidETB: Math.round(amountETB), chapaReference: `MANUAL:${reference}` },
+        $push: { timeline: event('FUNDS_HELD_IN_ESCROW', 'admin', adminId, `Bank payment confirmed by admin, ref ${reference}`) },
+      },
+      { new: true, session },
+    );
+    if (!updated) return EscrowOrder.findById(order._id).session(session ?? null);
+    await recordFundsHeld(updated, session);
+    return updated;
+  });
+  if (settled && settled.status === 'FUNDS_HELD_IN_ESCROW') void notifyOrder(settled._id, 'paid');
+  return settled;
 }

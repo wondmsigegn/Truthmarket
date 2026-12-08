@@ -3,6 +3,7 @@ import { exportCsv, getCommissionSettings, payables, putCommissionSettings, repo
 import { ownerEarnings, recordOwnerWithdrawal, voidOwnerWithdrawal } from '../controllers/ownerEarningsController'; // tm-owner
 import { adminList as listDisputes, adminResolve as resolveDispute } from '../controllers/disputeController';
 import { adminListReceipts } from '../controllers/receiptController';
+import { confirmManual, rejectManual } from '../controllers/manualPayController';
 import { adminListReports, adminResolveReport } from '../controllers/reportController';
 import { listAudit } from '../controllers/auditController';
 import { suspendSeller } from '../controllers/sellerAdminController';
@@ -42,6 +43,8 @@ router.post('/revenue/owner', recordOwnerWithdrawal); // tm-owner
 router.post('/revenue/owner/:id/void', voidOwnerWithdrawal); // tm-ownerundo
 router.get('/audit', listAudit);
 router.get('/receipts', adminListReceipts);
+router.post('/manual-pay/:id/confirm', confirmManual);
+router.post('/manual-pay/:id/reject', rejectManual);
 router.get('/reports', adminListReports);
 router.post('/reports/:id/resolve', adminResolveReport);
 router.post('/sellers/:id/suspend', suspendSeller);

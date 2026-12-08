@@ -1,11 +1,12 @@
 import { Request, Response } from 'express';
-import { isValidObjectId } from 'mongoose';
+import { Types, isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { EscrowOrder } from '../models/EscrowOrder';
 import { PaymentReceipt } from '../models/PaymentReceipt';
 import { audit } from '../services/audit';
 import { deleteImage, loadImage, sniffImage, storeImage } from '../services/kycCrypto';
 import { sendTelegramToAdmins } from '../services/notify';
+import { manualPayOn, normalizeRef } from '../services/manualPay';
 import { ApiError, asyncHandler } from '../utils/http';
 
 const MAX_PER_ORDER = 3;
@@ -45,6 +46,13 @@ export const uploadReceipt = asyncHandler(async (req: Request, res: Response) =>
   if (!ALLOWED.includes(order.status)) throw new ApiError(409, 'This order is already paid, so no receipt is needed. If something is wrong, open a dispute.');
   if ((await PaymentReceipt.countDocuments({ order: b.orderId })) >= MAX_PER_ORDER) throw new ApiError(409, `You can send up to ${MAX_PER_ORDER} receipts for one order`);
 
+  if (manualPayOn()) {
+    // Bank transfer: the transaction number is required and can be used for one order only.
+    const ref = normalizeRef(b.reference ?? '');
+    if (ref.length < 4) throw new ApiError(400, 'Type the transaction number from your bank or Telebirr message');
+    if (await PaymentReceipt.exists({ reference: ref, order: { $ne: new Types.ObjectId(b.orderId) } })) throw new ApiError(409, 'This transaction number was already used for another order');
+    b.reference = ref;
+  }
   const { bytes, mime } = parseReceipt(b.imageDataUrl);
   const file = await storeImage(bytes, req.user!.id);
   let doc;
@@ -54,7 +62,11 @@ export const uploadReceipt = asyncHandler(async (req: Request, res: Response) =>
     await deleteImage(file); // no orphan file when the record could not be saved
     throw e;
   }
-  void sendTelegramToAdmins(`🧾 Payment receipt received for order ${order.txRef} (${order.totalETB || order.priceETB} ETB, status ${order.status}). Compare it with the Chapa dashboard.`).catch(() => undefined);
+  void sendTelegramToAdmins(`🧾 Payment receipt received for order ${order.txRef} (${order.totalETB || order.priceETB} ETB, status ${order.status}). ${manualPayOn() ? 'Check your bank app, then confirm it in Admin > Receipts.' : 'Compare it with the Chapa dashboard.'}`).catch(() => undefined);
+  if (manualPayOn() && order.status === 'PENDING_PAYMENT') {
+    // The order must not expire while an administrator is checking the bank.
+    await EscrowOrder.updateOne({ _id: b.orderId, status: 'PENDING_PAYMENT' }, { $max: { expiresAt: new Date(Date.now() + 72 * 3600 * 1000) } });
+  }
   res.status(201).json({ receipt: meta(doc) });
 });
 

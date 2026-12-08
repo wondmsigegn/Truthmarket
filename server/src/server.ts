@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { assertKycConfig, assertPaymentConfig, assertProductionConfig, config, paymentsMode } from './config';
+import { manualPayOn } from './services/manualPay';
+import manualPayRoutes from './routes/manualPayRoutes';
 import { apiSecurityHeaders, sanitizeRequest } from './middleware/sanitize';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import adminRoutes from './routes/adminRoutes';
@@ -88,7 +90,7 @@ app.get('/api/health', (_req, res) => {
 app.get('/api/config', async (_req, res, next) => {
   try {
     // Rates and fees are never sent to browsers: buyers and sellers each get a single, final amount from the listing and order endpoints.
-    res.json({ inspectionHours: config.inspectionMs / 3_600_000, usdToEtb: config.usdToEtb, paymentsMode: paymentsMode() });
+    res.json({ inspectionHours: config.inspectionMs / 3_600_000, usdToEtb: config.usdToEtb, paymentsMode: manualPayOn() ? 'live' : paymentsMode() });
   } catch (e) {
     next(e);
   }
@@ -104,7 +106,8 @@ app.use('/api/escrow', escrowRoutes);
 app.use('/api/disputes', disputeRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/notifications', notificationRoutes);
-app.use('/api/saved-searches', savedSearchRoutes); // tm-savedsearch
+app.use('/api/saved-searches', savedSearchRoutes);
+app.use('/api/manual-pay', manualPayRoutes); // tm-savedsearch
 app.use('/s', shareRoutes); // tm-share
 app.use('/api/support', supportRoutes);
 app.use('/api/wallet', walletRoutes);

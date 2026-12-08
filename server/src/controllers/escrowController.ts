@@ -6,6 +6,7 @@ import { Request, Response } from 'express';
 import { Types, isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { config, paymentsMode } from '../config';
+import { manualInstructions, manualPayOn } from '../services/manualPay';
 import { EscrowOrder, OrderStatus } from '../models/EscrowOrder';
 import { Listing } from '../models/Listing';
 import { User } from '../models/User';
@@ -43,11 +44,12 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user!.id;
 
   // No payment provider configured: say so plainly instead of pretending. Nothing is created and nothing can be marked as paid.
-  if (paymentsMode() === 'demo') throw new ApiError(503, 'DEMO MODE: no payment provider is configured on this server, so payments are switched off. Nothing was charged.');
+  if (manualPayOn() && !manualInstructions()) throw new ApiError(503, 'Payment instructions are not set up yet. Please try again later.');
+  if (paymentsMode() === 'demo' && !manualPayOn()) throw new ApiError(503, 'DEMO MODE: no payment provider is configured on this server, so payments are switched off. Nothing was charged.');
 
   // A double click or a second tab gets the same payment link back instead of a second order.
   const pending = await EscrowOrder.findOne({ listing: listingId, buyer: userId, status: 'PENDING_PAYMENT', expiresAt: { $gt: new Date() } });
-  if (pending?.checkoutUrl) {
+  if (pending && (pending.checkoutUrl || pending.paymentMethod === 'manual')) {
     return res.json({ order: await orderFor(req, String(pending._id)), checkoutUrl: pending.checkoutUrl });
   }
 
@@ -103,10 +105,17 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
       buyerFeeFlat: money.buyerFeeFlat,
       totalETB,
       commissionRate: rates.sellerCommissionRate,
-      expiresAt: new Date(Date.now() + config.pendingTtlMs),
+      paymentMethod: manualPayOn() ? 'manual' : undefined,
+      expiresAt: new Date(Date.now() + (manualPayOn() ? Math.max(config.pendingTtlMs, 48 * 3600 * 1000) : config.pendingTtlMs)),
       timeline: [{ status: 'PENDING_PAYMENT', source: 'user', by: userId }],
     });
     created = true;
+
+    if (manualPayOn()) {
+      // Bank transfer: no payment link. The buyer sees the instructions on the Orders page; only an administrator can mark it paid.
+      res.status(201).json({ order: await orderFor(req, String(id)), checkoutUrl: null, manual: true });
+      return;
+    }
 
     const [firstName, ...rest] = buyer.name.trim().split(/\s+/);
     const { checkoutUrl } = await initializeTransaction({

@@ -1,9 +1,10 @@
 #!/bin/bash
-# Cleans temporary files, commits and pushes. Run:  bash push_now.sh
 cd /workspaces/Truthmarket || exit 1
-rm -f patch_*.py "patch_* (1).py" review*.txt collect*.py collect*" (1).py"
+rm -f patch_manualpay.py collect44.py collect45.py review44.txt review45.txt
 git add -A
-git commit -m "Saved alerts: several platforms per alert; plain listing link in Telegram alert message" \
-  -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" \
-  -m "Claude-Session: https://claude.ai/code/session_01JZbdtYR2Vn8SCSkCFtzkjX" && git push
-rm -f push_now.sh
+git commit -m "Add manual bank-transfer payment mode (PAYMENT_MODE=manual), admin confirms each payment
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JZbdtYR2Vn8SCSkCFtzkjX"
+git push
+rm -- "$0"
