@@ -20,6 +20,9 @@ const body = z.object({
   imageDataUrl: z.string().max(6_000_000),
   reference: z.string().trim().max(60).optional(),
   note: z.string().trim().max(300).optional(),
+  payerName: z.string().trim().max(80).optional(),
+  payerPhone: z.string().trim().max(20).optional(),
+  telegram: z.string().trim().max(60).optional(),
 });
 
 function parseReceipt(dataUrl: string): { bytes: Buffer; mime: 'image/jpeg' | 'image/png' } {
@@ -33,8 +36,8 @@ function parseReceipt(dataUrl: string): { bytes: Buffer; mime: 'image/jpeg' | 'i
   return { bytes, mime };
 }
 
-const meta = (r: { _id: unknown; reference?: string; note?: string; bytes: number; createdAt?: Date }) => ({
-  id: String(r._id), reference: r.reference ?? '', note: r.note ?? '', bytes: r.bytes, at: r.createdAt ?? null,
+const meta = (r: { _id: unknown; reference?: string; note?: string; payerName?: string; payerPhone?: string; telegram?: string; bytes: number; createdAt?: Date }) => ({
+  id: String(r._id), reference: r.reference ?? '', note: r.note ?? '', bytes: r.bytes, at: r.createdAt ?? null, payerName: r.payerName ?? '', payerPhone: r.payerPhone ?? '', telegram: r.telegram ?? '',
 });
 
 /** POST /api/receipts { orderId, imageDataUrl, reference?, note? } - only the buyer of that order; at most 3 per order. */
@@ -52,12 +55,22 @@ export const uploadReceipt = asyncHandler(async (req: Request, res: Response) =>
     if (ref.length < 4) throw new ApiError(400, 'Type the transaction number from your bank or Telebirr message');
     if (await PaymentReceipt.exists({ reference: ref, order: { $ne: new Types.ObjectId(b.orderId) } })) throw new ApiError(409, 'This transaction number was already used for another order');
     b.reference = ref;
+    const name = (b.payerName ?? '').replace(/\s+/g, ' ').trim();
+    if (name.length < 3) throw new ApiError(400, 'Type the name of the person who sent the money');
+    const digits = (b.payerPhone ?? '').replace(/[\s\-+()]/g, '');
+    const pm = /^(?:251|0)?([79]\d{8})$/.exec(digits);
+    if (!pm) throw new ApiError(400, 'Type the phone number you paid from, like 09xxxxxxxx');
+    const tg = (b.telegram ?? '').trim().replace(/^https?:\/\/t\.me\//i, '').replace(/^@/, '');
+    if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(tg)) throw new ApiError(400, 'Type your Telegram username, like @name (5 to 32 letters, numbers or _)');
+    b.payerName = name;
+    b.payerPhone = '0' + pm[1];
+    b.telegram = tg;
   }
   const { bytes, mime } = parseReceipt(b.imageDataUrl);
   const file = await storeImage(bytes, req.user!.id);
   let doc;
   try {
-    doc = await PaymentReceipt.create({ order: b.orderId, buyer: req.user!.id, file, mime, bytes: bytes.length, reference: b.reference ?? '', note: b.note ?? '' });
+    doc = await PaymentReceipt.create({ order: b.orderId, buyer: req.user!.id, file, mime, bytes: bytes.length, reference: b.reference ?? '', note: b.note ?? '', payerName: b.payerName ?? '', payerPhone: b.payerPhone ?? '', telegram: b.telegram ?? '' });
   } catch (e) {
     await deleteImage(file); // no orphan file when the record could not be saved
     throw e;

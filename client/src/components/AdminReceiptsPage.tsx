@@ -6,7 +6,7 @@ import { formatDate, formatETB } from '../lib/format';
 import { useManualPay } from '../lib/manualPay';
 
 interface Row {
-  id: string; reference: string; note: string; at: string | null;
+  id: string; reference: string; note: string; at: string | null; payerName?: string; payerPhone?: string; telegram?: string;
   order: { id: string; txRef?: string; status?: string; totalETB?: number } | null;
   buyer: { name?: string; phone?: string } | null;
 }
@@ -87,6 +87,12 @@ export default function AdminReceiptsPage() {
             <p className="font-extrabold">{r.buyer?.name} <span className="font-semibold text-slate-500">{r.buyer?.phone}</span></p>
             {r.order && <p>{t('Order')}: <span className="select-all font-mono">{r.order.txRef}</span> · {r.order.status} · {formatETB(r.order.totalETB ?? 0)}</p>}
             {r.reference && <p>{t('Transaction number')}: <span className="select-all font-mono font-bold">{r.reference}</span></p>}
+            {(r.payerName || r.payerPhone || r.telegram) && (
+              <p>{t('Paid by')}: <span className="font-bold">{r.payerName}</span>{' '}
+                {r.payerPhone && <span className="select-all font-mono">{r.payerPhone}</span>}{' '}
+                {r.telegram && <a href={`https://t.me/${encodeURIComponent(r.telegram)}`} target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">@{r.telegram}</a>}
+              </p>
+            )}
             <p className="text-xs text-slate-500">{r.at ? formatDate(r.at) : ''}</p>
             <button onClick={() => (shown?.id === r.id ? setShown(null) : void view(r))} className="mt-2 rounded-lg border border-slate-900 px-3 py-1.5 font-bold hover:bg-slate-900 hover:text-white">
               {shown?.id === r.id ? t('Hide screenshot') : t('View screenshot')}

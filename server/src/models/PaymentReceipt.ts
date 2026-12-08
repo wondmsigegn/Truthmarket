@@ -15,6 +15,10 @@ const receiptSchema = new Schema(
     /** Transaction number typed by the buyer (from the bank / Telebirr message). */
     reference: { type: String, trim: true, maxlength: 60, default: '' },
     note: { type: String, trim: true, maxlength: 300, default: '' },
+    /** tm-payer: who sent the money, as typed by the buyer (bank-transfer mode). The administrator compares it with the bank message. */
+    payerName: { type: String, trim: true, maxlength: 80, default: '' },
+    payerPhone: { type: String, trim: true, maxlength: 20, default: '' },
+    telegram: { type: String, trim: true, maxlength: 40, default: '' },
   },
   { timestamps: true },
 );
