@@ -123,6 +123,7 @@ export default function DashboardPage() {
   const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>([]);
   const [earn, setEarn] = useState<SellerEarnings | null>(null);
   const [listings, setListings] = useState<{ status: string }[]>([]);
+  const [paid, setPaid] = useState<{ totalETB: number; count: number; items: { id: string; date: string; listing: string; status: string; amountETB: number }[] } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -146,6 +147,16 @@ export default function DashboardPage() {
     return () => {
       live = false;
     };
+  }, [user]);
+
+  // What this person paid as a BUYER (confirmed payments only, from the server).
+  useEffect(() => {
+    let live = true;
+    if (!user || user.role === 'admin') return undefined;
+    api<{ totalETB: number; count: number; items: { id: string; date: string; listing: string; status: string; amountETB: number }[] }>('/my-payments')
+      .then((r) => { if (live) setPaid(r); })
+      .catch(() => undefined);
+    return () => { live = false; };
   }, [user]);
 
   const stats = useMemo(() => {
@@ -218,6 +229,7 @@ export default function DashboardPage() {
             <Tile label={t('On sale now')} value={stats.live} icon="M3 12l9-9 9 9M5 10v10h14V10" />
             <Tile label={t('Sold accounts')} value={stats.sold} icon="M5 12.5l4.5 4.5L19 7.5" />
             <Tile label={t('Total listings')} value={stats.total} icon="M4 6h16M4 12h16M4 18h10" />
+            <Tile label={t('You paid (confirmed)')} value={formatETB(paid?.totalETB ?? 0)} icon="M3 7h18v12H3zM3 7l2-3h14l2 3M12 11v4M10 13h4" />
           </div>
           <Link to="/wallet" className="mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-base font-extrabold text-white dark:text-[#050505]">{t('Request a payout')}</Link>
 
@@ -248,6 +260,26 @@ export default function DashboardPage() {
                   <div className="shrink-0 text-right">
                     <p className="font-extrabold tabular-nums">{formatETB(x.netETB)}</p>
                     <span className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[11px] font-bold ${PAYOUT_TONE[x.payout]}`}>{t(PAYOUT_LABEL[x.payout])}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="paid-title">
+            <h2 id="paid-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Your purchases')}</h2>
+            <p className="text-sm text-slate-600">{t('Money you paid, confirmed by the administrator.')}</p>
+            <ul className="mt-3 space-y-2">
+              {(paid?.items ?? []).length === 0 && <li className="tm-tile grid min-h-24 place-items-center text-center text-sm text-slate-500">{t('No confirmed payments yet.')}</li>}
+              {(paid?.items ?? []).map((x) => (
+                <li key={x.id} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--blue)] px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">{x.listing}</p>
+                    <p className="text-xs text-slate-500">{new Date(x.date).toLocaleDateString()}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-extrabold tabular-nums">{formatETB(x.amountETB)}</p>
+                    <span className="mt-1 inline-block rounded-full border border-emerald-500/60 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600">{x.status === 'COMPLETED' ? t('Completed') : t('In escrow')}</span>
                   </div>
                 </li>
               ))}

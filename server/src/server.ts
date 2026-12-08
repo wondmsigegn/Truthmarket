@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import { assertKycConfig, assertPaymentConfig, assertProductionConfig, config, paymentsMode } from './config';
 import { manualPayOn } from './services/manualPay';
 import manualPayRoutes from './routes/manualPayRoutes';
+import myPaymentsRoutes from './routes/myPaymentsRoutes';
 import { apiSecurityHeaders, sanitizeRequest } from './middleware/sanitize';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import adminRoutes from './routes/adminRoutes';
@@ -107,7 +108,8 @@ app.use('/api/disputes', disputeRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/saved-searches', savedSearchRoutes);
-app.use('/api/manual-pay', manualPayRoutes); // tm-savedsearch
+app.use('/api/manual-pay', manualPayRoutes);
+app.use('/api/my-payments', myPaymentsRoutes); // tm-savedsearch
 app.use('/s', shareRoutes); // tm-share
 app.use('/api/support', supportRoutes);
 app.use('/api/wallet', walletRoutes);
