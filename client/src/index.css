@@ -264,3 +264,12 @@ html[data-palette="navy"].dark nav:has(.tm-fab) a[aria-current="page"] { color: 
 html[data-palette="navy"]:not(.dark) nav:has(.tm-fab) a[aria-current="page"] * { color: #2563EB !important; }
 html[data-palette="navy"].dark nav:has(.tm-fab) a[aria-current="page"],
 html[data-palette="navy"].dark nav:has(.tm-fab) a[aria-current="page"] * { color: #7DB0FF !important; }
+
+
+/* tm-filebtn: a visible "Choose file" button in light and dark mode */
+input[type="file"] { font-size: 0.95rem; max-width: 100%; }
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem; padding: 0.6rem 1rem; border: 0; border-radius: 0.6rem;
+  background: #2563EB; color: #fff; font-weight: 700; cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { background: #1D4ED8; }

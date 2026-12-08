@@ -77,6 +77,7 @@ export const AM: Record<string, string> = {
   'Followers': 'ተከታዮች',
   'Monthly visitors': 'ወርሃዊ ጎብኚዎች',
   'Avg post views': 'አማካይ የፖስት እይታ',
+  'Attach a screenshot of your bank or Telebirr receipt and type the transaction number from the bank message. Your order is paid only after the administrator sees the money in the bank.': 'የባንክ ወይም የቴሌብር ደረሰኝ ስክሪንሻት ጨምር፣ ከባንኩ መልዕክት የግብይት ቁጥሩን ጻፍ። ገንዘቡ በባንክ መግባቱን አስተዳዳሪው ካየ በኋላ ብቻ ትዕዛዝህ እንደተከፈለ ይቆጠራል።',
   'How to pay': 'እንዴት እንደሚከፍሉ',
   'Amount to send': 'የሚላከው መጠን',
   'Payment code': 'የክፍያ ኮድ',
