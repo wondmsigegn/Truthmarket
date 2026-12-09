@@ -44,7 +44,7 @@ const meta = (r: { _id: unknown; reference?: string; note?: string; payerName?: 
 export const uploadReceipt = asyncHandler(async (req: Request, res: Response) => {
   const b = body.parse(req.body);
   if (!isValidObjectId(b.orderId)) throw new ApiError(400, 'Invalid order id');
-  const order = await EscrowOrder.findById(b.orderId).select('buyer status txRef totalETB priceETB').lean();
+  const order = await EscrowOrder.findById(b.orderId).select('buyer status txRef totalETB priceETB expiresAt').lean();
   if (!order || String(order.buyer) !== req.user!.id) throw new ApiError(404, 'Order not found');
   if (!ALLOWED.includes(order.status)) throw new ApiError(409, 'This order is already paid, so no receipt is needed. If something is wrong, open a dispute.');
   if ((await PaymentReceipt.countDocuments({ order: b.orderId })) >= MAX_PER_ORDER) throw new ApiError(409, `You can send up to ${MAX_PER_ORDER} receipts for one order`);
@@ -78,7 +78,10 @@ export const uploadReceipt = asyncHandler(async (req: Request, res: Response) =>
   void sendTelegramToAdmins(`🧾 Payment receipt received for order ${order.txRef} (${order.totalETB || order.priceETB} ETB, status ${order.status}). ${manualPayOn() ? 'Check your bank app, then confirm it in Admin > Receipts.' : 'Compare it with the Chapa dashboard.'}`).catch(() => undefined);
   if (manualPayOn() && order.status === 'PENDING_PAYMENT') {
     // The order must not expire while an administrator is checking the bank.
-    await EscrowOrder.updateOne({ _id: b.orderId, status: 'PENDING_PAYMENT' }, { $max: { expiresAt: new Date(Date.now() + 72 * 3600 * 1000) } });
+    const holdUntil = new Date(Date.now() + 72 * 3600 * 1000);
+    if (!order.expiresAt || new Date(order.expiresAt).getTime() < holdUntil.getTime()) {
+      await EscrowOrder.updateOne({ _id: b.orderId, status: 'PENDING_PAYMENT' }, { $set: { expiresAt: holdUntil } });
+    }
   }
   res.status(201).json({ receipt: meta(doc) });
 });
