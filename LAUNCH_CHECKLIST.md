@@ -145,3 +145,26 @@ Done since 5 Dec (all in test mode, no real money):
 - [ ] "Similar sold prices": postponed until there are at least 5 real completed sales (no invented numbers).
 
 Still open before real money (unchanged): Chapa live keys (owner approval only), Render Starter + Disk, commercial frontend hosting (Vercel Hobby is non-commercial), AfroMessage credit and sender name then NOTIFY_SMS=true, email provider, own domain, Atlas M10 + backups, legal review, remove test listings and orders, ledger-balance test.
+
+<!-- tm-status-2026-12-09 -->
+## Status on 9 Dec 2026: manual bank-transfer payments
+
+Chapa live payments need business registration papers that are not ready yet, so the site can run in **manual payment mode**. Chapa code is untouched and is used again when `PAYMENT_MODE` is not `manual`.
+
+**How it works**
+- The buyer places an order. No payment link is created. The Orders page shows the amount, a payment code and the bank / Telebirr instructions.
+- The buyer pays by transfer, then sends the receipt screenshot with the transaction number, the payer's name, phone and Telegram username.
+- An administrator checks the money in the real bank app, then opens Admin > Payment receipts, types the amount received and confirms. Only then does the order go into escrow (exact amount required, one transaction number can confirm one order only, every confirmation is in the audit log). "Payment not found" cancels the order and puts the listing back on sale.
+- Nothing else can mark a manual order paid: not the buyer, not a webhook, not the sweeper. Seller payouts stay manual (Admin > Seller payouts). Escrow is never released by time alone.
+- The buyer dashboard shows only confirmed payments.
+
+**Render settings (set only in Render, never in chat or in the code)**
+- `PAYMENT_MODE` = `manual`
+- `MANUAL_PAY_INSTRUCTIONS` = bank name, account number, account name (write `\n` for a new line). Check it twice: buyers send real money to this account.
+
+**Before real users**
+- Delete or cancel every test order and test listing, so the buyer dashboard and totals show no fake paid orders.
+- Test once end to end with a small real transfer: order, receipt, confirm, complete.
+- Legal: holding other people's money in a personal or business account may need a licence in Ethiopia. Ask a lawyer or a bank officer before launch. This is not legal advice.
+- Fraud: a screenshot proves nothing. Confirm only what you see in your own bank app, and match the payer's name and the amount.
+- Keep the Chapa registration open: when the papers are ready, set `PAYMENT_MODE` back (remove it) and use a Chapa key.
