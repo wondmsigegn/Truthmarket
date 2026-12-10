@@ -40,7 +40,7 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
       onDone();
     } catch (err) {
       setCred(credential);
-      if (err instanceof ApiError && err.flags?.needsPhone) setNeedPhone(true);
+      if (err instanceof ApiError && (err.flags as { needsPhone?: boolean } | undefined)?.needsPhone) setNeedPhone(true);
       else if (err instanceof ApiError && err.flags?.twoFactorRequired) setNeedCode(true);
       setError(errorMessage(err));
     } finally {
