@@ -40,7 +40,7 @@ const loginSchema = z.object({
   code: z.string().trim().max(20).optional(),
 });
 
-function publicUser(u: {
+export function publicUser(u: {
   _id: unknown; name: string; email: string; phone: string; role: string;
   twoFactorEnabled?: boolean | null; verifiedSeller?: boolean | null; isVerified?: boolean | null; kyc?: { status?: string | null } | null;
 }) {

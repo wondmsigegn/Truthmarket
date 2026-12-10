@@ -1,0 +1,110 @@
+// tm-google
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ApiError, api, errorMessage } from '../api';
+import { useAuth } from './AuthContext';
+
+interface GoogleId {
+  initialize(o: { client_id: string; callback: (r: { credential: string }) => void }): void;
+  renderButton(el: HTMLElement, o: Record<string, unknown>): void;
+}
+declare global {
+  interface Window { google?: { accounts: { id: GoogleId } } }
+}
+
+const input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
+
+/** "Continue with Google". Hidden when the server has no Google client id. The server checks the token; this only passes it on. */
+export default function GoogleButton({ onDone }: { onDone: () => void }) {
+  const { loginWithGoogle } = useAuth();
+  const box = useRef<HTMLDivElement>(null);
+  const [clientId, setClientId] = useState('');
+  const [cred, setCred] = useState('');
+  const [needPhone, setNeedPhone] = useState(false);
+  const [needCode, setNeedCode] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  // Google does not allow its sign-in inside Telegram's built-in browser.
+  const inTelegram = !!(window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData;
+
+  useEffect(() => {
+    api<{ clientId: string }>('/auth/google/config').then((r) => setClientId(r.clientId)).catch(() => undefined);
+  }, []);
+
+  async function send(credential: string, extra: { phone?: string; code?: string }) {
+    setBusy(true);
+    setError('');
+    try {
+      await loginWithGoogle({ credential, ...extra });
+      onDone();
+    } catch (err) {
+      setCred(credential);
+      if (err instanceof ApiError && err.flags?.needsPhone) setNeedPhone(true);
+      else if (err instanceof ApiError && err.flags?.twoFactorRequired) setNeedCode(true);
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!clientId || inTelegram) return undefined;
+    let cancelled = false;
+    const start = () => {
+      if (cancelled || !window.google || !box.current) return;
+      window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => void send(r.credential, {}) });
+      window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', text: 'continue_with', width: 320 });
+    };
+    if (window.google) start();
+    else {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.onload = start;
+      document.head.appendChild(s);
+    }
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clientId]);
+
+  if (!clientId) return null;
+
+  function again(e: FormEvent) {
+    e.preventDefault();
+    void send(cred, { phone: needPhone ? phone : undefined, code: needCode ? code : undefined });
+  }
+
+  return (
+    <div className="mt-5">
+      <div className="flex items-center gap-3 text-xs text-slate-500" aria-hidden="true">
+        <span className="h-px flex-1 bg-slate-300" />or<span className="h-px flex-1 bg-slate-300" />
+      </div>
+      {inTelegram ? (
+        <p className="mt-3 text-center text-xs text-slate-500">Google sign-in does not work inside Telegram. Use your email and password, or open the site in your browser.</p>
+      ) : (
+        <div ref={box} className="mt-3 flex justify-center" />
+      )}
+      {(needPhone || needCode) && (
+        <form onSubmit={again} className="mt-3 space-y-3">
+          {needPhone && (
+            <label className="block text-sm font-semibold">
+              Mobile number
+              <input className={`${input} mt-1.5 font-normal`} type="tel" placeholder="09XXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" required />
+            </label>
+          )}
+          {needCode && (
+            <label className="block text-sm font-semibold">
+              Authenticator code
+              <input className={`${input} mt-1.5 font-normal tracking-widest`} inputMode="text" autoComplete="one-time-code" maxLength={20} placeholder="123456" value={code} onChange={(e) => setCode(e.target.value)} required />
+            </label>
+          )}
+          <button type="submit" disabled={busy} className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60">
+            {busy ? 'Please wait...' : 'Continue'}
+          </button>
+        </form>
+      )}
+      {error && <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}
+    </div>
+  );
+}

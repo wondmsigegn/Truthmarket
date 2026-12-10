@@ -7,6 +7,7 @@ interface AuthState {
   loading: boolean;
   login(email: string, password: string, code?: string): Promise<void>;
   register(input: { name: string; email: string; phone: string; password: string }): Promise<void>;
+  loginWithGoogle(input: { credential: string; phone?: string; code?: string }): Promise<void>;
   logout(): void;
   /** Reloads the signed-in user, for example after the identity check changes. */
   refresh(): Promise<void>;
@@ -38,6 +39,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(r.user);
   }, []);
 
+  const loginWithGoogle = useCallback(async (input: { credential: string; phone?: string; code?: string }) => {
+    const r = await api<{ token: string; user: PublicUser }>('/auth/google', { method: 'POST', body: input });
+    tokenStore.set(r.token);
+    setUser(r.user);
+  }, []);
+
   const refresh = useCallback(async () => {
     try {
       setUser((await api<{ user: PublicUser }>('/auth/me')).user);
@@ -51,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout, refresh }), [user, loading, login, register, logout, refresh]);
+  const value = useMemo(() => ({ user, loading, login, register, loginWithGoogle, logout, refresh }), [user, loading, login, register, loginWithGoogle, logout, refresh]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

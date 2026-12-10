@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, errorMessage } from '../api';
 import { useAuth } from './AuthContext';
+import GoogleButton from './GoogleButton';
 
 const input =
   'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
@@ -113,6 +114,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {busy ? 'Please wait...' : isLogin ? 'Log in' : 'Create account'}
         </button>
       </form>
+
+      <GoogleButton onDone={() => navigate(from, { replace: true })} />
 
       <p className="mt-5 text-center text-sm text-slate-600">
         {isLogin ? 'New to Truth Market?' : 'Already have an account?'}{' '}

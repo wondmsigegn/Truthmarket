@@ -4,6 +4,7 @@ import { login, me, register, twoFactorDisable, twoFactorEnable, twoFactorSetup 
 import { activity, signOutEverywhere } from '../controllers/sessionController';
 import { changePassword, forgotPassword, resetPassword } from '../controllers/passwordController';
 import { requireAuth } from '../middleware/auth';
+import { googleConfig, googleLogin } from '../controllers/googleAuthController';
 
 const router = Router();
 
@@ -18,6 +19,8 @@ const limiter = rateLimit({
 
 router.post('/register', limiter, register);
 router.post('/login', limiter, login);
+router.get('/google/config', googleConfig);
+router.post('/google', limiter, googleLogin);
 router.get('/me', requireAuth, me);
 router.post('/forgot', limiter, forgotPassword);
 router.post('/reset', limiter, resetPassword);

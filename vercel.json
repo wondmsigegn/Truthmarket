@@ -15,7 +15,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-fpt6xzKuAOecI0Psimji6HAq8zjoHfRJ3SJegNnvzbk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.chapa.co; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-fpt6xzKuAOecI0Psimji6HAq8zjoHfRJ3SJegNnvzbk='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.chapa.co; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",

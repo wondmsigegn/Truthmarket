@@ -103,6 +103,8 @@ const userSchema = new Schema(
     loginLockUntil: { type: Date, select: false },
     payoutLockUntil: { type: Date, select: false },
     /** Telegram bot (tm-tgbot): the chat this account gets alerts in, and a short-lived connect code (hashed). */
+    /** tm-google: the Google account id (the token's `sub`) of a person who signed up with Google. */
+    googleSub: { type: String, maxlength: 40, index: true, sparse: true }, // not unique: the email is already unique, and one Google account has one email
     telegramChatId: { type: String, maxlength: 30, index: true, sparse: true },
     telegramLink: { type: new Schema({ hash: String, expiresAt: Date }, { _id: false }), select: false },
   },
