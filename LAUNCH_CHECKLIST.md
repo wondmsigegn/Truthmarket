@@ -168,3 +168,13 @@ Chapa live payments need business registration papers that are not ready yet, so
 - Legal: holding other people's money in a personal or business account may need a licence in Ethiopia. Ask a lawyer or a bank officer before launch. This is not legal advice.
 - Fraud: a screenshot proves nothing. Confirm only what you see in your own bank app, and match the payer's name and the amount.
 - Keep the Chapa registration open: when the papers are ready, set `PAYMENT_MODE` back (remove it) and use a Chapa key.
+
+<!-- tm-audit-2026-12-11 -->
+## Status on 11 Dec 2026: Google sign-in and `npm audit`
+
+- **Continue with Google** is live (server checks the Google ID token itself; an existing email is never auto-merged; Google app is "In production"). Do not share the OAuth client secret anywhere; the app does not use it.
+- **npm audit (server): 3 findings, decision = do not fix with `--force` now.**
+  - `mongodb` driver (critical, 3 advisories: SRV validation, timeout reply leak, OIDC): fix needs mongoose 8 -> 9 (major). Exposure is low: `MONGODB_URI` is only set in Render, OIDC is not used. Our tests use a fake mongoose, so they cannot prove mongoose 9 works with a real database.
+  - `zod` < 4.6.6 (high, memory use on oversized input): fix needs zod 3 -> 4 (major). Limited by `express.json({ limit: '100kb' })` and the API rate limit (600 requests/minute).
+  - TODO after launch: try mongoose 9 (and zod 4) on a branch against a separate Atlas test database, run the full tests and a manual order flow, then merge.
+- Still open before real money: verify `MANUAL_PAY_INSTRUCTIONS` in Render, one small real bank/Telebirr transfer test end to end, backup then full test-data reset, Render Starter + Disk, commercial frontend hosting, AfroMessage credit, legal advice, Chapa answer.
