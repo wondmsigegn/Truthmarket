@@ -187,7 +187,8 @@ export default function SellListingPage() {
   const { t } = useI18n();
   const { user } = useAuth();
   const { inspectionHours, usdToEtb } = useAppConfig();
-  const blocked = !user?.isVerified;
+  // tm-kyc-at-withdrawal: only an admin hold blocks listing; the National ID check is required at withdrawal.
+  const blocked = user?.kycStatus === 'flagged';
   const [f, setF] = useState<FormState>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -353,7 +354,7 @@ export default function SellListingPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    if (blocked) return setError('Verify your National ID and phone number before you sell.');
+    if (blocked) return setError('Your account is on hold for identity review. Contact support.');
     if (!isSite && (!linkReadUrl || linkReadUrl !== linkInput.trim())) return setError('Paste the link to your account and press "Read link" first, so we can check it.'); // tm-linkread
     if (!agreed) return setError('Tick the box to confirm that you own this and have permission to sell it.');
     if (!shot) return setError('Upload a screenshot of your channel or account dashboard.');
