@@ -67,6 +67,18 @@ export async function assertSellerVerified(userId: string): Promise<void> {
   }
 }
 
+/**
+ * Listing only needs the account NOT to be on hold (admin hold / flagged).
+ * The full National ID check is required later, at withdrawal (assertSellerVerified).
+ */
+export async function assertSellerNotOnHold(userId: string): Promise<void> {
+  const u = (await User.findById(userId).select('kyc.status').lean()) as { kyc?: { status?: string } } | null;
+  if (!u) throw new ApiError(401, 'Please log in to continue');
+  if (u.kyc?.status === 'flagged') {
+    throw new ApiError(403, 'Your account is on hold for identity review. Contact support if you think this is a mistake.', { code: 'KYC_FLAGGED' });
+  }
+}
+
 export interface SubmitInput {
   fullName: string;
   idNumber: string;

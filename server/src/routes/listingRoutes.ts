@@ -4,7 +4,7 @@ import {
   adminEditListing, claimProof, createListing, deleteListing, getProof, getListing, getListings, getAvatar, getStats, getMyStats, lookupLink, setFeatured, updateListingPrice, updateListingStatus, renewListing } from '../controllers/listingController';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/auth';
 import { addGalleryPhoto, getGalleryPhoto, removeGalleryPhoto } from '../controllers/galleryController';
-import { requireKyc } from '../middleware/kycMiddleware';
+import { requireNotOnHold } from '../middleware/kycMiddleware';
 
 const router = Router();
 
@@ -22,8 +22,9 @@ router.post('/:id/proof-claimed', requireAuth, claimProof);
 // Selling needs a completed National ID + phone check.
 // Reading a pasted profile link calls the platform, so it is limited per IP and needs a verified seller.
 const lookupLimit = rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many link checks. Wait a minute and try again.' } });
-router.post('/lookup', requireAuth, requireKyc, lookupLimit, lookupLink);
-router.post('/', requireAuth, requireKyc, createListing);
+// tm-kyc-at-withdrawal: identity check (KYC) is required only for withdrawals, not for listing.
+router.post('/lookup', requireAuth, requireNotOnHold, lookupLimit, lookupLink);
+router.post('/', requireAuth, requireNotOnHold, createListing);
 router.patch('/:id/status', requireAuth, requireAdmin, updateListingStatus);
 router.patch('/:id/featured', requireAuth, requireAdmin, setFeatured);
 router.patch('/:id/details', requireAuth, requireAdmin, adminEditListing);

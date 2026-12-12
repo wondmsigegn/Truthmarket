@@ -22,9 +22,9 @@ describe('auto-approval', () => {
     assert.equal(l.verified, false, 'the Verified badge still needs the ownership proof');
     assert.equal((await call(listingRoutes, 'GET', '/')).body.items.length, 1, 'visible in the marketplace');
   });
-  it('a seller without a passed ID check still cannot list (ID upload is mandatory)', async () => {
+  it('a seller without a passed ID check can list; the ID check is required at withdrawal instead', async () => {
     const r = await call(listingRoutes, 'POST', '/', { token: w.buyer.token, body });
-    assert.equal(r.status, 403);
+    assert.equal(r.status, 201, JSON.stringify(r.body));
   });
   it('identity auto-approval is OFF unless explicitly enabled; listing auto-approval can be turned off', () => {
     const cfg = readFileSync(join(__dirname, '../src/config.ts'), 'utf8');

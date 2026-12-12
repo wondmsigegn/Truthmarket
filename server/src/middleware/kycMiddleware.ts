@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { assertSellerVerified } from '../services/kycService';
+import { assertSellerVerified, assertSellerNotOnHold } from '../services/kycService';
 
 /**
  * Put after requireAuth on any route a seller needs (creating a listing, reporting a handover).
@@ -11,6 +11,16 @@ import { assertSellerVerified } from '../services/kycService';
 export async function requireKyc(req: Request, _res: Response, next: NextFunction) {
   try {
     await assertSellerVerified(req.user!.id);
+    next();
+  } catch (e) {
+    next(e);
+  }
+}
+
+/** For listing routes: blocks only accounts on admin hold. The ID check itself is required at withdrawal. */
+export async function requireNotOnHold(req: Request, _res: Response, next: NextFunction) {
+  try {
+    await assertSellerNotOnHold(req.user!.id);
     next();
   } catch (e) {
     next(e);
