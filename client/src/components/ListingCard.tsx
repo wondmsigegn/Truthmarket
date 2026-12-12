@@ -137,7 +137,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
             : [
                 [formatCompact(listing.subscribers), t(meta.audienceLabel)],
                 // tm-card-stats: no views given -> show total likes (TikTok) instead of avg views and engagement
-                ...(listing.avgViews === 0
+                ...(listing.avgViews === 0 || listing.platform === 'tiktok'
                   ? ((listing.totalLikes ?? 0) > 0 ? ([[formatCompact(listing.totalLikes ?? 0), t('Total likes')]] as [string, string][]) : ([] as [string, string][]))
                   : ([[formatCompact(listing.avgViews), t(meta.viewsLabel)], [`${listing.engagementRate.toFixed(1)}%`, t('Engagement')]] as [string, string][])),
                 // tm-avglikes: Instagram, stated by the seller
@@ -259,11 +259,11 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
               (listing.totalLikes ?? 0) > 0 && <Stat icon={<Heart />} label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />
             ) : (
               <>
-                <Stat icon={<Eye />} label={t(meta.viewsLabel)} value={formatCompact(listing.avgViews)} />
-                <Stat icon={<Heart />} label={t('Engagement')} value={`${listing.engagementRate.toFixed(1)}%`} />
+                {listing.platform !== 'tiktok' && (<Stat icon={<Eye />} label={t(meta.viewsLabel)} value={formatCompact(listing.avgViews)} />)}
+                {listing.platform !== 'tiktok' && listing.platform !== 'youtube' && (<Stat icon={<Heart />} label={t('Engagement')} value={`${listing.engagementRate.toFixed(1)}%`} />)}
               </>
             )}
-            <Stat icon={<Clock />} label={t('Age')} value={formatAge(listing.ageMonths)} />
+            {listing.platform !== 'tiktok' && listing.platform !== 'youtube' && (<Stat icon={<Clock />} label={t('Age')} value={formatAge(listing.ageMonths)} />)}
             {listing.platform === 'instagram' && (listing.avgLikes ?? 0) > 0 && <Stat icon={<Heart />} label={t('Avg likes (stated by seller)')} value={formatCompact(listing.avgLikes ?? 0)} />}
             {listing.platform === 'tiktok' && listing.avgViews > 0 && (listing.totalLikes ?? 0) > 0 && <Stat icon={<Heart />} label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
           </div>
@@ -319,3 +319,4 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
     </>
   );
 }
+// tm-lean-stats: TikTok shows followers + total likes; YouTube shows subscribers + total views.

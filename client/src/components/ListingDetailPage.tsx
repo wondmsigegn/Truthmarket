@@ -131,11 +131,11 @@ export default function ListingDetailPage() {
                   (listing.totalLikes ?? 0) > 0 && <Fact label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />
                 ) : (
                   <>
-                    <Fact label={t(meta.viewsLabel)} value={formatCompact(listing.avgViews)} />
-                    <Fact label={t('Engagement')} value={`${listing.engagementRate.toFixed(1)}%`} />
+                    {listing.platform !== 'tiktok' && (<Fact label={t(meta.viewsLabel)} value={formatCompact(listing.avgViews)} />)}
+                    {listing.platform !== 'tiktok' && listing.platform !== 'youtube' && (<Fact label={t('Engagement')} value={`${listing.engagementRate.toFixed(1)}%`} />)}
                   </>
                 )}
-                <Fact label={t('Age')} value={formatAge(listing.ageMonths)} />
+                {listing.platform !== 'tiktok' && listing.platform !== 'youtube' && (<Fact label={t('Age')} value={formatAge(listing.ageMonths)} />)}
                 {listing.platform === 'instagram' && (listing.avgLikes ?? 0) > 0 && <Fact label={t('Avg likes (stated by seller)')} value={formatCompact(listing.avgLikes ?? 0)} />}
                 {listing.platform === 'tiktok' && listing.avgViews > 0 && (listing.totalLikes ?? 0) > 0 && <Fact label={t('Total likes')} value={formatCompact(listing.totalLikes ?? 0)} />}
               </>
