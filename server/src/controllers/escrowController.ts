@@ -58,8 +58,10 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
 
   // The money would be stuck if the seller can no longer hand the account over, so an unverified or flagged seller cannot be bought from.
   const forSale = await Listing.findById(listingId).select('seller priceETB').lean();
-  if (forSale && !(await User.exists({ _id: forSale.seller, isVerified: true }))) {
-    throw new ApiError(409, 'This seller is not verified at the moment, so the listing cannot be bought. Try again later.');
+  // tm-buy-unverified: a seller who has not passed the ID check can be bought from; the money stays in escrow
+  // and the seller must verify to hand over and to withdraw. Only an admin hold blocks a purchase.
+  if (forSale && (await User.exists({ _id: forSale.seller, 'kyc.status': 'flagged' }))) {
+    throw new ApiError(409, 'This seller is on hold for identity review, so the listing cannot be bought right now. Try again later.');
   }
 
   // The seller may change a live price at any time. The buyer must pay exactly the total they were shown.

@@ -78,6 +78,15 @@ export async function notifyOrder(orderId: unknown, ev: OrderEvent, extra: { not
     const gross = etb(o.totalETB || o.priceETB);
     switch (ev) {
       case 'paid':
+        // tm-buy-unverified: the buyer paid but the seller has not passed the ID check yet.
+        if (!(await User.exists({ _id: o.seller, isVerified: true }))) {
+          await smsToUser(
+            o.seller,
+            `Truth Market: Verify your National ID in the app now. You need it to hand over ${h} and to withdraw the money.`,
+            `Truth Market: Verify your National ID in the app now. You need it to hand over ${h} and to withdraw the money.`,
+          );
+          await sendTelegramToAdmins(`⚠️ Order ${String(o._id)} (${h}), ${gross} is paid but the seller has not verified their ID. The money stays locked until they do. If they do not, refund the buyer.`);
+        }
         await smsToUser(o.buyer, `Truth Market: ክፍያዎ ደርሷል (${h})። ገንዘቡ በኤስክሮ ተይዟል።`, `Truth Market: payment received for ${h}. Funds are held in escrow.`);
         await smsToUser(o.seller, `Truth Market: ገዢው ለ${h} ከፍሏል። አካውንቱን አሁን ያስተላልፉ።`, `Truth Market: buyer paid for ${h}. Transfer the account now.`);
         break;
