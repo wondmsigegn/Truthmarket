@@ -4,8 +4,9 @@ import { ApiError, api, errorMessage } from '../api';
 import { useAuth } from './AuthContext';
 
 interface GoogleId {
-  initialize(o: { client_id: string; callback: (r: { credential: string }) => void }): void;
+  initialize(o: { client_id: string; auto_select?: boolean; callback: (r: { credential: string }) => void }): void;
   renderButton(el: HTMLElement, o: Record<string, unknown>): void;
+  disableAutoSelect(): void;
 }
 declare global {
   interface Window { google?: { accounts: { id: GoogleId } } }
@@ -53,7 +54,9 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
     let cancelled = false;
     const start = () => {
       if (cancelled || !window.google || !box.current) return;
-      window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => void send(r.credential, {}) });
+      // Always let the person choose the account (never sign in silently with the last one).
+      window.google.accounts.id.disableAutoSelect();
+      window.google.accounts.id.initialize({ client_id: clientId, auto_select: false, callback: (r) => void send(r.credential, {}) });
       window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', text: 'continue_with', width: 320 });
     };
     if (window.google) start();
