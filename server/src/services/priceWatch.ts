@@ -22,7 +22,7 @@ export async function notifyPriceDrop(listingId: unknown, oldPrice: number, newP
     const l = await Listing.findById(listingId).select('status handle seller').lean();
     if (!l || l.status !== 'active') return;
     lastSent.set(id, now);
-    const people = await User.find({ favorites: listingId, _id: { $ne: l.seller } }).select('_id').limit(500).lean();
+    const people = await User.find(<never>{ favorites: listingId, _id: { $ne: l.seller } }).select('_id').limit(500).lean();
     const h = String(l.handle ?? '').slice(0, 60) || 'a listing';
     const link = LINK_BASE + id;
     for (const p of people) {

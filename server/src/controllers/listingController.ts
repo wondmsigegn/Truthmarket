@@ -2,7 +2,7 @@ import { notifySavedSearches } from '../services/searchAlerts'; // tm-savedsearc
 import { notifyPriceDrop } from '../services/priceWatch';
 import { randomInt } from 'crypto';
 import { Request, Response } from 'express';
-import { FilterQuery, isValidObjectId } from 'mongoose';
+import { QueryFilter, isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { EscrowOrder, OPEN_ORDER_STATUSES } from '../models/EscrowOrder';
 import { config } from '../config';
@@ -171,7 +171,7 @@ function withRating<T extends { seller?: unknown }>(item: T): T {
  */
 export const getListings = asyncHandler(async (req: Request, res: Response) => {
   const q = listQuery.parse(req.query);
-  const filter: FilterQuery<ListingAttrs> = {};
+  const filter: QueryFilter<ListingAttrs> = {};
   const rates = await getRates();
 
   if (q.mine === 'true') {
@@ -228,7 +228,7 @@ export const getListings = asyncHandler(async (req: Request, res: Response) => {
     sort.createdAt = -1;
   }
 
-  const run = async (f: FilterQuery<ListingAttrs>) => {
+  const run = async (f: QueryFilter<ListingAttrs>) => {
     const projection = f.$text ? { score: { $meta: 'textScore' } } : {};
     const withProof = req.user?.role === 'admin'; // admins see the ownership code next to the listing
     const [items, total] = await Promise.all([

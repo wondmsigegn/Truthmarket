@@ -12,7 +12,7 @@ export function deviceLabel(ua: string | undefined): string {
 /** Best effort: a failed log write never blocks logging in. */
 export async function recordActivity(req: Pick<Request, 'ip' | 'headers'>, userId: unknown, kind: 'login' | 'failed' | 'password_reset' | 'password_change' | 'signout_all'): Promise<void> {
   try {
-    await LoginEvent.create({ user: userId, kind, ip: req.ip, device: deviceLabel(req.headers?.['user-agent'] as string | undefined) });
+    await LoginEvent.create(<never>{ user: userId, kind, ip: req.ip, device: deviceLabel(req.headers?.['user-agent'] as string | undefined) });
   } catch (e) {
     console.error('Login activity write failed', (e as Error).message);
   }
