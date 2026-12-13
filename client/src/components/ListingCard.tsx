@@ -170,7 +170,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-5 text-sm font-extrabold text-white shadow-sm active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
           >
             {canBuy && <Cart />}
-            {isOwn ? t('Your listing') : listing.status === 'active' ? t('Buy') : t('Unavailable')}
+            {isOwn ? t('Your listing') : listing.status === 'active' ? t('Buy') : listing.status === 'escrow' ? t('In sale') : t('Unavailable')}
           </button>
         </div>
       </div>
@@ -311,7 +311,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
             className="inline-flex shrink-0 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none disabled:hover:brightness-100"
           >
             {canBuy && <Cart />}
-            {isOwn ? t('Your listing') : listing.status === 'active' ? t('Buy') : t('Unavailable')}
+            {isOwn ? t('Your listing') : listing.status === 'active' ? t('Buy') : listing.status === 'escrow' ? t('In sale') : t('Unavailable')}
           </button>
         </div>
       </div>

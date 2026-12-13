@@ -171,7 +171,7 @@ export default function ListingDetailPage() {
               style={canBuy ? { background: theme.action } : undefined}
               className="rounded-xl px-6 py-3 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
             >
-              {isOwn ? t('Your listing') : listing.status === 'active' ? t('Buy with escrow') : t('Unavailable')}
+              {isOwn ? t('Your listing') : listing.status === 'active' ? t('Buy with escrow') : listing.status === 'escrow' ? t('In sale') : t('Unavailable')}
             </button>
             {!isOwn && (
               <button type="button" onClick={() => (user ? void toggle(listing._id) : needLogin())} aria-pressed={saved.has(listing._id)} className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold hover:bg-slate-50">

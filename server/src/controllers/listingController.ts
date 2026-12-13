@@ -180,7 +180,7 @@ export const getListings = asyncHandler(async (req: Request, res: Response) => {
     // The admin dashboard always asks for a status. The public marketplace (no status) shows live listings only, even to an admin.
     filter.status = q.status ?? 'active';
   } else {
-    filter.status = 'active';
+    filter.status = { $in: ['active', 'escrow'] };
   }
 
   if (q.saved === 'true') {
@@ -330,7 +330,7 @@ export const getListing = asyncHandler(async (req: Request, res: Response) => {
   const listing = await Listing.findById(id).populate('seller', PUBLIC_SELLER_FIELDS).lean();
   if (!listing) throw new ApiError(404, 'Listing not found');
   const sellerId = String((listing.seller as unknown as { _id: unknown })._id);
-  const canSee = listing.status === 'active' || req.user?.role === 'admin' || req.user?.id === sellerId;
+  const canSee = listing.status === 'active' || listing.status === 'escrow' || req.user?.role === 'admin' || req.user?.id === sellerId;
   if (!canSee) throw new ApiError(404, 'Listing not found');
   countView(req, id, sellerId, String(listing.status)); // tm-analytics
   res.json({ listing: shapeListingPrice(hideProof(withRating(listing), req.user?.role === 'admin'), await getRates(), req.user) });

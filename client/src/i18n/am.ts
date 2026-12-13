@@ -137,6 +137,8 @@ export const AM: Record<string, string> = {
   'Buy with escrow': 'በኢስክሮ ግዛ',
   'Your listing': 'የእርስዎ ዝርዝር',
   'Unavailable': 'አይገኝም',
+  'In sale': 'በሽያጭ ላይ ነው',
+  'The name must match your National ID exactly. If it does not match, the check fails and your withdrawal will not be possible.': 'ስሙ በ National ID ላይ ካለው ስም ጋር በትክክል መመሳሰል አለበት። ካልተመሳሰለ ማረጋገጫው ይወድቃል፣ ገንዘብም ማውጣት አይቻልም።',
   'by': 'በ',
   'Tech stack': 'ቴክኖሎጂ',
   'Transfer methods': 'የማስተላለፊያ መንገዶች',

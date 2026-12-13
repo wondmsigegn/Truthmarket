@@ -184,6 +184,9 @@ export default function KycPage() {
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-8">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Verify your identity')}</h1>
+        <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {t('The name must match your National ID exactly. If it does not match, the check fails and your withdrawal will not be possible.')}
+        </p>
       <p className="mt-1 text-sm text-slate-600">
         {t('Sellers must prove who they are before they can list or hand over an account. It protects buyers from fraud.')}{' '}
         <Link to="/privacy" className="font-semibold text-blue-700 hover:underline">{t('How we protect your ID')}</Link>
