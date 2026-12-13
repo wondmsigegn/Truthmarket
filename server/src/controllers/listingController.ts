@@ -78,6 +78,8 @@ const createSchema = z
     handle: z.string().trim().max(64).optional(),
     category: z.enum(CATEGORIES),
     description: z.string().trim().max(2000).default(''),
+    // The seller's Telegram username, so buyers and support can reach them.
+    telegramUsername: z.string().trim().regex(/^@?[A-Za-z0-9_]{5,32}$/, 'Enter a valid Telegram username, for example @yourname').optional(),
     // Social metrics (required for social platforms, ignored for websites)
     subscribers: z.number().int().min(0).max(2_000_000_000).optional(),
     avgViews: z.number().int().min(0).max(2_000_000_000).optional(),
@@ -406,7 +408,10 @@ export const getAvatar = asyncHandler(async (req: Request, res: Response) => {
 
 /** POST /api/listings - always created as `pending`; an admin must approve it. */
 export const createListing = asyncHandler(async (req: Request, res: Response) => {
-  const { photoData, ...parsedBody } = createSchema.parse(req.body);
+  const { photoData, telegramUsername, ...parsedBody } = createSchema.parse(req.body);
+  if (telegramUsername) {
+    await User.updateOne({ _id: req.user!.id }, { $set: { telegramUsername: telegramUsername.replace(/^@/, '') } } as never);
+  }
   const body = buildListingDoc(parsedBody);
   let photoBuf: Buffer | null = null;
   if (photoData) {

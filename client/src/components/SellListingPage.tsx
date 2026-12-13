@@ -122,14 +122,16 @@ async function shrinkShot(file: File): Promise<string> {
   }
 }
 
-function withPhoto<T extends object>(body: T, photo: string) {
-  return photo ? { ...body, photoData: photo } : body;
+function withPhoto<T extends object>(body: T, photo: string, telegram = '') {
+  const b = telegram ? { ...body, telegramUsername: telegram } : body;
+  return photo ? { ...b, photoData: photo } : b;
 }
 
 interface FormState {
   platform: Platform;
   title: string;
   handle: string;
+  telegramUsername: string;
   category: string;
   description: string;
   subscribers: string;
@@ -159,6 +161,7 @@ const EMPTY: FormState = {
   platform: 'telegram',
   title: '',
   handle: '',
+  telegramUsername: '',
   category: 'news',
   description: '',
   subscribers: '',
@@ -365,6 +368,7 @@ export default function SellListingPage() {
     }
     if (f.transferMethods.length === 0) return setError('Choose at least one transfer method.');
     if (!(price >= 100)) return setError('Enter an asking price of at least 100 ETB.');
+    if (!/^@?[A-Za-z0-9_]{5,32}$/.test(f.telegramUsername.trim())) return setError('Enter your Telegram username, for example @yourname, so buyers and support can reach you.');
     setBusy(true);
     try {
       const r = await api<{ listing: Listing; proofCode?: string }>('/listings', {
@@ -406,7 +410,7 @@ export default function SellListingPage() {
               ...(f.platform === 'instagram' && Number(f.avgLikes) > 0 ? { avgLikes: Math.round(Number(f.avgLikes)) } : {}),
               priceETB: Math.round(price),
               transferMethods: f.transferMethods,
-            }, photo),
+            }, photo, f.telegramUsername.trim()),
       });
       if (shot) {
         for (let attempt = 0; attempt < 2; attempt++) {
@@ -502,6 +506,17 @@ export default function SellListingPage() {
       )}
 
       <form onSubmit={submit} className="mt-6 space-y-6" noValidate>
+        <div>
+          <label className="block text-sm font-semibold">{t('Your Telegram username')}</label>
+          <input
+            className="mt-1 w-full rounded-xl border bg-transparent px-3 py-2"
+            value={f.telegramUsername}
+            onChange={(e) => set('telegramUsername', e.target.value)}
+            placeholder="@yourname"
+            autoComplete="off"
+          />
+          <p className="mt-1 text-xs opacity-70">{t('Buyers and support use it to reach you. The name on your account must match your National ID, or your withdrawal will fail.')}</p>
+        </div>
         <ol className="grid grid-cols-3 gap-2" aria-label={t('Steps')}>
           {[t('Details'), t('Pricing'), t('Confirm')].map((label, i) => (
             <li key={label}>
