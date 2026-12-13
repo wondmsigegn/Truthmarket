@@ -73,7 +73,7 @@ const orderSchema = new Schema(
 
     /** Which notifications were already sent, so a repeated webhook or a retry never texts twice. */
     notified: {
-      type: new Schema({ paid: Boolean, transferred: Boolean, completed: Boolean, refunded: Boolean, disputed: Boolean, resolved: Boolean }, { _id: false }),
+      type: new Schema({ ordered: Boolean, paid: Boolean, transferred: Boolean, completed: Boolean, refunded: Boolean, disputed: Boolean, resolved: Boolean }, { _id: false }),
       default: () => ({}),
     },
 

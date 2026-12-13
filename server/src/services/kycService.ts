@@ -13,6 +13,7 @@ const audit = (action: string, by?: string, note?: string) => ({ action, by, not
 
 /** Typed view of the parts of the user we read here. */
 interface KycUser {
+  name?: string;
   _id: unknown;
   phone: string;
   role: string;
@@ -92,8 +93,20 @@ export interface SubmitInput {
  *  - the same ID number must not already belong to another person's account, otherwise flagged.
  * If both pass, a code is sent by SMS to that phone.
  */
+// tm-name-match
+function nameTokens(v: string): string[] {
+  return String(v || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u1200-\u137f\s]/g, ' ').split(/\s+/).filter(Boolean);
+}
+
+/** Every word of the account name must appear in the name on the ID (word order and extra names on the ID are ignored). */
+export function namesMatch(accountName: string, idName: string): boolean {
+  const a = nameTokens(accountName);
+  const b = new Set(nameTokens(idName));
+  return a.length > 0 && b.size > 0 && a.every((t) => b.has(t));
+}
+
 export async function submitKyc(userId: string, input: SubmitInput): Promise<{ status: KycStatus; otpSent: boolean; reason?: string }> {
-  const user = (await User.findById(userId).select('phone +kyc.image kyc.status').lean()) as KycUser | null;
+  const user = (await User.findById(userId).select('name phone +kyc.image kyc.status').lean()) as KycUser | null;
   if (!user) throw new ApiError(401, 'Please log in to continue');
   const current = user.kyc?.status ?? 'none';
   if (current === 'verified') throw new ApiError(409, 'Your identity is already verified');
@@ -103,6 +116,14 @@ export async function submitKyc(userId: string, input: SubmitInput): Promise<{ s
   if (!config.kyc.idNumberPattern.test(input.idNumber)) throw new ApiError(400, 'Enter your National ID number exactly as printed (digits only)');
   const idPhone = normalizePhone(input.idPhone);
   if (!isEthiopianMobile(idPhone)) throw new ApiError(400, 'Enter a valid Ethiopian phone number');
+  // The name typed from the National ID must match the account name; otherwise the check fails and the person can fix it and try again.
+  if (!namesMatch(user.name ?? '', input.fullName)) {
+    throw new ApiError(
+      422,
+      'The name on your National ID must match the name on your account. Update your account name or enter the name exactly as written on the ID, then try again.',
+      { code: 'KYC_NAME_MISMATCH' },
+    );
+  }
   const { bytes, mime } = parseImageDataUrl(input.imageDataUrl);
 
   const idHash = hashIdNumber(input.idNumber);

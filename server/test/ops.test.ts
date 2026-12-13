@@ -46,7 +46,7 @@ describe('in-app notifications (the bell)', () => {
     assert.equal((await call(notificationRoutes, 'GET', '/')).status, 401);
     await call(notificationRoutes, 'POST', '/read', { token: w.buyer.token });
     assert.equal((await call(notificationRoutes, 'GET', '/', { token: w.buyer.token })).body.unread, 0);
-    assert.equal((await call(notificationRoutes, 'GET', '/', { token: w.seller.token })).body.unread, 1, 'marking mine read does not touch theirs');
+    assert.equal((await call(notificationRoutes, 'GET', '/', { token: w.seller.token })).body.unread, 2, 'marking mine read does not touch theirs');
   });
 });
 
@@ -54,12 +54,12 @@ describe('notifications', () => {
   it('payment, handover and completion each text the right person exactly once', async () => {
     const { orderId, txRef } = await paidOrder();
     await settle();
-    assert.equal(sentLog.filter((m) => m.channel === 'sms').length, 2, 'buyer and seller are told about the payment');
+    assert.equal(sentLog.filter((m) => m.channel === 'sms').length, 3, 'buyer and seller are told about the payment');
     // the provider repeats the webhook: no second text
     const { rawBody, headers } = signedWebhook(txRef);
     await call(webhookRoutes, 'POST', '/chapa', { rawBody, headers });
     await settle();
-    assert.equal(sentLog.filter((m) => m.channel === 'sms').length, 2);
+    assert.equal(sentLog.filter((m) => m.channel === 'sms').length, 3);
 
     await transfer(orderId);
     await settle();

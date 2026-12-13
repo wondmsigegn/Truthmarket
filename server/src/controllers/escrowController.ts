@@ -115,6 +115,7 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
 
     if (manualPayOn()) {
       // Bank transfer: no payment link. The buyer sees the instructions on the Orders page; only an administrator can mark it paid.
+      void notifyOrder(id, 'ordered');
       res.status(201).json({ order: await orderFor(req, String(id)), checkoutUrl: null, manual: true });
       return;
     }
@@ -131,6 +132,7 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
       callbackUrl: config.publicApiUrl ? `${config.publicApiUrl}/api/webhook/chapa/callback` : undefined,
     });
     await EscrowOrder.updateOne({ _id: id }, { $set: { checkoutUrl } });
+    void notifyOrder(id, 'ordered');
     res.status(201).json({ order: await orderFor(req, String(id)), checkoutUrl });
   } catch (e) {
     // The order row is kept as CANCELLED (not deleted): if Chapa did create the transaction before the error,

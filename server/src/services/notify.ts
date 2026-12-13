@@ -13,7 +13,7 @@ import { sendSms } from './sms';
  * Everything here is best effort and fire-and-forget: a failed SMS is logged and NEVER blocks or rolls back a payment,
  * a release or a refund. Each event is sent at most once per order (atomic `notified.<event>` flag).
  */
-export type OrderEvent = 'paid' | 'transferred' | 'completed' | 'refunded' | 'disputed' | 'resolved';
+export type OrderEvent = 'ordered' | 'paid' | 'transferred' | 'completed' | 'refunded' | 'disputed' | 'resolved';
 
 /** Test builds record what would have been sent instead of calling a network. */
 export const sentLog: { channel: 'sms' | 'telegram'; to: string; text: string }[] = [];
@@ -77,6 +77,13 @@ export async function notifyOrder(orderId: unknown, ev: OrderEvent, extra: { not
     const net = etb(o.sellerEscrowETB || 0);
     const gross = etb(o.totalETB || o.priceETB);
     switch (ev) {
+      case 'ordered': {
+        // tm-ordered: a buyer started an order. Tell the seller right away (once).
+        const sellerOk = await User.exists({ _id: o.seller, isVerified: true });
+        const text = `Truth Market: A buyer started an order for ${h}. We will tell you when the payment is confirmed.` + (sellerOk ? '' : ' Verify your National ID in the app now; you need it to hand over the account and to withdraw.');
+        await smsToUser(o.seller, text, text);
+        break;
+      }
       case 'paid':
         // tm-buy-unverified: the buyer paid but the seller has not passed the ID check yet.
         if (!(await User.exists({ _id: o.seller, isVerified: true }))) {

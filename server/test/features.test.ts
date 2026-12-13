@@ -203,7 +203,7 @@ describe('email notifications', () => {
     const { rawBody, headers } = signedWebhook(o!.txRef);
     await call(webhookRoutes, 'POST', '/chapa', { rawBody, headers });
     await settle();
-    assert.deepEqual(emailLog.map((e) => e.to).sort(), ['buyer@t.local', 'seller@t.local']);
+    assert.deepEqual(emailLog.map((e) => e.to).sort(), ['buyer@t.local', 'seller@t.local', 'seller@t.local']);
     assert.ok(emailLog.every((e) => !/password|code \d{6}/i.test(e.text)));
   });
 });
