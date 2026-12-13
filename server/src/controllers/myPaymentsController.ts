@@ -9,7 +9,7 @@ const CONFIRMED = ['FUNDS_HELD_IN_ESCROW', 'TRANSFERRED', 'DISPUTED', 'COMPLETED
 
 /** GET /api/my-payments - what the signed-in buyer has paid. Scoped to the caller's own id on the server. */
 export const myPayments = asyncHandler(async (req: Request, res: Response) => {
-  const rows = await EscrowOrder.find({ buyer: new Types.ObjectId(req.user!.id), status: { $in: CONFIRMED } })
+  const rows = await EscrowOrder.find({ buyer: new Types.ObjectId(req.user!.id), status: { $in: CONFIRMED as never } })
     .sort({ createdAt: -1 })
     .limit(200)
     .populate('listing', 'title handle domain')

@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { FilterQuery, isValidObjectId } from 'mongoose';
+import { QueryFilter, isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { EscrowOrder } from '../models/EscrowOrder';
 import { Listing } from '../models/Listing';
@@ -24,7 +24,7 @@ const listQuery = z.object({
 /** GET /api/admin/users - one page of accounts (never any secret: no password hash, no ID number, no tokens). */
 export const listUsers = asyncHandler(async (req: Request, res: Response) => {
   const q = listQuery.parse(req.query);
-  const filter: FilterQuery<UserAttrs> = {};
+  const filter: QueryFilter<UserAttrs> = {};
   if (q.status === 'suspended') filter.suspended = true;
   if (q.status === 'active') filter.suspended = { $ne: true };
   if (q.role) filter.role = q.role;

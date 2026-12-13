@@ -11,7 +11,7 @@ const PAID_STATUSES = ['FUNDS_HELD_IN_ESCROW', 'TRANSFERRED', 'DISPUTED', 'COMPL
  */
 export async function sellerEarnings(userId: string) {
   const [orders, wallet] = await Promise.all([
-    EscrowOrder.find({ seller: new Types.ObjectId(userId), status: { $in: PAID_STATUSES } })
+    EscrowOrder.find({ seller: new Types.ObjectId(userId), status: { $in: PAID_STATUSES as never } })
       .sort({ createdAt: -1 })
       .limit(200)
       .populate('listing', 'title handle domain platform')

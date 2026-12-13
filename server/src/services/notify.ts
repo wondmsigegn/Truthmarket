@@ -39,7 +39,7 @@ export async function sendTelegramToAdmins(text: string): Promise<void> {
 async function smsToUser(userId: unknown, am: string, en: string): Promise<void> {
   // The in-app bell always gets the message; the SMS below is only sent when an SMS provider is set up.
   try {
-    await Notification.create({ user: userId, am: am.replace(/^Truth Market:\s*/, ''), en: en.replace(/^Truth Market:\s*/, '') });
+    await Notification.create(<never>{ user: userId, am: am.replace(/^Truth Market:\s*/, ''), en: en.replace(/^Truth Market:\s*/, '') });
   } catch (e) {
     console.error('In-app notification failed', (e as Error).message);
   }

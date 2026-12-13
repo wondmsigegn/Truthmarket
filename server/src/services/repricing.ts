@@ -17,6 +17,6 @@ export async function repriceListings(sellerCommissionRate: number): Promise<num
     }
   }
   if (!ops.length) return 0;
-  const r = await Listing.bulkWrite(ops);
+  const r = await Listing.bulkWrite(ops as never);
   return r.modifiedCount;
 }
