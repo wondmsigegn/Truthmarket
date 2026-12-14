@@ -63,7 +63,7 @@ export const resetPassword = asyncHandler(async (req: Request, res: Response) =>
   const user = await User.findOneAndUpdate(
     { email: b.email, 'passwordReset.attempts': { $lt: MAX_ATTEMPTS } },
     { $inc: { 'passwordReset.attempts': 1 } },
-    { new: true },
+    { returnDocument: 'after' },
   ).select('+passwordReset +twoFactor');
   const pr = user?.passwordReset;
   if (!user || !pr?.hash || !pr.salt || !pr.expiresAt || pr.expiresAt.getTime() < Date.now()) throw bad;

@@ -236,7 +236,7 @@ export async function verifyOtp(userId: string, code: string): Promise<{ status:
   const u = (await User.findOneAndUpdate(
     { _id: userId, 'kyc.status': 'otp_pending', 'kyc.otp.attempts': { $lt: config.kyc.otpMaxAttempts } },
     { $inc: { 'kyc.otp.attempts': 1 } },
-    { new: true },
+    { returnDocument: 'after' },
   ).select('+kyc.otp.hash +kyc.otp.salt phone kyc.status kyc.idPhone kyc.otp.attempts kyc.otp.expiresAt')) as KycUser | null;
 
   if (!u) {
@@ -275,7 +275,7 @@ export async function verifyOtp(userId: string, code: string): Promise<{ status:
       $unset: { 'kyc.otp.hash': '', 'kyc.otp.salt': '', 'kyc.otp.expiresAt': '' },
       $push: { 'kyc.audit': { $each: auto ? [audit('otp_verified'), audit('auto_approved')] : [audit('otp_verified')], $slice: -50 } },
     },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!done) throw new ApiError(409, 'Your verification state changed. Refresh and try again.');
   if (!auto) void sendTelegramToAdmins('A seller finished the SMS check and is waiting for National ID review in the admin panel.').catch(() => undefined);

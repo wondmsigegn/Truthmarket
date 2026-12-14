@@ -70,7 +70,7 @@ async function linkChat(chatId: string, code: string): Promise<boolean> {
   const user = await User.findOneAndUpdate(
     { 'telegramLink.hash': hashCode(code), 'telegramLink.expiresAt': { $gt: new Date() } },
     { $set: { telegramChatId: chatId }, $unset: { telegramLink: '' } },
-    { new: true },
+    { returnDocument: 'after' },
   ).select('_id name');
   if (!user) return false;
   // one Telegram chat belongs to one account

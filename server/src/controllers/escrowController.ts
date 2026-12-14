@@ -75,7 +75,7 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   const listing = await Listing.findOneAndUpdate(
     { _id: listingId, status: 'active', seller: { $ne: userId }, ...(forSale ? { priceETB: forSale.priceETB } : {}) },
     { $set: { status: 'escrow' } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!listing) throw new ApiError(409, 'This account is not available for purchase');
 
@@ -283,7 +283,7 @@ export const advanceOrder = asyncHandler(async (req: Request, res: Response) => 
           $set: { status: 'TRANSFERRED', transferredAt: now, inspectionEndsAt: inspectionEnd(now), ...(handoverNote ? { handoverNote } : {}) },
           $push: { timeline: { status: 'TRANSFERRED', at: now, source: ctx.isAdmin ? 'admin' : 'user', by: uid } },
         },
-        { new: true },
+        { returnDocument: 'after' },
       );
       if (result) void notifyOrder(id, 'transferred');
       break;

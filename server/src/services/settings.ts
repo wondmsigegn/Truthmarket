@@ -16,7 +16,7 @@ export async function getRates(): Promise<Rates> {
   const doc = await PlatformSettings.findOneAndUpdate(
     { _id: PLATFORM_SETTINGS_ID },
     { $setOnInsert: { sellerCommissionBps: toBps(config.commissionRate), buyerFeeBps: toBps(config.buyerFeeRate) } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: 'after' },
   ).lean();
   if (!doc) throw new Error('Commission settings could not be loaded');
   return { sellerCommissionRate: fromBps(doc.sellerCommissionBps), buyerFeeRate: fromBps(doc.buyerFeeBps) };
@@ -40,7 +40,7 @@ export async function updateRates(adminId: string, next: { sellerCommissionBps: 
         },
       },
     },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean();
   if (!doc) throw new Error('Commission settings could not be saved');
   return { sellerCommissionRate: fromBps(doc.sellerCommissionBps), buyerFeeRate: fromBps(doc.buyerFeeBps) };

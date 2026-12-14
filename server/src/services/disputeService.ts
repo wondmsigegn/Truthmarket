@@ -23,7 +23,7 @@ export async function openDispute(orderId: string, buyerId: string, input: OpenI
   const moved = await EscrowOrder.findOneAndUpdate(
     { _id: orderId, status: 'TRANSFERRED' },
     { $set: { status: 'DISPUTED' }, $push: { timeline: { status: 'DISPUTED', at: new Date(), source: 'user', by: buyerId, note: input.reason } } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!moved) throw new ApiError(409, 'A problem can only be reported after the seller reports the handover and before you confirm or the inspection window ends');
 

@@ -261,7 +261,7 @@ function makeModel(name, schema) {
           for (const d of targets) if (d !== inserted) M._checkUnique(d, d);
           if (op === 'findOneAndUpdate') {
             if (!targets.length) return null;
-            if (opts.new) return finish(targets[0]);
+            if (opts.new || opts.returnDocument === 'after') return finish(targets[0]);
             return before ? M._populate(project(before, q._sel), q._pop) : null; // without {new:true} Mongo returns the document as it was
           }
           return { matchedCount: targets.length, modifiedCount: targets.length, upsertedCount: inserted ? 1 : 0 };

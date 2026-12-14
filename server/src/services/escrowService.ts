@@ -65,7 +65,7 @@ export async function settlePayment(txRef: string, source: Source): Promise<Orde
         $set: { status: 'REFUND_REQUIRED', chapaReference: paid.reference, paidETB: paid.currency === 'ETB' ? Math.round(paid.amount) : 0 },
         $push: { timeline: event('REFUND_REQUIRED', source, undefined, `Paid ${paid.amount} ${paid.currency}, expected ${expected} ETB`) },
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (flagged) await Listing.updateOne({ _id: order.listing, status: 'escrow' }, { $set: { status: 'active' } });
     return flagged ?? (await EscrowOrder.findById(order._id));
@@ -81,7 +81,7 @@ export async function settlePayment(txRef: string, source: Source): Promise<Orde
           $set: { status: 'REFUND_REQUIRED', chapaReference: paid.reference, paidETB: Math.round(paid.amount) },
           $push: { timeline: event('REFUND_REQUIRED', source, undefined, 'Paid after the order expired and the listing is no longer available') },
         },
-        { new: true },
+        { returnDocument: 'after' },
       );
       return late ?? (await EscrowOrder.findById(order._id));
     }
@@ -107,7 +107,7 @@ export async function settlePayment(txRef: string, source: Source): Promise<Orde
         },
         $push: { timeline: event('FUNDS_HELD_IN_ESCROW', source, undefined, note) },
       },
-      { new: true, session },
+      { returnDocument: 'after', session },
     );
     if (!updated) return EscrowOrder.findById(order._id).session(session ?? null); // another caller won the race
     await recordFundsHeld(updated, session);
@@ -133,7 +133,7 @@ export async function queueForAdminReview(o: OrderDoc, reason: string): Promise<
   const marked = await EscrowOrder.findOneAndUpdate(
     { _id: o._id, status: 'TRANSFERRED', adminReviewAt: { $exists: false } },
     { $set: { adminReviewAt: new Date(), adminReviewReason: reason.slice(0, 200) }, $push: { timeline: event('TRANSFERRED', 'sweeper', undefined, `Waiting for admin release: ${reason}`) } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (marked) void alertAdmins(`Order ${String(o._id).slice(-6)} needs your review before the seller is paid: ${reason}.`);
 }
@@ -148,7 +148,7 @@ export async function completeOrder(orderId: string, source: Source, by?: string
         $set: { status: 'COMPLETED', completedAt: now, autoReleased: source === 'sweeper' },
         $push: { timeline: event('COMPLETED', source, by, source === 'sweeper' ? 'Inspection window ended without a dispute' : undefined) },
       },
-      { new: true, session },
+      { returnDocument: 'after', session },
     );
     if (!done) return null;
     await Listing.updateOne({ _id: done.listing }, { $set: { status: 'sold', soldAt: now } }, { session });
@@ -170,7 +170,7 @@ export async function refundOrder(orderId: string, by: string): Promise<OrderDoc
     const done = await EscrowOrder.findOneAndUpdate(
       { _id: orderId, status: { $in: ['FUNDS_HELD_IN_ESCROW', 'TRANSFERRED', 'DISPUTED', 'REFUND_REQUIRED'] } },
       { $set: { status: 'REFUNDED' }, $push: { timeline: event('REFUNDED', 'admin', by, 'Buyer refunded') } },
-      { new: true, session },
+      { returnDocument: 'after', session },
     );
     if (!done) return null;
     await recordRefund(done, session);
@@ -190,7 +190,7 @@ export async function cancelUnpaid(orderId: string, source: Source, by?: string,
   const done = await EscrowOrder.findOneAndUpdate(
     { _id: orderId, status: 'PENDING_PAYMENT' },
     { $set: { status: 'CANCELLED' }, $push: { timeline: event('CANCELLED', source, by, note) } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!done) return null;
   await Listing.updateOne({ _id: done.listing, status: 'escrow' }, { $set: { status: 'active' } });
@@ -338,7 +338,7 @@ export async function startAutoRefund(orderId: string): Promise<void> {
   const claimed = await EscrowOrder.findOneAndUpdate(
     { _id: orderId, status: 'REFUNDED', refund: { $exists: false } },
     { $set: { refund: { status: 'requesting', reference: `tm-rf-${orderId}`, at: new Date() } } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!claimed) return;
   const amount = claimed.paidETB || claimed.totalETB || claimed.priceETB;
@@ -388,7 +388,7 @@ export async function settleManual(orderId: string, adminId: string, reference: 
         $set: { status: 'FUNDS_HELD_IN_ESCROW', fundsHeldAt: new Date(), commissionETB, sellerEscrowETB, paidETB: Math.round(amountETB), chapaReference: `MANUAL:${reference}` },
         $push: { timeline: event('FUNDS_HELD_IN_ESCROW', 'admin', adminId, `Bank payment confirmed by admin, ref ${reference}`) },
       },
-      { new: true, session },
+      { returnDocument: 'after', session },
     );
     if (!updated) return EscrowOrder.findById(order._id).session(session ?? null);
     await recordFundsHeld(updated, session);

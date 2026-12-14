@@ -46,7 +46,7 @@ export const addGalleryPhoto = asyncHandler(async (req: Request, res: Response) 
     // tm-galleryfix: listings made before the gallery existed have no counter yet, and a missing field never matches $lt
     { _id: id, $or: [{ galleryCount: { $lt: MAX_PICTURES } }, { galleryCount: { $exists: false } }] },
     { $push: { gallery: buf }, $inc: { galleryCount: 1 } },
-    { new: true, projection: { galleryCount: 1 } },
+    { returnDocument: 'after', projection: { galleryCount: 1 } },
   ).lean();
   if (!upd) throw new ApiError(409, `A listing can have at most ${MAX_PICTURES} extra pictures`);
   await audit(req, { action: 'listing.gallery.add', targetType: 'listing', targetId: id });

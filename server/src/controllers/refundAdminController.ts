@@ -54,7 +54,7 @@ export const markRefundReturned = asyncHandler(async (req: Request, res: Respons
   const upd = await EscrowOrder.findOneAndUpdate(
     { _id: id, status: 'REFUNDED', 'refund.status': { $nin: ['refunded', 'requesting', 'queued'] } },
     { $set: { 'refund.status': 'refunded', 'refund.note': `Returned by hand: ${note}`.slice(0, 300), 'refund.at': new Date() } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!upd) throw new ApiError(409, 'This refund is already marked as returned, or the payment provider is still handling it. Nothing was changed.');
   await audit(req, { action: 'refund.returned', targetType: 'order', targetId: id, summary: `Marked as returned by hand: ${note}` });

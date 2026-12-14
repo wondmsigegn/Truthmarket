@@ -98,7 +98,7 @@ async function consumeWithdrawalCode(userId: string, code: string): Promise<void
   const u = (await User.findOneAndUpdate(
     { _id: userId, 'payoutOtp.attempts': { $lt: config.payout.otpMaxAttempts } },
     { $inc: { 'payoutOtp.attempts': 1 } },
-    { new: true },
+    { returnDocument: 'after' },
   ).select('+payoutOtp')) as OtpUser | null;
   if (!u?.payoutOtp?.hash || !u.payoutOtp.salt || !u.payoutOtp.expiresAt) {
     throw new ApiError(409, 'Ask for a confirmation code first (it is sent to your verified phone).');
@@ -249,7 +249,7 @@ export async function adminDecideWithdrawal(adminId: string, id: string, decisio
   }
   // The decision and its ledger record are saved together. Only one decision can ever match status "requested".
   const done = await runAtomic(async (session) => {
-    const d = await Withdrawal.findOneAndUpdate({ _id: id, status: 'requested' }, { $set: set }, { new: true, session });
+    const d = await Withdrawal.findOneAndUpdate({ _id: id, status: 'requested' }, { $set: set }, { returnDocument: 'after', session });
     if (!d) return null;
     const type = d.status === 'paid' ? 'payout_completed' : 'withdrawal_rejected';
     await PayoutEntry.updateOne(
@@ -307,7 +307,7 @@ export async function startAutoPayout(id: string): Promise<'processing' | 'manua
   if (bankCode === null) return manual(`No single Chapa bank code found for "${w.method}": set CHAPA_BANK_CODES or pay manually.`);
 
   const autoRef = `tm-wd-${id}`;
-  const claimed = await Withdrawal.findOneAndUpdate({ _id: id, status: 'requested' }, { $set: { status: 'processing', autoRef, autoStartedAt: new Date(), autoNote: 'Sent to the payment provider' } }, { new: true });
+  const claimed = await Withdrawal.findOneAndUpdate({ _id: id, status: 'requested' }, { $set: { status: 'processing', autoRef, autoStartedAt: new Date(), autoNote: 'Sent to the payment provider' } }, { returnDocument: 'after' });
   if (!claimed) return 'manual'; // someone else (an admin, or a second run) took it
   await audit({ actorId: '', role: 'system' }, { action: 'withdrawal.auto.start', targetType: 'withdrawal', targetId: id, summary: `${w.amountETB} ETB sent to the provider` });
   const account = decryptText(w.accountEnc as string, String(w.user));
@@ -323,7 +323,7 @@ export async function startAutoPayout(id: string): Promise<'processing' | 'manua
 /** Marks a processing payout as paid. One decision per withdrawal (status filter + unique ledger row), safe to repeat. */
 async function finishAutoPayout(id: string, reference: string) {
   await runAtomic(async (session) => {
-    const d = await Withdrawal.findOneAndUpdate({ _id: id, status: 'processing' }, { $set: { status: 'paid', paymentReference: reference.slice(0, 80), decidedAt: new Date(), autoNote: 'Paid automatically' } }, { new: true, session });
+    const d = await Withdrawal.findOneAndUpdate({ _id: id, status: 'processing' }, { $set: { status: 'paid', paymentReference: reference.slice(0, 80), decidedAt: new Date(), autoNote: 'Paid automatically' } }, { returnDocument: 'after', session });
     if (!d) return;
     await audit({ actorId: '', role: 'system' }, { action: 'withdrawal.auto.paid', targetType: 'withdrawal', targetId: d._id, summary: `${d.amountETB} ETB paid automatically` });
     await PayoutEntry.updateOne(
