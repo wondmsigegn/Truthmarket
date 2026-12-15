@@ -14,6 +14,7 @@ import { assertSellerVerified } from './kycService';
 import { initiateTransfer, resolveBankCode, verifyTransfer } from './chapa';
 import { sendTelegramToAdmins } from './notify';
 import { sendSms } from './sms';
+import { sendPrivateText } from './telegramBot';
 
 export interface Wallet {
   /** Seller share of paid orders that is still inside the buyer's inspection window. */
@@ -85,7 +86,9 @@ export async function sendWithdrawalCode(userId: string): Promise<{ expiresAt: D
   if (!claimed) throw new ApiError(429, 'A code was just sent. Wait a minute before asking for another.');
 
   try {
-    await sendSms(u.phone, `Truth Market code: ${code} (5 min). Do not share.`);
+    const msg = `Truth Market code: ${code} (5 min). Do not share.`;
+    // Telegram first (free, works while SMS credit is unavailable); SMS is the fallback.
+    if (!(await sendPrivateText(userId, msg))) await sendSms(u.phone, msg);
   } catch (e) {
     await User.updateOne({ _id: userId }, { $unset: { payoutOtp: '' } });
     throw e;

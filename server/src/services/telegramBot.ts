@@ -88,6 +88,14 @@ export async function pushNotification(userId: string, am: string, en: string, l
   await send(u.telegramChatId, `🔔 ${en}\n\n${am}${linkLine}`, [openApp(path, 'Open')]);
 }
 
+/** Private one-time message (for example a withdrawal code). True only when Telegram accepted it. */
+export async function sendPrivateText(userId: string, text: string): Promise<boolean> {
+  if (isTest || !token()) return false;
+  const u = await User.findById(userId).select('telegramChatId').lean();
+  if (!u?.telegramChatId) return false;
+  return send(u.telegramChatId, text);
+}
+
 /* ---------- commands ---------- */
 const STATUS_TEXT: Record<string, string> = {
   PENDING_PAYMENT: 'Waiting for payment',
