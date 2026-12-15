@@ -74,6 +74,8 @@ export const config = {
   kyc: {
     /** OFF by default. Turning it on means nobody checks the ID photo against the person, so use it only while a real verification service backs it. */
     autoApprove: process.env.KYC_AUTO_APPROVE === 'true',
+    // Set KYC_REQUIRE_SMS=false (Render) to skip the SMS code step; an administrator then approves by hand.
+    requireSms: process.env.KYC_REQUIRE_SMS !== 'false',
     /** AES-256 key (32 random bytes, base64) that encrypts National ID photos and numbers at rest. */
     encryptionKey: Buffer.from(process.env.KYC_ENCRYPTION_KEY ?? '', 'base64'),
     /** Separate secret for the ID-number fingerprint and the OTP hashes. */

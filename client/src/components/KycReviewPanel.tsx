@@ -200,7 +200,7 @@ export default function KycReviewPanel() {
                       </dl>
                       <div className="flex flex-wrap gap-1.5">
                         <Check ok={review.phoneMatches} label="Phones match" />
-                        <Check ok={review.otpVerified} label="SMS code passed" />
+                        <Check ok={review.otpVerified} label="SMS code passed (optional while SMS is off)" />
                       </div>
                       <p className="text-xs text-slate-500">Compare the photo with the name and number above. The ID must be a real, undamaged original and the name must match the account.</p>
                       <label className="block text-xs font-bold">
@@ -209,7 +209,7 @@ export default function KycReviewPanel() {
                       </label>
                       <div className="flex flex-wrap gap-2">
                         {review.status === 'pending_review' && (
-                          <button disabled={busy || !review.phoneMatches || !review.otpVerified} onClick={() => decide(it.id, 'approve')} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>Approve seller</button>
+                          <button disabled={busy || !review.phoneMatches} onClick={() => decide(it.id, 'approve')} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>Approve seller</button>
                         )}
                         {['pending_review', 'verified', 'flagged', 'otp_pending'].includes(review.status) && (
                           <button disabled={busy || reason.trim().length < 3} onClick={() => decide(it.id, 'reject')} className={`${btn} bg-red-600 text-white hover:bg-red-700`}>Reject (delete ID data)</button>

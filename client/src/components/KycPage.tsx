@@ -119,6 +119,7 @@ export default function KycPage() {
       setIdNumber('');
       setCode('');
       if (r.status === 'flagged') await refresh();
+      else if (r.status === 'pending_review') setNotice(t('Your ID was saved. A reviewer will check it.'));
       else setNotice(r.otpSent ? t('We sent a 6 digit code to your phone.') : t('Your ID was saved. Press "Send code" to get your SMS code.'));
     } catch (err) {
       setError(errorMessage(err));
@@ -289,7 +290,7 @@ export default function KycPage() {
 
       {kyc.status === 'pending_review' && (
         <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-          <h2 className="text-lg font-extrabold">{t('Your phone is confirmed. We are checking your ID.')}</h2>
+          <h2 className="text-lg font-extrabold">{t('We are checking your ID.')}</h2>
           <p className="mt-1 text-sm text-slate-600">
             {t('A Truth Market reviewer compares your ID photo with the details you entered. You can sell as soon as it is approved.')} {t('Name on file:')} <strong>{kyc.fullNameOnId}</strong>, {t('ID ending')} <strong className="tabular-nums">{kyc.idLast4}</strong>.
           </p>

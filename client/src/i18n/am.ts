@@ -750,6 +750,8 @@ export const AM: Record<string, string> = {
   'Send a new code in': 'አዲስ ኮድ ለመላክ ቀሪ',
   'Change my details': 'መረጃዬን ቀይር',
   'After 5 wrong codes the account is put on hold for review.': 'ከ5 የተሳሳቱ ኮዶች በኋላ አካውንቱ ለግምገማ ይታገዳል።',
+  'We are checking your ID.': 'መታወቂያዎን እየመረመርን ነው።',
+  'Your ID was saved. A reviewer will check it.': 'መታወቂያዎ ተቀምጧል። ገምጋሚ ይመረምረዋል።',
   'Your phone is confirmed. We are checking your ID.': 'ስልክዎ ተረጋግጧል። መታወቂያዎን እየፈተሽን ነው።',
   'A Truth Market reviewer compares your ID photo with the details you entered. You can sell as soon as it is approved.': 'የTruth Market ገምጋሚ የመታወቂያ ፎቶዎን ካስገቡት መረጃ ጋር ያወዳድራል። ሲጸድቅ መሸጥ ይችላሉ።',
   'Name on file:': 'በፋይል ያለ ስም:',

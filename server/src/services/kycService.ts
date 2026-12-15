@@ -140,7 +140,7 @@ export async function submitKyc(userId: string, input: SubmitInput): Promise<{ s
   const flags: { code: string; note: string; at: Date }[] = [];
   if (idPhone !== user.phone) flags.push({ code: 'phone_mismatch', note: 'Phone linked to the National ID differs from the account phone', at: now() });
   if (duplicate) flags.push({ code: 'duplicate_identity', note: 'This National ID number is already used by another account', at: now() });
-  const status: KycStatus = flags.length ? 'flagged' : 'otp_pending';
+  const status: KycStatus = flags.length ? 'flagged' : config.kyc.requireSms ? 'otp_pending' : 'pending_review';
 
   await User.updateOne(
     { _id: userId },
@@ -167,6 +167,7 @@ export async function submitKyc(userId: string, input: SubmitInput): Promise<{ s
   if (flags.length) {
     return { status, otpSent: false, reason: 'We could not match these details to your account. Your account is on hold and our team will review it.' };
   }
+  if (!config.kyc.requireSms) return { status, otpSent: false };
   try {
     await sendOtp(userId);
     return { status, otpSent: true };
@@ -293,7 +294,7 @@ export async function decideKyc(adminId: string, userId: string, decision: Decis
 
   if (decision === 'approve') {
     if (status !== 'pending_review') throw new ApiError(409, 'Only documents that passed the SMS code can be approved');
-    if (!u.kyc.otp?.verifiedAt) throw new ApiError(409, 'The phone code was not verified');
+    if (config.kyc.requireSms && !u.kyc.otp?.verifiedAt) throw new ApiError(409, 'The phone code was not verified');
     if (!u.kyc.idPhone || u.kyc.idPhone !== u.phone) {
       await flagUser(userId, 'phone_mismatch', 'Phone mismatch found at approval');
       throw new ApiError(409, 'The account phone does not match the phone linked to the ID. The account was flagged.');
