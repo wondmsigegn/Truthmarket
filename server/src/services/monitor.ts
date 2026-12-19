@@ -16,6 +16,47 @@ export const scrub = (s: string): string =>
     .replace(/\d{9,}/g, '[number]')
     .replace(/(token|secret|password|key)=([^&\s]+)/gi, '$1=[redacted]');
 
+/**
+ * Honeybadger (optional): active only when HONEYBADGER_API_KEY is set.
+ * Plain HTTPS call, no SDK. Only the scrubbed message and stack are sent,
+ * never request bodies, headers, tokens or user data.
+ */
+async function toHoneybadger(err: Error, where: string): Promise<void> {
+  const key = process.env.HONEYBADGER_API_KEY;
+  if (!key) return;
+  const backtrace = scrub(err.stack ?? '')
+    .split('\n')
+    .slice(1, 21)
+    .filter((line) => line.trim() !== '')
+    .map((line) => {
+      const m = /^\s*at (?:(.+?) \()?(.+?):(\d+):\d+\)?\s*$/.exec(line);
+      return m
+        ? { method: m[1] ?? where, file: m[2], number: m[3] }
+        : { method: where, file: line.trim().slice(0, 200), number: '0' };
+    });
+  const body = JSON.stringify({
+    notifier: { name: 'truth-market-monitor', version: '1.0.0' },
+    error: {
+      class: err.name,
+      message: scrub(`${where}: ${err.message}`).slice(0, 1000),
+      tags: [where],
+      backtrace,
+    },
+    server: { environment_name: process.env.NODE_ENV ?? 'development' },
+  });
+  await fetch('https://api.honeybadger.io/v1/notices', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-API-Key': key,
+      'User-Agent': 'truth-market-monitor 1.0.0; node; linux',
+    },
+    body,
+    signal: AbortSignal.timeout(5_000),
+  });
+}
+
 const lastAlert = new Map<string, number>();
 const ALERT_EVERY_MS = 10 * 60_000;
 
@@ -61,6 +102,7 @@ export function reportError(err: unknown, where = 'server'): void {
   console.error(JSON.stringify({ level: 'error', where, name: e.name, message: scrub(e.message), stack: scrub(e.stack ?? '').split('\n').slice(0, 8).join(' | ') }));
   if (process.env.NODE_ENV === 'test') return;
   void toSentry(e, where).catch(() => undefined);
+  void toHoneybadger(e, where).catch(() => undefined);
   const sig = `${where}:${e.name}:${scrub(e.message).slice(0, 80)}`;
   const now = Date.now();
   if (now - (lastAlert.get(sig) ?? 0) > ALERT_EVERY_MS) {
