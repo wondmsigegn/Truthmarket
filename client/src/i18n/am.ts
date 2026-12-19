@@ -4,6 +4,17 @@
  * Have a native speaker review the wording before launch.
  */
 export const AM: Record<string, string> = {
+  'Welcome to Truth Market': 'ወደ Truth Market እንኳን ደህና መጡ',
+  'A safe place in Ethiopia to buy and sell social media accounts and websites, with escrow.': 'በኢትዮጵያ የማህበራዊ ሚዲያ አካውንቶችንና ድረ-ገጾችን በኤስክሮው በደህና የሚገዙበትና የሚሸጡበት መድረክ።',
+  'Your money is held safely': 'ገንዘብዎ በደህና ይያዛል',
+  'The buyer pays through the platform. The money is held, not sent to the seller yet.': 'ገዢ በመድረኩ በኩል ይከፍላል። ገንዘቡ ይያዛል፣ ለሻጭ ገና አይላክም።',
+  'Seller hands over, buyer checks': 'ሻጭ ያስረክባል፣ ገዢ ይፈትሻል',
+  'The seller hands over the account. The buyer checks that everything is as described.': 'ሻጭ አካውንቱን ያስረክባል። ገዢ ሁሉም በተገለጸው መሰረት መሆኑን ይፈትሻል።',
+  'Released only when you confirm': 'ሲያረጋግጡ ብቻ ይለቀቃል',
+  'Money goes to the seller only after the buyer confirms, never by time alone. If something is wrong, open a dispute and our team reviews it.': 'ገንዘቡ ለሻጭ የሚሄደው ገዢ ሲያረጋግጥ ብቻ ነው፣ በጊዜ ብቻ በፍጹም አይለቀቅም። ችግር ካለ ክርክር ይክፈቱ፤ ቡድናችን ይመረምራል።',
+  'Skip': 'ዝለል',
+  'Get started': 'ጀምር',
+  'Watch intro again': 'መግቢያውን እንደገና እይ',
   'BETA TEST: not real money. Do not send real money or upload real ID photos. Data may be reset.': 'የሙከራ ስሪት፦ እውነተኛ ገንዘብ አይላኩ፣ እውነተኛ የመታወቂያ ፎቶ አይጫኑ። ዳታ ሊጸዳ ይችላል።',
   // header / navigation
   'All': 'ሁሉም',

@@ -24,6 +24,7 @@ import SupportPage from './components/SupportPage';
 import MyListingsPage from './components/MyListingsPage';
 import AssistantWidget from './components/AssistantWidget';
 import BottomNav from './components/BottomNav';
+import IntroOverlay from './components/IntroOverlay';
 import QuickActions from './components/QuickActions';
 import WalletPage from './components/WalletPage';
 import { useI18n } from './i18n/I18nContext';
@@ -84,10 +85,18 @@ function Layout() {
         <Link to="/privacy" className="font-semibold underline">{t('Privacy Policy')}</Link>
         <InfoFooterLinks />
         <div><InstallButton /></div>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event('tm:show-intro'))}
+          className="mt-2 text-xs underline"
+        >
+          {t('Watch intro again')}
+        </button>
       </footer>
       <AssistantWidget />
       <QuickActions />
       <BottomNav />
+      <IntroOverlay />
     </div>
   );
 }
