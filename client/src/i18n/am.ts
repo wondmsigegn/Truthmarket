@@ -4,6 +4,7 @@
  * Have a native speaker review the wording before launch.
  */
 export const AM: Record<string, string> = {
+  'BETA TEST: not real money. Do not send real money or upload real ID photos. Data may be reset.': 'የሙከራ ስሪት፦ እውነተኛ ገንዘብ አይላኩ፣ እውነተኛ የመታወቂያ ፎቶ አይጫኑ። ዳታ ሊጸዳ ይችላል።',
   // header / navigation
   'All': 'ሁሉም',
   'Market': 'ገበያ',

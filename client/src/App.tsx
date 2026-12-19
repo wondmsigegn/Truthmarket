@@ -67,6 +67,11 @@ function Layout() {
           {t('TEST MODE: payments are not real. No money is charged or paid out.')}
         </p>
       )}
+      {import.meta.env.VITE_BETA_BANNER !== 'off' && (
+        <p role="status" className="bg-amber-100 px-3 py-1.5 text-center text-xs font-bold text-amber-900">
+          {t('BETA TEST: not real money. Do not send real money or upload real ID photos. Data may be reset.')}
+        </p>
+      )}
       <Header />
       {pathname.startsWith('/admin') && <AdminNav />}
       <div className="flex-1">
