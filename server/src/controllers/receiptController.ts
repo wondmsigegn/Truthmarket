@@ -75,7 +75,8 @@ export const uploadReceipt = asyncHandler(async (req: Request, res: Response) =>
     await deleteImage(file); // no orphan file when the record could not be saved
     throw e;
   }
-  void sendTelegramToAdmins(`🧾 Payment receipt received for order ${order.txRef} (${order.totalETB || order.priceETB} ETB, status ${order.status}). ${manualPayOn() ? 'Check your bank app, then confirm it in Admin > Receipts.' : 'Compare it with the Chapa dashboard.'}`).catch(() => undefined);
+  const adminLink = (process.env.CLIENT_ORIGIN ?? '').split(',')[0]?.trim();
+  void sendTelegramToAdmins(`🧾 Payment receipt received for order ${order.txRef} (${order.totalETB || order.priceETB} ETB, status ${order.status}). ${manualPayOn() ? 'Check your bank app, then confirm it in Admin > Receipts.' + (adminLink ? ' ' + adminLink + '/admin/receipts' : '') : 'Compare it with the Chapa dashboard.'}`).catch(() => undefined);
   if (manualPayOn() && order.status === 'PENDING_PAYMENT') {
     // The order must not expire while an administrator is checking the bank.
     const holdUntil = new Date(Date.now() + 72 * 3600 * 1000);
