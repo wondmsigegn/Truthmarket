@@ -53,7 +53,7 @@ export default function Header() {
     <header className="tm-rule z-30 bg-white/95 backdrop-blur md:sticky md:top-0">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
         <Link to="/" className="shrink-0" aria-label="Truth Market home">
-          <Logo />
+          <Logo markClassName="h-9 w-9" />
         </Link>
 
         <nav aria-label="Platforms" className="no-scrollbar hidden gap-1 overflow-x-auto px-2 md:flex md:flex-1">
