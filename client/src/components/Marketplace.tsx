@@ -1,3 +1,4 @@
+import HowToVideo from './HowToVideo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import SavedAlertBar from './SavedAlertBar'; // tm-savedsearch
@@ -179,6 +180,7 @@ export default function Marketplace() {
 
   return (
     <main className="tm-top-tight mx-auto w-full max-w-7xl px-4 py-3 sm:py-6">
+      <HowToVideo compact />
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-lg font-extrabold tracking-tight sm:text-3xl">
