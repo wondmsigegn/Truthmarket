@@ -112,7 +112,8 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
             )}
             <div className="mt-1 flex flex-wrap items-center gap-1">
               <span className="rounded border border-slate-300 px-1.5 py-0.5 text-[10px] font-semibold">{t(listing.category)}</span>
-              {listing.monetized && !site && <span className="rounded border border-emerald-300 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">{t('Monetized')}</span>}
+              {listing.monetized && !site && <span title={t('Stated by the seller. Not verified by Truth Market.')} className="rounded border border-emerald-300 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">{t('Monetized')}</span>}
+              {!listing.monetized && !site && String(listing.platform).toLowerCase() === 'youtube' && <span title={t('Stated by the seller. Not verified by Truth Market.')} className="rounded border border-slate-300 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">{t('Not monetized')}</span>}
             </div>
           </div>
           {onToggleSave && !isOwn && (
@@ -223,7 +224,8 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <span className="rounded-md border border-slate-300 px-2 py-0.5 text-xs font-semibold">{t(listing.category)}</span>
               {site && <span className="rounded-md border border-slate-300 px-2 py-0.5 text-xs font-semibold">{SITE_TYPE_LABEL[site.siteType]}</span>}
-              {listing.monetized && !site && <span className="rounded-md border border-emerald-300 px-2 py-0.5 text-xs font-semibold text-emerald-700">{t('Monetized')}</span>}
+              {listing.monetized && !site && <span title={t('Stated by the seller. Not verified by Truth Market.')} className="rounded-md border border-emerald-300 px-2 py-0.5 text-xs font-semibold text-emerald-700">{t('Monetized')}</span>}
+              {!listing.monetized && !site && String(listing.platform).toLowerCase() === 'youtube' && <span title={t('Stated by the seller. Not verified by Truth Market.')} className="rounded-md border border-slate-300 px-2 py-0.5 text-xs font-semibold text-slate-600">{t('Not monetized')}</span>}
               <PriceBadge listing={listing} />
             </div>
           </div>

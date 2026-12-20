@@ -61,6 +61,7 @@ export default function Marketplace() {
   const [siteType, setSiteType] = useState('');
   const [tech, setTech] = useState('');
   const [minTraffic, setMinTraffic] = useState('');
+  const [monetized, setMonetized] = useState('');
 
   const isSite = platform === 'website';
   const sorts = isSite ? WEBSITE_SORTS : SOCIAL_SORTS;
@@ -107,6 +108,7 @@ export default function Marketplace() {
             siteType: isSite ? siteType : undefined,
             tech: isSite ? tech : undefined,
             minTraffic: isSite ? minTraffic : undefined,
+          monetized: !isSite && monetized ? monetized : undefined,
             page: nextPage,
             limit: 12,
           })}`,
@@ -123,7 +125,7 @@ export default function Marketplace() {
         setLoading(false);
       }
     },
-    [platform, isSite, category, search, minPrice, maxPrice, verifiedOnly, savedOnly, user, minAudience, sort, siteType, tech, minTraffic],
+    [platform, isSite, category, search, minPrice, maxPrice, verifiedOnly, savedOnly, user, minAudience, sort, siteType, tech, minTraffic, monetized],
   );
 
   // Any filter change starts again from page 1.
@@ -141,7 +143,7 @@ export default function Marketplace() {
     if (p !== 'website') {
       setSiteType('');
       setTech('');
-      setMinTraffic('');
+      setMinTraffic(''); setMonetized('');
       if (sort === 'traffic' || sort === 'revenue') setSort('newest');
     } else if (sort === 'subscribers' || sort === 'engagement') {
       setSort('newest');
@@ -175,7 +177,7 @@ export default function Marketplace() {
 
   const sellerId = (l: Listing) => (typeof l.seller === 'string' ? l.seller : l.seller._id);
   const hideOnPhone = showFilters ? '' : 'hidden md:block';
-  const activeFilters = [category, minPrice, maxPrice, minAudience, siteType, tech, minTraffic].filter(Boolean).length + (verifiedOnly ? 1 : 0) + (savedOnly ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
+  const activeFilters = [category, minPrice, maxPrice, minAudience, siteType, tech, minTraffic, monetized].filter(Boolean).length + (verifiedOnly ? 1 : 0) + (savedOnly ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
   const tabBase = 'shrink-0 snap-start whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-bold transition-colors sm:px-4 sm:py-2 sm:text-sm';
 
   return (
@@ -263,6 +265,15 @@ export default function Marketplace() {
           ))}
         </select>
       </div>
+      {!isSite && (
+        <div className={`mt-3 ${showFilters ? '' : 'hidden md:block'}`}>
+          <select value={monetized} onChange={(e) => setMonetized(e.target.value)} aria-label="Monetization" className={field}>
+            <option value="">{t('Monetization (seller-stated)')}</option>
+            <option value="true">{t('Monetized only')}</option>
+            <option value="false">{t('Not monetized only')}</option>
+          </select>
+        </div>
+      )}
       {isSite && (
         <fieldset className={`mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 ${showFilters ? '' : 'hidden md:block'}`}>
           <legend className="px-1 text-xs font-bold uppercase tracking-wide text-slate-500">{t('Website filters')}</legend>

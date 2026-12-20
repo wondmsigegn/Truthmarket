@@ -4,6 +4,11 @@
  * Have a native speaker review the wording before launch.
  */
 export const AM: Record<string, string> = {
+  'Not monetized': 'ገቢ የማያስገኝ',
+  'Monetization (seller-stated)': 'ገቢ ማግኘት (ሻጩ የገለጸው)',
+  'Monetized only': 'ገቢ የሚያስገኙ ብቻ',
+  'Not monetized only': 'ገቢ የማያስገኙ ብቻ',
+  'Stated by the seller. Not verified by Truth Market.': 'ሻጩ የገለጸው ነው። በ Truth Market አልተረጋገጠም።',
   'Watch the 48-second video': 'የ 48 ሰከንድ ቪዲዮውን ይመልከቱ',
   'Silent, with captions. Shows how buying and selling works.': 'ድምጽ የለውም፣ በጽሁፍ ያስረዳል። ግዢና ሽያጭ እንዴት እንደሚሰራ ያሳያል።',
   'Welcome to Truth Market': 'ወደ Truth Market እንኳን ደህና መጡ',

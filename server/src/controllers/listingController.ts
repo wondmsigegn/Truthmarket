@@ -32,6 +32,7 @@ const listQuery = z.object({
   minTraffic: z.coerce.number().min(0).optional(),
   verified: z.enum(['true', 'false']).optional(),
   featured: z.enum(['true', 'false']).optional(),
+  monetized: z.enum(['true', 'false']).optional(),
   search: z.string().trim().max(100).optional(),
   status: z.enum(STATUSES).optional(),
   mine: z.enum(['true', 'false']).optional(),
@@ -195,6 +196,7 @@ export const getListings = asyncHandler(async (req: Request, res: Response) => {
   if (q.category) filter.category = q.category;
   if (q.verified) filter.verified = q.verified === 'true';
   if (q.featured) filter.featured = q.featured === 'true';
+  if (q.monetized) filter.monetized = q.monetized === 'true';
   if (q.minSubscribers !== undefined) filter.subscribers = { $gte: q.minSubscribers };
   if (q.siteType) filter['website.siteType'] = q.siteType;
   if (q.tech) filter['website.techStack'] = new RegExp(`^${escapeRegex(q.tech)}$`, 'i');
