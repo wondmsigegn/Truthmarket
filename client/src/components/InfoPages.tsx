@@ -1,3 +1,4 @@
+import HowToVideo from './HowToVideo';
 import { Link } from 'react-router-dom';
 import { useI18n, type Lang } from '../i18n/I18nContext';
 
@@ -433,6 +434,7 @@ export default function InfoPage({ page }: { page: InfoKey }) {
       </div>
       <p className="mt-1 text-sm text-slate-500">{UPDATED[lang]}</p>
       <p className="mt-4 leading-relaxed text-slate-700">{t.intro}</p>
+      {page === 'how' && <HowToVideo />}
 
       {t.blocks.map((b) => (
         <Section key={b.heading} block={b} />

@@ -4,6 +4,8 @@
  * Have a native speaker review the wording before launch.
  */
 export const AM: Record<string, string> = {
+  'Watch the 48-second video': 'የ 48 ሰከንድ ቪዲዮውን ይመልከቱ',
+  'Silent, with captions. Shows how buying and selling works.': 'ድምጽ የለውም፣ በጽሁፍ ያስረዳል። ግዢና ሽያጭ እንዴት እንደሚሰራ ያሳያል።',
   'Welcome to Truth Market': 'ወደ Truth Market እንኳን ደህና መጡ',
   'A safe place in Ethiopia to buy and sell social media accounts and websites, with escrow.': 'በኢትዮጵያ የማህበራዊ ሚዲያ አካውንቶችንና ድረ-ገጾችን በኤስክሮው በደህና የሚገዙበትና የሚሸጡበት መድረክ።',
   'Your money is held safely': 'ገንዘብዎ በደህና ይያዛል',
