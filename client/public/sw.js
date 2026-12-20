@@ -1,7 +1,7 @@
 /* Truth Market service worker. Makes the site installable and gives a friendly offline page.
  * It only ever touches same-origin GET requests; API calls (another address) and anything with /api/ are never cached,
  * so money and account data always come live from the server. Bump VERSION to force an update. */
-const VERSION = 'tm-v1';
+const VERSION = 'tm-v2';
 const SHELL = ['/offline.html', '/favicon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
