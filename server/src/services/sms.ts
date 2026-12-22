@@ -10,6 +10,30 @@ export async function sendSms(phone: string, message: string): Promise<void> {
     return;
   }
 
+
+  if (config.sms.provider === 'smsethiopia') {
+    // SMSEthiopia: POST /api/sms/send, key in the KEY header, number as 2519xxxxxxxx.
+    let digits = toInternational(phone).replace(/\D/g, '');
+    if (digits.startsWith('0')) digits = '251' + digits.slice(1);
+    let r: Response;
+    try {
+      r = await fetch('https://smsethiopia.com/api/sms/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', KEY: config.sms.smsEthiopiaKey },
+        body: JSON.stringify({ msisdn: digits, text: message }),
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch {
+      throw new ApiError(502, 'We could not send the SMS right now. Try again in a minute.');
+    }
+    const body = (await r.json().catch(() => ({}))) as { sent?: boolean };
+    if (!r.ok || body.sent === false) {
+      console.error('SMS gateway refused the message', r.status);
+      throw new ApiError(502, 'We could not send the SMS right now. Try again in a minute.');
+    }
+    return;
+  }
+
   // Afro Message: POST /api/send with a Bearer token. Confirm the field names against their current docs when you go live.
   let res: Response;
   try {

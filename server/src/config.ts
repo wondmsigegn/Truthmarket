@@ -97,6 +97,7 @@ export const config = {
     afroToken: process.env.AFROMESSAGE_TOKEN ?? '',
     afroIdentifier: process.env.AFROMESSAGE_IDENTIFIER_ID ?? '',
     afroSender: process.env.AFROMESSAGE_SENDER_NAME ?? '',
+    smsEthiopiaKey: process.env.SMSETHIOPIA_API_KEY ?? '',
   },
 
   notify: {
@@ -210,7 +211,8 @@ export function assertKycConfig(): void {
     throw new Error('KYC_ENCRYPTION_KEY must be 32 random bytes in base64. Generate: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'base64\'))"');
   }
   if (config.kyc.hashKey.length < 32) throw new Error('KYC_HASH_KEY must be at least 32 characters. Generate: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"');
-  if (config.sms.provider !== 'console' && config.sms.provider !== 'afromessage') throw new Error("SMS_PROVIDER must be 'afromessage' or 'console'");
+  if (config.sms.provider === 'smsethiopia' && !config.sms.smsEthiopiaKey) throw new Error('Missing SMSETHIOPIA_API_KEY');
+  if (config.sms.provider !== 'console' && config.sms.provider !== 'afromessage' && config.sms.provider !== 'smsethiopia') throw new Error("SMS_PROVIDER must be 'afromessage' or 'console'");
   if (config.sms.provider === 'afromessage' && !config.sms.afroToken) throw new Error('Missing AFROMESSAGE_TOKEN');
   if (config.isProd && config.sms.provider === 'console') throw new Error("SMS_PROVIDER=console prints OTP codes in the log and is not allowed in production");
 }
