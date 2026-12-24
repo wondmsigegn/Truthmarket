@@ -1,3 +1,4 @@
+import { createHash as cldHash, randomBytes as cldRandom } from 'node:crypto';
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import { promises as fs } from 'fs';
 import path from 'path';
@@ -64,7 +65,7 @@ const fileOf = (name: string) => {
   return path.join(path.resolve(config.kyc.storageDir), name);
 };
 
-export async function storeImage(bytes: Buffer, ownerId: string): Promise<string> {
+async function storeImageDisk(bytes: Buffer, ownerId: string): Promise<string> {
   const dir = path.resolve(config.kyc.storageDir);
   await fs.mkdir(dir, { recursive: true, mode: 0o700 });
   const name = `${randomBytes(16).toString('hex')}.bin`;
@@ -72,15 +73,85 @@ export async function storeImage(bytes: Buffer, ownerId: string): Promise<string
   return name;
 }
 
-export async function loadImage(name: string, ownerId: string): Promise<Buffer> {
+async function loadImageDisk(name: string, ownerId: string): Promise<Buffer> {
   return open(await fs.readFile(fileOf(name)), ownerId);
 }
 
-export async function deleteImage(name: string | undefined | null): Promise<void> {
+async function deleteImageDisk(name: string | undefined | null): Promise<void> {
   if (!name) return;
   try {
     await fs.unlink(fileOf(name));
   } catch {
     /* already gone */
   }
+}
+
+// tm-cloud-kyc: ID photos stay AES-256-GCM encrypted. When CLOUDINARY_URL is set the
+// already-encrypted bytes are kept in Cloudinary (raw, random unguessable name) instead of
+// the local disk, which is erased on every restart on Render's free plan.
+function cloudCreds(): { cloud: string; key: string; secret: string } | null {
+  const raw = process.env.CLOUDINARY_URL;
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'cloudinary:' || !u.username || !u.password || !u.hostname) return null;
+    return { cloud: u.hostname, key: decodeURIComponent(u.username), secret: decodeURIComponent(u.password) };
+  } catch {
+    return null;
+  }
+}
+
+function cldSign(params: Record<string, string>, secret: string): string {
+  const base = Object.keys(params).sort().map((k) => k + '=' + params[k]).join('&');
+  return cldHash('sha1').update(base + secret).digest('hex');
+}
+
+export async function storeImage(bytes: Buffer, ownerId: string): Promise<string> {
+  const cc = cloudCreds();
+  if (!cc) return storeImageDisk(bytes, ownerId);
+  const publicId = 'kyc_' + cldRandom(24).toString('hex');
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const form = new FormData();
+  form.append('file', new Blob([new Uint8Array(seal(bytes, ownerId))]), publicId);
+  form.append('public_id', publicId);
+  form.append('timestamp', timestamp);
+  form.append('api_key', cc.key);
+  form.append('signature', cldSign({ public_id: publicId, timestamp }, cc.secret));
+  const res = await fetch('https://api.cloudinary.com/v1_1/' + cc.cloud + '/raw/upload', { method: 'POST', body: form });
+  if (!res.ok) throw new Error('Cloud storage upload failed (' + res.status + ')');
+  return 'cld:' + publicId;
+}
+
+export async function loadImage(name: string, ownerId: string): Promise<Buffer> {
+  if (name.startsWith('cld:')) {
+    const cc = cloudCreds();
+    if (!cc) throw new Error('Cloud storage is not configured');
+    const res = await fetch('https://res.cloudinary.com/' + cc.cloud + '/raw/upload/' + name.slice(4));
+    if (!res.ok) throw new Error('Cloud storage download failed (' + res.status + ')');
+    return open(Buffer.from(await res.arrayBuffer()), ownerId);
+  }
+  return loadImageDisk(name, ownerId);
+}
+
+export async function deleteImage(name: string | undefined | null): Promise<void> {
+  if (!name) return;
+  if (name.startsWith('cld:')) {
+    const cc = cloudCreds();
+    if (!cc) return;
+    const publicId = name.slice(4);
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const body = new URLSearchParams({
+      public_id: publicId,
+      timestamp,
+      api_key: cc.key,
+      signature: cldSign({ public_id: publicId, timestamp }, cc.secret),
+    });
+    try {
+      await fetch('https://api.cloudinary.com/v1_1/' + cc.cloud + '/raw/destroy', { method: 'POST', body });
+    } catch {
+      /* best effort, like the disk version */
+    }
+    return;
+  }
+  return deleteImageDisk(name);
 }
