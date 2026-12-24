@@ -90,7 +90,7 @@ export default function Header() {
 
         {/* tm-desk-nav: desktop-only links (the phone uses the bottom tab bar) */}
         {user && (
-          <nav aria-label={t('Main navigation')} className="hidden items-center gap-1 lg:flex">
+          <nav aria-label={t('Main navigation')} className="hidden items-center gap-1 md:flex">
             <Link to="/dashboard" className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-black/5">{t('Dashboard')}</Link>
             <Link to="/orders" className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-black/5">{t('Orders')}</Link>
             <Link to="/account" className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-black/5">{t('Account')}</Link>
