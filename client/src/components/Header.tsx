@@ -85,6 +85,15 @@ export default function Header() {
           )}
         </div>
 
+        {/* tm-desk-nav: desktop-only links (the phone uses the bottom tab bar) */}
+        {user && (
+          <nav aria-label={t('Main navigation')} className="hidden items-center gap-1 lg:flex">
+            <Link to="/dashboard" className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-black/5">{t('Dashboard')}</Link>
+            <Link to="/orders" className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-black/5">{t('Orders')}</Link>
+            <Link to="/account" className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-black/5">{t('Account')}</Link>
+            <Link to="/sell" className="rounded-full bg-amber-400 px-4 py-1.5 text-sm font-bold text-slate-900 hover:bg-amber-300">{t('Sell')}</Link>
+          </nav>
+        )}
         <div className="ml-auto hidden items-center gap-2 md:flex">
           <LanguageToggle />
           <ThemeToggle />
