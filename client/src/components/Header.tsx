@@ -56,6 +56,8 @@ export default function Header() {
           <Logo markClassName="h-9 w-9" />
         </Link>
 
+        {/* tm-no-dup-platform-tabs: the page already has the platform chips */}
+        {false && (
         <nav aria-label="Platforms" className="no-scrollbar hidden gap-1 overflow-x-auto px-2 md:flex md:flex-1">
           <NavLink to="/" end className={() => tab(onMarket && !activePlatform)}>
             {t('All')}
@@ -67,6 +69,7 @@ export default function Header() {
             </Link>
           ))}
         </nav>
+        )}
 
         {/* phones: Telegram, bell, balance (language, theme and profile live on the Account page) */}
         <div className="ml-auto flex items-center gap-2 md:hidden">
