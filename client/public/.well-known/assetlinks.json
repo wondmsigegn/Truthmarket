@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.truthmarket.app",
+        "sha256_cert_fingerprints": ["C0:AF:EE:B9:BC:DA:10:E8:3C:4A:C8:17:A8:74:55:36:39:25:B2:B4:7B:DD:FB:75:CA:F6:49:A0:78:92:69:EB"]
+      }
+    }]
