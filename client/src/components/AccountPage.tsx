@@ -11,6 +11,7 @@ import type { Wallet } from '../types';
 
 // tm-flag (Ethiopian flag colours, compact rows). tm-tiles-fit. tm-account-v2: Jano-style account hub (coloured icon tile on every row, grouped sections).
 import TelegramConnect from './TelegramConnect'; // tm-tgbot
+import ShareApp from './ShareApp';
 function initials(name: string) {
   const p = name.trim().split(/\s+/);
   return ((p[0]?.[0] ?? '') + (p[1]?.[0] ?? '')).toUpperCase() || '?';
@@ -162,6 +163,7 @@ export default function AccountPage() {
         {isAdmin && <Item to="/admin" icon="admin" tone="red" label={t('Admin dashboard')} />}
       </Group>
 
+      <ShareApp />
       <TelegramConnect />
 
       <Group title={t('Messages')} dot="bg-[#DA121A]">
