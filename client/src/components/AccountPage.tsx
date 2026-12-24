@@ -11,7 +11,7 @@ import type { Wallet } from '../types';
 
 // tm-flag (Ethiopian flag colours, compact rows). tm-tiles-fit. tm-account-v2: Jano-style account hub (coloured icon tile on every row, grouped sections).
 import TelegramConnect from './TelegramConnect'; // tm-tgbot
-import ShareApp from './ShareApp';
+import { shareTruthMarket } from './ShareApp';
 function initials(name: string) {
   const p = name.trim().split(/\s+/);
   return ((p[0]?.[0] ?? '') + (p[1]?.[0] ?? '')).toUpperCase() || '?';
@@ -52,6 +52,7 @@ const ICONS = {
   doc: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
   admin: 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3zM9 12l2 2 4-4',
   out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+  share: 'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
 } as const;
 
 function Icon({ name, tone }: { name: keyof typeof ICONS; tone: Tone }) {
@@ -163,7 +164,9 @@ export default function AccountPage() {
         {isAdmin && <Item to="/admin" icon="admin" tone="red" label={t('Admin dashboard')} />}
       </Group>
 
-      <ShareApp />
+      <Group title={t('Invite friends')} dot="bg-[#0EA5E9]">
+        <Item onClick={() => { void shareTruthMarket(t); }} icon="share" tone="sky" label={t('Share Truth Market')} />
+      </Group>
       <TelegramConnect />
 
       <Group title={t('Messages')} dot="bg-[#DA121A]">

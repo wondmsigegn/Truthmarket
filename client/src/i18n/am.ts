@@ -1003,6 +1003,7 @@ export const AM: Record<string, string> = {
   'Paste the link to your account first (for example https://t.me/my_channel).': 'የመለያህን ሊንክ መጀመሪያ ለጥፍ (ለምሳሌ https://t.me/my_channel)።',
   'Paste the link to your account and press "Read link" first, so we can check it.': 'የመለያህን ሊንክ ለጥፈህ መጀመሪያ "Read link" ን ተጫን፤ እንድናረጋግጠው።',
   'Telegram alerts': 'የቴሌግራም ማሳወቂያ',
+  'Invite friends': 'ጓደኞችን ይጋብዙ',
   'Share Truth Market': 'Truth Market ን ያጋሩ',
   'Send the app link to your friends': 'የመተግበሪያውን ሊንክ ለጓደኞችዎ ይላኩ',
   'Link copied!': 'ሊንኩ ተቀድቷል!',
