@@ -199,7 +199,7 @@ export default function Marketplace() {
         </p>
       </div>
 
-      <div className="mt-4"><SavedAlertBar platform={platform} category={category} minAudience={minAudience} maxPrice={maxPrice} loggedIn={!!user} /></div>
+      <details className="mt-4 tm-alert-fold"><summary className="inline-flex cursor-pointer select-none items-center gap-1 rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-white/15 dark:text-slate-300">{'\uD83D\uDD14 '}{t('Alert me about matches')}</summary><div className="mt-2"><SavedAlertBar platform={platform} category={category} minAudience={minAudience} maxPrice={maxPrice} loggedIn={!!user} /></div></details>
       <div className="mt-4">
       <div className="flex flex-wrap gap-1.5 sm:gap-2" role="tablist" aria-label={t('Platform filter')}>
         <button
