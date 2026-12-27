@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, errorMessage } from '../api';
 import { useAuth } from './AuthContext';
 import GoogleButton from './GoogleButton';
+import AuthCard from './AuthCard'; // tm-auth-slide
 
 const input =
   'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
@@ -40,7 +41,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   const isLogin = mode === 'login';
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
+    <AuthCard isLogin={isLogin}>
       <h1 className="text-2xl font-extrabold tracking-tight">{isLogin ? 'Log in' : 'Create your account'}</h1>
       <p className="mt-1 text-sm text-slate-600">
         {isLogin ? 'Welcome back to Truth Market.' : 'Buy and sell verified channels with escrow protection.'}
@@ -117,12 +118,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
       <GoogleButton onDone={() => navigate(from, { replace: true })} />
 
-      <p className="mt-5 text-center text-sm text-slate-600">
+      <p className="mt-5 hidden text-center text-sm text-slate-600">
         {isLogin ? 'New to Truth Market?' : 'Already have an account?'}{' '}
         <Link to={isLogin ? '/register' : '/login'} state={location.state} className="font-bold text-blue-700 hover:underline">
           {isLogin ? 'Create an account' : 'Log in'}
         </Link>
       </p>
-    </main>
+    </AuthCard>
   );
 }
