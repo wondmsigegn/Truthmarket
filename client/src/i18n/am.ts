@@ -793,6 +793,7 @@ export const AM: Record<string, string> = {
   'Listings by status': 'ዝርዝሮች በሁኔታ',
   'Listings by platform': 'ዝርዝሮች በመድረክ',
   'Order results': 'የትዕዛዝ ውጤቶች',
+  'Returning visitors': 'ተመላሽ ጎብኚዎች',
   'Website visitors': 'የድረ-ገጽ ጎብኚዎች',
   'Visitors are not tracked yet, so no number is shown.': 'ጎብኚዎች ገና አይቆጠሩም፤ ስለዚህ ምንም ቁጥር አይታይም።',
   'Pending': 'በመጠባበቅ ላይ',

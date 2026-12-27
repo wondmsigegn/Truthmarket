@@ -6,7 +6,7 @@ import { formatCompact, formatETB } from '../lib/format';
 
 /* tm-admin-pro: one tabbed trend chart, four headline tiles, two progress rings and three share bars. */
 
-interface Month { month: string; newUsers: number; listingsCreated: number; accountsSold: number; salesETB: number; profitETB: number; refundedETB: number; visitors: number }
+interface Month { month: string; newUsers: number; listingsCreated: number; accountsSold: number; salesETB: number; profitETB: number; refundedETB: number; visitors: number; returningVisitors?: number }
 interface Part { key: string; count: number }
 type RangeId = '7d' | '30d' | '6m' | '12m'; // tm-range
 interface Analytics { granularity?: 'day' | 'month'; months: Month[]; listingStatus: Part[]; listingPlatform: Part[]; orderStatus: Part[]; trackingSince: string | null }
@@ -299,7 +299,7 @@ export default function AdminAnalytics() {
     { id: 'listings', label: t('Listings'), money: false, badIsUp: false, series: [{ name: nm('Listings created per month', 'Listings created'), color: BLUE, pick: (x) => x.listingsCreated }] },
     { id: 'sold', label: t('Sold'), money: false, badIsUp: false, series: [{ name: nm('Accounts sold per month', 'Accounts sold'), color: VIOLET, pick: (x) => x.accountsSold }] },
     { id: 'refunds', label: t('Refunds'), money: true, badIsUp: true, series: [{ name: nm('Refunds per month', 'Refunds'), color: RED, pick: (x) => x.refundedETB }] },
-    { id: 'visitors', label: t('Visitors'), money: false, badIsUp: false, series: [{ name: t('Website visitors'), color: TEAL, pick: (x) => x.visitors }] },
+    { id: 'visitors', label: t('Visitors'), money: false, badIsUp: false, series: [{ name: t('Website visitors'), color: TEAL, pick: (x) => x.visitors }, { name: t('Returning visitors'), color: BLUE, pick: (x) => x.returningVisitors ?? 0 }] },
   ];
   const metric = metrics.find((k) => k.id === metricId) ?? metrics[0];
   const sum = (s: Series) => m.reduce((a, x) => a + s.pick(x), 0);
@@ -374,6 +374,7 @@ export default function AdminAnalytics() {
                   <th className="px-2 font-semibold">{nm('New users per month', 'New users')}</th>
                   <th className="px-2 font-semibold">{nm('Refunds per month', 'Refunds')}</th>
                   <th className="pl-2 font-semibold">{t('Website visitors')}</th>
+                <th className="pl-2 font-semibold">{t('Returning visitors')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -386,6 +387,7 @@ export default function AdminAnalytics() {
                     <td className="px-2">{x.newUsers}</td>
                     <td className="px-2">{formatETB(x.refundedETB)}</td>
                     <td className="pl-2">{x.visitors}</td>
+                <td className="pl-2">{x.returningVisitors ?? 0}</td>
                   </tr>
                 ))}
               </tbody>

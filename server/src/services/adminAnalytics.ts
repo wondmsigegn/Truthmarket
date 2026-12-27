@@ -50,7 +50,7 @@ export async function adminAnalytics(range: Range = '6m') {
   const since = new Date(daily ? `${keys[0]}T00:00:00+03:00` : `${keys[0]}-01T00:00:00+03:00`);
   const bucket = (field: string) => ({ $dateToString: { format: daily ? '%Y-%m-%d' : '%Y-%m', date: field, timezone: TIME_ZONE } });
 
-  const [users, listings, sold, revenue, listingStatus, listingPlatform, orderStatus, visits, firstVisit] = await Promise.all([
+  const [users, listings, sold, revenue, listingStatus, listingPlatform, orderStatus, visits, firstVisit, returningVisits] = await Promise.all([
     User.aggregate<Row>([{ $match: { createdAt: { $gte: since }, role: { $ne: 'admin' } } }, { $group: { _id: bucket('$createdAt'), n: { $sum: 1 } } }]),
     Listing.aggregate<Row>([{ $match: { createdAt: { $gte: since } } }, { $group: { _id: bucket('$createdAt'), n: { $sum: 1 } } }]),
     EscrowOrder.aggregate<Row>([{ $match: { status: 'COMPLETED', completedAt: { $gte: since } } }, { $group: { _id: bucket('$completedAt'), n: { $sum: 1 }, total: { $sum: '$priceETB' } } }]),
@@ -60,9 +60,10 @@ export async function adminAnalytics(range: Range = '6m') {
     EscrowOrder.aggregate<Row>([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
     SiteVisit.aggregate<Row>([{ $match: { createdAt: { $gte: since } } }, { $group: { _id: daily ? '$day' : { $substr: ['$day', 0, 7] }, n: { $sum: 1 } } }]),
     SiteVisit.findOne().sort({ day: 1 }).select('day').lean<{ day: string }>(),
+    SiteVisit.aggregate<Row>([{ $match: { createdAt: { $gte: since }, ret: true } }, { $group: { _id: daily ? '$day' : { $substr: ['$day', 0, 7] }, n: { $sum: 1 } } }]), // tm-returning
   ]);
 
-  const u = toMap(users), l = toMap(listings), s = toMap(sold), v = toMap(visits);
+  const u = toMap(users), l = toMap(listings), s = toMap(sold), v = toMap(visits), rv = toMap(returningVisits);
   const rev = new Map(revenue.map((r) => [r.period, r]));
   return {
     range,
@@ -76,6 +77,7 @@ export async function adminAnalytics(range: Range = '6m') {
       profitETB: rev.get(month)?.revenueETB ?? 0,
       refundedETB: rev.get(month)?.refundedETB ?? 0,
       visitors: v.get(month)?.n ?? 0,
+        returningVisitors: rv.get(month)?.n ?? 0,
     })),
     listingStatus: listingStatus.map((r) => ({ key: r._id, count: r.n })),
     listingPlatform: listingPlatform.map((r) => ({ key: r._id, count: r.n })),

@@ -18,7 +18,12 @@ router.post(
     if (!ua || BOT.test(ua)) { res.status(204).end(); return; }
     const day = dayFmt.format(new Date());
     const v = createHash('sha256').update(`${config.jwtSecret}|visit|${day}|${req.ip ?? ''}|${ua}`).digest('hex').slice(0, 32);
-    await SiteVisit.updateOne({ day, v }, { $setOnInsert: { createdAt: new Date() } }, { upsert: true });
+    const returning = (req.body as { returning?: unknown } | undefined)?.returning === true;
+      await SiteVisit.updateOne(
+        { day, v },
+        { $setOnInsert: { createdAt: new Date() }, ...(returning ? { $set: { ret: true } } : {}) },
+        { upsert: true },
+      );
     res.status(204).end();
   }),
 );
