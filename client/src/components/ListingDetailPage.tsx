@@ -5,6 +5,7 @@ import { api, errorMessage } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { formatAge, formatCompact, formatDate, formatETB, formatMoney } from '../lib/format';
+import UsdHint from './UsdHint'; // tm-usd
 import { useFavorites } from '../lib/favorites';
 import { PLATFORM_THEME } from '../lib/platformTheme';
 import { PLATFORM_META, SITE_TYPE_LABEL, TRANSFER_META, displayHandle, type Listing } from '../types';
@@ -110,7 +111,7 @@ export default function ListingDetailPage() {
               </p>
             </div>
             <div className="text-right">
-              <p className="text-3xl font-extrabold tabular-nums">{formatETB(listing.priceETB)}</p>
+              <p className="text-3xl font-extrabold tabular-nums">{formatETB(listing.priceETB)}</p><UsdHint etb={listing.priceETB} />
               {isOwn && <p className="text-xs font-semibold text-slate-500">{t('You receive')}</p>}
             </div>
           </div>

@@ -11,6 +11,7 @@ import { apiSecurityHeaders, sanitizeRequest } from './middleware/sanitize';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import adminRoutes from './routes/adminRoutes';
 import visitRoutes from './routes/visitRoutes';
+import rateRoutes from './routes/rateRoutes';
 import assistantRoutes from './routes/assistantRoutes';
 import authRoutes from './routes/authRoutes';
 import disputeRoutes from './routes/disputeRoutes';
@@ -97,6 +98,7 @@ app.get('/api/config', async (_req, res, next) => {
   }
 });
 app.use('/api/visit', visitRoutes);
+app.use('/api/rate', rateRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/assistant', assistantRoutes);
 app.use('/api/listings', listingRoutes);

@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { formatAge, formatCompact, formatETB, formatMoney } from '../lib/format';
+import UsdHint from './UsdHint'; // tm-usd
 import { PLATFORM_THEME, isNewListing } from '../lib/platformTheme';
 import { PLATFORM_META, SITE_TYPE_LABEL, TRANSFER_META, displayHandle, type Listing } from '../types';
 import PlatformIcon from './PlatformIcon';
@@ -153,7 +154,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
         </div>
         <div className="mt-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xl font-extrabold leading-none tabular-nums">{formatETB(listing.priceETB)}</p>
+            <p className="text-xl font-extrabold leading-none tabular-nums">{formatETB(listing.priceETB)}</p><UsdHint etb={listing.priceETB} />
             <p className="mt-1 truncate text-[10px] font-semibold text-slate-500">
               {typeof listing.seller !== 'string' && listing.seller.verifiedSeller && <span className="text-emerald-700">✓ {t('ID verified')} · </span>}
               {sellerName}
@@ -285,7 +286,7 @@ export default function ListingCard({ listing, isOwn, onBuy, saved = false, onTo
 
         <div className="mt-2.5 flex items-end justify-between gap-3 border-t border-slate-200 pt-3">
           <div className="min-w-0">
-            <p className="text-2xl font-extrabold leading-none tabular-nums">{formatETB(listing.priceETB)}</p>
+            <p className="text-2xl font-extrabold leading-none tabular-nums">{formatETB(listing.priceETB)}</p><UsdHint etb={listing.priceETB} />
             {isOwn && <p className="mt-1 text-[11px] font-semibold text-slate-500">{t('You receive')}</p>}
             {typeof listing.seller !== 'string' && (
               <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[11px] font-semibold text-slate-600">

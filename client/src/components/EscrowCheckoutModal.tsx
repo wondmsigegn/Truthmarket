@@ -2,6 +2,7 @@ import { useManualPay } from '../lib/manualPay';
 import { useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from '../api';
 import { formatETB } from '../lib/format';
+import UsdHint from './UsdHint'; // tm-usd
 import { useI18n } from '../i18n/I18nContext';
 import { useAppConfig } from '../lib/config';
 import { PLATFORM_META, displayHandle, type EscrowOrder, type Listing } from '../types';
@@ -100,7 +101,7 @@ export default function EscrowCheckoutModal({ listing, onClose }: Props) {
           <dl className="divide-y divide-slate-200 rounded-xl border border-slate-200 text-sm">
             <div className="flex justify-between px-3 py-2.5">
               <dt className="font-bold">{t('Total payment')}</dt>
-              <dd className="font-extrabold tabular-nums text-blue-700">{formatETB(total)}</dd>
+              <dd className="font-extrabold tabular-nums text-blue-700">{formatETB(total)}<UsdHint etb={total} inline /></dd>
             </div>
           </dl>
 
