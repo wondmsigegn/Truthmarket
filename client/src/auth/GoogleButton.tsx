@@ -7,6 +7,8 @@ interface GoogleId {
   initialize(o: { client_id: string; auto_select?: boolean; callback: (r: { credential: string }) => void }): void;
   renderButton(el: HTMLElement, o: Record<string, unknown>): void;
   disableAutoSelect(): void;
+  prompt(): void;
+  cancel(): void;
 }
 declare global {
   interface Window { google?: { accounts: { id: GoogleId } } }
@@ -58,6 +60,9 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
       window.google.accounts.id.disableAutoSelect();
       window.google.accounts.id.initialize({ client_id: clientId, auto_select: false, callback: (r) => void send(r.credential, {}) });
       window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', text: 'continue_with', width: 320 });
+    // tm-onetap: "Continue as <name>" suggestion for accounts already signed in on this device.
+    // auto_select is false, so nobody is signed in without tapping.
+    window.google.accounts.id.prompt();
     };
     if (window.google) start();
     else {
@@ -67,7 +72,7 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
       s.onload = start;
       document.head.appendChild(s);
     }
-    return () => { cancelled = true; };
+    return () => { cancelled = true; window.google?.accounts.id.cancel(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientId]);
 
