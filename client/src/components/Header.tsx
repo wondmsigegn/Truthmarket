@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { PLATFORMS, PLATFORM_META } from '../types';
 import { useI18n } from '../i18n/I18nContext';
 import ThemeToggle from '../theme/ThemeToggle';
+import UsdToggle from './UsdToggle'; // tm-usdtoggle
 import LanguageToggle from './LanguageToggle';
 import Logo from './Logo';
 import PlatformIcon from './PlatformIcon';
@@ -100,7 +101,8 @@ export default function Header() {
         )}
         <div className="ml-auto hidden items-center gap-2 md:flex">
           <LanguageToggle />
-          <ThemeToggle />
+          <UsdToggle />
+<ThemeToggle />
           <Link
             to="/sell"
             className="hidden rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-700 lg:inline-block"
@@ -216,7 +218,8 @@ export default function Header() {
       {/* phones: language + dark/light switch always visible under the header */}
       <div className="tm-mobile-prefs mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 pb-2 md:hidden">
         <LanguageToggle />
-        <ThemeToggle />
+        <UsdToggle />
+<ThemeToggle />
       </div>
     </header>
   );
