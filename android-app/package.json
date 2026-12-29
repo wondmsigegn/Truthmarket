@@ -1,0 +1,11 @@
+{
+  "name": "truthmarket-android",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Capacitor wrapper that bundles the built client (client/dist).",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  }
+}
