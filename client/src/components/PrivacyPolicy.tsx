@@ -208,6 +208,13 @@ export default function PrivacyPolicy() {
       </section>
 
       <Section block={{ heading: t.contactTitle, body: t.contact }} />
+    {/* tm-ratecredit */}
+      <p className="mt-6 text-xs opacity-70">
+        Dollar amounts shown on the site are estimates only. You always pay in Ethiopian Birr (ETB).{' '}
+        <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">
+          Rates By Exchange Rate API
+        </a>
+      </p>
     </main>
   );
 }
