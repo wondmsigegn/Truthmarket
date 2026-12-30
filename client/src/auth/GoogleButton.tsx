@@ -4,6 +4,12 @@ import { ApiError, api, errorMessage } from '../api';
 import { useAuth } from './AuthContext';
 
 // tm-nativegoogle
+// tm-googlemsg
+function tmGoogleMsg(m: string): string {
+  return /already exists/i.test(m)
+    ? 'This email already has an account. Please log in with your email and password above.'
+    : m;
+}
 type NativeSL = {
   initialize: (o: unknown) => Promise<unknown>;
   login: (o: unknown) => Promise<{ result?: { idToken?: string | null } }>;
@@ -60,7 +66,7 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
       setCred(credential);
       if (err instanceof ApiError && (err.flags as { needsPhone?: boolean } | undefined)?.needsPhone) setNeedPhone(true);
       else if (err instanceof ApiError && err.flags?.twoFactorRequired) setNeedCode(true);
-      setError(errorMessage(err));
+      setError(tmGoogleMsg(errorMessage(err)));
     } finally {
       setBusy(false);
     }
@@ -109,7 +115,7 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
       if (!idToken) throw new Error('Google did not return a token');
       await send(idToken, {});
     } catch (err) {
-      setError(errorMessage(err));
+      setError(tmGoogleMsg(errorMessage(err)));
     } finally {
       setBusy(false);
     }
