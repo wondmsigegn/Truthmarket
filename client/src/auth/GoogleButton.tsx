@@ -3,6 +3,19 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError, api, errorMessage } from '../api';
 import { useAuth } from './AuthContext';
 
+// tm-nativegoogle
+type NativeSL = {
+  initialize: (o: unknown) => Promise<unknown>;
+  login: (o: unknown) => Promise<{ result?: { idToken?: string | null } }>;
+};
+function tmCap(): { isNativePlatform?: () => boolean; registerPlugin?: (n: string) => unknown } | undefined {
+  return (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean; registerPlugin?: (n: string) => unknown } }).Capacitor;
+}
+function tmNative(): boolean {
+  const c = tmCap();
+  return !!(c && c.isNativePlatform && c.isNativePlatform());
+}
+
 interface GoogleId {
   initialize(o: { client_id: string; auto_select?: boolean; callback: (r: { credential: string }) => void }): void;
   renderButton(el: HTMLElement, o: Record<string, unknown>): void;
@@ -28,11 +41,13 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [nativeId, setNativeId] = useState('');
+  const native = tmNative();
   // Google does not allow its sign-in inside Telegram's built-in browser.
   const inTelegram = !!(window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData;
 
   useEffect(() => {
-    api<{ clientId: string }>('/auth/google/config').then((r) => setClientId(r.clientId)).catch(() => undefined);
+    api<{ clientId: string }>('/auth/google/config').then((r) => (native ? setNativeId(r.clientId) : setClientId(r.clientId))).catch(() => undefined);
   }, []);
 
   async function send(credential: string, extra: { phone?: string; code?: string }) {
@@ -76,7 +91,26 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientId]);
 
-  if (!clientId) return null;
+  if (!clientId && !nativeId) return null;
+
+  async function nativeLogin() {
+    setError('');
+    setBusy(true);
+    try {
+      const c = tmCap();
+      const SL = c && c.registerPlugin ? (c.registerPlugin('SocialLogin') as NativeSL) : undefined;
+      if (!SL) throw new Error('Google sign-in is not available in this app');
+      await SL.initialize({ google: { webClientId: nativeId, skipAuthOnlyAuthorizationAfterSignIn: true } });
+      const res = await SL.login({ provider: 'google', options: {} });
+      const idToken = res?.result?.idToken;
+      if (!idToken) throw new Error('Google did not return a token');
+      await send(idToken, {});
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function again(e: FormEvent) {
     e.preventDefault();
@@ -88,7 +122,16 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
       <div className="flex items-center gap-3 text-xs text-slate-500" aria-hidden="true">
         <span className="h-px flex-1 bg-slate-300" />or<span className="h-px flex-1 bg-slate-300" />
       </div>
-      {inTelegram ? (
+      {native ? (
+        <button
+          type="button"
+          onClick={() => void nativeLogin()}
+          disabled={busy}
+          className="mt-3 flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-800 disabled:opacity-60"
+        >
+          Continue with Google
+        </button>
+      ) : inTelegram ? (
         <p className="mt-3 text-center text-xs text-slate-500">Google sign-in does not work inside Telegram. Use your email and password, or open the site in your browser.</p>
       ) : (
         <div ref={box} className="mt-3 flex justify-center" />
