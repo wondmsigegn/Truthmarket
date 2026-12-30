@@ -25,6 +25,7 @@ jobs:
         working-directory: client
         env:
           VITE_API_URL: https://truthmarket-api.onrender.com/api
+          VITE_BETA_BANNER: off
         run: |
           npm install
           npm run build
