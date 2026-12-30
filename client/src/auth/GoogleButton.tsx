@@ -98,8 +98,11 @@ export default function GoogleButton({ onDone }: { onDone: () => void }) {
     setBusy(true);
     try {
       const c = tmCap();
-      const SL = c && c.registerPlugin ? (c.registerPlugin('SocialLogin') as NativeSL) : undefined;
-      if (!SL) throw new Error('Google sign-in is not available in this app');
+      // tm-nativegoogle2
+      const plugins = (c as unknown as { Plugins?: Record<string, unknown> } | undefined)?.Plugins;
+      const SL = ((plugins && plugins.SocialLogin) ||
+        (c && c.registerPlugin ? c.registerPlugin('SocialLogin') : undefined)) as NativeSL | undefined;
+      if (!SL) throw new Error('Google sign-in plugin is missing in this app build');
       await SL.initialize({ google: { webClientId: nativeId, skipAuthOnlyAuthorizationAfterSignIn: true } });
       const res = await SL.login({ provider: 'google', options: {} });
       const idToken = res?.result?.idToken;
