@@ -4,6 +4,11 @@ set -u
 W="${GITHUB_WORKSPACE:-$(pwd)}"
 SRC="$W/client/public/icons/icon-512.png"
 RES="$W/android-app/android/app/src/main/res"
+# tm-icon2
+if ! command -v magick >/dev/null 2>&1 && ! command -v convert >/dev/null 2>&1; then
+  sudo apt-get update -qq >/dev/null 2>&1 || true
+  sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+fi
 if command -v magick >/dev/null 2>&1; then IM="magick"; elif command -v convert >/dev/null 2>&1; then IM="convert"; else echo "WARNING: ImageMagick missing, default icon kept"; exit 0; fi
 [ -f "$SRC" ] || { echo "WARNING: $SRC missing, default icon kept"; exit 0; }
 [ -d "$RES" ] || { echo "WARNING: $RES missing, default icon kept"; exit 0; }
