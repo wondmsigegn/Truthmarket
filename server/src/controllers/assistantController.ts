@@ -33,7 +33,7 @@ async function askGemini(system: string, turns: { role: 'user' | 'assistant'; co
       body: JSON.stringify({
         system_instruction: { parts: [{ text: system }] },
         contents: turns.map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] })),
-        generationConfig: { maxOutputTokens: 1024 },
+        generationConfig: { maxOutputTokens: 2048 },
       }),
     });
   } catch (e) {
@@ -114,6 +114,18 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
   const turns = messages[0].role === 'user' ? messages : messages.slice(1);
   if (turns.length === 0) throw new ApiError(400, 'Invalid conversation');
   if (!config.assistant.apiKey) {
+    // tm-amharic-route: the free small models write broken Amharic. Amharic goes to Gemini only; otherwise a safe fixed message.
+    const lastUser = [...turns].reverse().find((m) => m.role === 'user')?.content ?? '';
+    if (lang === 'am' || /[\u1200-\u137F]/.test(lastUser)) {
+      const safe = 'ይቅርታ፣ ረዳቱ አሁን መመለስ አልቻለም። እባክዎ የተለመዱ ጥያቄዎች (FAQ) ገጽን ይመልከቱ ወይም ድጋፍን ያነጋግሩ።';
+      if (!config.assistant.geminiKey) { res.json({ reply: safe }); return; }
+      try {
+        res.json({ reply: await askGemini(systemPrompt(lang), turns) });
+      } catch {
+        res.json({ reply: safe });
+      }
+      return;
+    }
     const cfOn = Boolean(config.assistant.cfToken && config.assistant.cfAccountId);
     const ask = config.assistant.groqKey ? askGroq : cfOn ? askCloudflare : askGemini;
     res.json({ reply: await ask(systemPrompt(lang), turns) });
