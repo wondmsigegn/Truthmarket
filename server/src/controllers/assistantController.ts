@@ -36,7 +36,7 @@ async function askGemini(system: string, turns: { role: 'user' | 'assistant'; co
       body: JSON.stringify({
         system_instruction: { parts: [{ text: system }] },
         contents: turns.map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] })),
-        generationConfig: { maxOutputTokens: 2048 },
+        generationConfig: { maxOutputTokens: config.assistant.maxOutputTokens },
       }),
     });
   } catch (e) {
