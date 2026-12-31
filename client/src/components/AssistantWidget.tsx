@@ -109,7 +109,7 @@ export default function AssistantWidget() {
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              maxLength={1000}
+              maxLength={4000}
               placeholder={t('Type your question')}
               aria-label={t('Type your question')}
               className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
