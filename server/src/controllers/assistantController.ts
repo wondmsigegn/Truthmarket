@@ -123,7 +123,7 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
   if (!config.assistant.apiKey) {
     // tm-amharic-route: the free small models write broken Amharic. Amharic goes to Gemini only; otherwise a safe fixed message.
     const lastUser = [...turns].reverse().find((m) => m.role === 'user')?.content ?? '';
-    if (lang === 'am' || /[\u1200-\u137F]/.test(lastUser)) {
+    if (latestMessageIsAmharic) {
       const safe = 'ይቅርታ፣ ረዳቱ አሁን መመለስ አልቻለም። እባክዎ የተለመዱ ጥያቄዎች (FAQ) ገጽን ይመልከቱ ወይም ድጋፍን ያነጋግሩ።';
       if (!config.assistant.geminiKey) { res.json({ reply: safe }); return; }
       try {
@@ -135,7 +135,7 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
     }
     const cfOn = Boolean(config.assistant.cfToken && config.assistant.cfAccountId);
     const ask = config.assistant.groqKey ? askGroq : cfOn ? askCloudflare : askGemini;
-    res.json({ reply: await ask(systemPrompt(lang), turns) });
+    res.json({ reply: await ask(systemPrompt(), turns) });
     return;
   }
 
@@ -145,7 +145,7 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
       method: 'POST',
       signal: AbortSignal.timeout(25_000),
       headers: { 'content-type': 'application/json', 'x-api-key': config.assistant.apiKey, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: config.assistant.model, max_tokens: config.assistant.maxOutputTokens, system: systemPrompt(lang), messages: turns }),
+      body: JSON.stringify({ model: config.assistant.model, max_tokens: config.assistant.maxOutputTokens, system: systemPrompt(), messages: turns }),
     });
   } catch (e) {
     console.error('Assistant request failed', (e as Error).message);
