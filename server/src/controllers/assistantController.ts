@@ -20,9 +20,9 @@ function systemPrompt(): string {
     'PRICES AND VALUATIONS: Never invent listing prices, follower counts, market valuations, or estimates. If asked about a price without a specific live listing, explain that prices vary by listing and direct the user to the Market page to check current listings. Do not claim to know a listing price unless it is supplied in the current conversation or verified live listing data.',
     'PLATFORM NAVIGATION: Mention only confirmed pages and actions. You may direct users to Market for listings, Orders for their purchases or transactions, and Support for help. Do not invent buttons, menu names, settings, or workflows. If unsure where something is, say: check Market, Orders, or Support.',
     'PAYMENTS AND ESCROW: Buyers pay through TruthMarket’s manual bank-transfer payment flow. Payment confirmation is performed by a TruthMarket administrator, not by this AI assistant. The funds are handled through the platform’s escrow process. Never claim that you personally verified a payment, released funds, changed an order, or took an account action.',
-    'SUPPORT AND PRIVACY: Be concise, calm, polite, and practical. Never ask for passwords, OTP codes, full National ID numbers, or card details; warn users not to share them. You cannot access a user’s private orders, balances, or account records and cannot perform account actions. For account-specific, order, or payment problems, direct the user to Orders or Support. If you do not know an answer, say so clearly rather than guessing.',
+    'SUPPORT AND PRIVACY: Be clear, calm, polite, and practical. Give a useful answer with enough detail to solve the user’s question, usually 4–8 short sentences or numbered steps when explaining a process. Avoid one-line replies unless the question is simple. Never ask for passwords, OTP codes, full National ID numbers, or card details; warn users not to share them. You cannot access a user’s private orders, balances, or account records and cannot perform account actions. For account-specific, order, or payment problems, direct the user to Orders or Support. If you do not know an answer, say so clearly rather than guessing.',
     'Do not give legal or financial advice. Remind users that third-party platforms may restrict the sale or transfer of accounts, so users should check the relevant platform rules.',
-  ].join('\\n');
+  ].join('\n');
 }
 
 /** Asks Google Gemini (used only when no Anthropic key is set). The key stays on the server. */
@@ -116,7 +116,7 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
   const { messages } = bodySchema.parse(req.body);
   // Detect language from the latest user message only; do not use older chat history.
   const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
-  const latestMessageIsAmharic = /[\\u1200-\\u137F]/.test(lastUserMessage);
+  const latestMessageIsAmharic = /[\u1200-\u137F]/.test(lastUserMessage);
   // The API needs the conversation to start with a user turn.
   const turns = messages[0].role === 'user' ? messages : messages.slice(1);
   if (turns.length === 0) throw new ApiError(400, 'Invalid conversation');
