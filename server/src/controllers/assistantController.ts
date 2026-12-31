@@ -112,6 +112,7 @@ async function askCloudflare(system: string, turns: { role: 'user' | 'assistant'
 
 /** POST /api/assistant { lang, messages } -> { reply }. The Anthropic key never leaves the server. */
 export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
+  const startedAt = Date.now();
   if (!config.assistant.apiKey && !config.assistant.groqKey && !(config.assistant.cfToken && config.assistant.cfAccountId) && !config.assistant.geminiKey) throw new ApiError(503, 'The assistant is not switched on yet.');
   const { messages } = bodySchema.parse(req.body);
   // Detect language from the latest user message only; do not use older chat history.
@@ -127,7 +128,9 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
       const safe = 'ይቅርታ፣ ረዳቱ አሁን መመለስ አልቻለም። እባክዎ የተለመዱ ጥያቄዎች (FAQ) ገጽን ይመልከቱ ወይም ድጋፍን ያነጋግሩ።';
       if (!config.assistant.geminiKey) { res.json({ reply: safe }); return; }
       try {
-        res.json({ reply: await askGemini(systemPrompt(), turns) });
+        const reply = await askGemini(systemPrompt(), turns);
+        console.info(`[assistant] provider=gemini elapsed_ms=${Date.now() - startedAt}`);
+        res.json({ reply });
       } catch {
         res.json({ reply: safe });
       }
@@ -135,7 +138,10 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
     }
     const cfOn = Boolean(config.assistant.cfToken && config.assistant.cfAccountId);
     const ask = config.assistant.groqKey ? askGroq : cfOn ? askCloudflare : askGemini;
-    res.json({ reply: await ask(systemPrompt(), turns) });
+    const provider = config.assistant.groqKey ? 'groq' : cfOn ? 'cloudflare' : 'gemini';
+    const reply = await ask(systemPrompt(), turns);
+    console.info(`[assistant] provider=${provider} elapsed_ms=${Date.now() - startedAt}`);
+    res.json({ reply });
     return;
   }
 
@@ -158,5 +164,6 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
   }
   const reply = (data.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('').trim();
   if (!reply) throw new ApiError(502, 'The assistant gave no answer. Please try again.');
+  console.info(`[assistant] provider=anthropic elapsed_ms=${Date.now() - startedAt}`);
   res.json({ reply });
 });
