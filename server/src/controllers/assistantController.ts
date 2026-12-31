@@ -7,7 +7,7 @@ import { manualPayOn } from '../services/manualPay';
 const bodySchema = z.object({
   lang: z.enum(['en', 'am']).default('en'),
   messages: z
-    .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(1000) }))
+    .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(4000) }))
     .min(1)
     .max(12),
 });
@@ -31,7 +31,7 @@ async function askGemini(system: string, turns: { role: 'user' | 'assistant'; co
   try {
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.assistant.geminiModel)}:generateContent`, {
       method: 'POST',
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(60_000),
       headers: { 'content-type': 'application/json', 'x-goog-api-key': config.assistant.geminiKey },
       body: JSON.stringify({
         system_instruction: { parts: [{ text: system }] },
@@ -60,7 +60,7 @@ async function askGroq(system: string, turns: { role: 'user' | 'assistant'; cont
   try {
     r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(60_000),
       headers: { 'content-type': 'application/json', authorization: `Bearer ${config.assistant.groqKey}` },
       body: JSON.stringify({
         model: config.assistant.groqModel,
@@ -91,7 +91,7 @@ async function askCloudflare(system: string, turns: { role: 'user' | 'assistant'
       `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(config.assistant.cfAccountId)}/ai/run/${config.assistant.cfModel}`,
       {
         method: 'POST',
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(60_000),
         headers: { 'content-type': 'application/json', authorization: `Bearer ${config.assistant.cfToken}` },
         body: JSON.stringify({ messages: [{ role: 'system', content: system }, ...turns], max_tokens: config.assistant.maxOutputTokens }),
       },
@@ -143,7 +143,7 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
   try {
     r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(60_000),
       headers: { 'content-type': 'application/json', 'x-api-key': config.assistant.apiKey, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: config.assistant.model, max_tokens: config.assistant.maxOutputTokens, system: systemPrompt(), messages: turns }),
     });
