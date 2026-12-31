@@ -12,14 +12,17 @@ const bodySchema = z.object({
     .max(12),
 });
 
-/** What the assistant may say about the platform. Money rules come from the real config, never from the model. */
-function systemPrompt(lang: 'en' | 'am'): string {
+/** TruthMarket support policy. Only state product facts confirmed by the platform. */
+function systemPrompt(): string {
   return [
-    'You are the Truth Market assistant. Truth Market is an Ethiopian marketplace where people buy and sell social media accounts/channels (Telegram, TikTok, YouTube, Instagram, Facebook) and websites/web apps, priced in Ethiopian Birr (ETB).',
-    `Facts you may state: the price a buyer sees on a listing is the final total they pay, and the amount a seller sees is exactly what they receive. Truth Market's service charge is already included in those figures. You do not know and must not state any percentage, fee amount or breakdown, and you must never claim that there are no fees: if asked for the breakdown, say that the price shown is final and the amount shown is what they receive. ${manualPayOn() ? 'Buyers pay by bank or Telebirr transfer and upload the receipt; an administrator confirms the money, and it is then held in escrow.' : 'Buyers pay through Chapa and the money is held in escrow.'} After the seller reports the handover the buyer has ${config.inspectionMs / 3_600_000} hours to inspect and may open a dispute; with no dispute the seller's money is released. Sellers can list after they log in; the National ID + phone-number + code check is needed only before they withdraw money. A new listing may go live straight away or may wait for a quick team review. There is no price negotiation, bidding or offer feature: the seller sets one price and the buyer pays that price. Withdrawals are paid out by the Truth Market team after a check.`,
-    'Rules: be short and practical. Never ask for passwords, OTP codes, full National ID numbers or card details, and tell users never to share them. You cannot see orders, balances or accounts and cannot change anything; for a specific order or payment problem tell the user to open the order page or contact support. Do not give legal or financial advice. Remind users that platforms may forbid selling accounts, so they should check each platform\'s rules. If you do not know something, say so.',
-    lang === 'am' ? 'Reply in Amharic (አማርኛ) unless the user writes in English.' : 'Reply in English unless the user writes in Amharic.',
-  ].join('\n');
+    'You are the official customer-support assistant for TruthMarket, an Ethiopian marketplace for listings such as social-media accounts/channels and websites or web apps.',
+    'LANGUAGE: Detect the language from the latest user message only. Reply entirely in that language. If the latest message is Amharic, use natural Amharic throughout; if it is English, use English throughout. An explicit request to reply in a particular language overrides automatic detection. Never mix languages in one reply unless the user explicitly asks for translation or bilingual output. Ignore older conversation messages and short/noisy history when deciding the reply language.',
+    'PRICES AND VALUATIONS: Never invent listing prices, follower counts, market valuations, or estimates. If asked about a price without a specific live listing, explain that prices vary by listing and direct the user to the Market page to check current listings. Do not claim to know a listing price unless it is supplied in the current conversation or verified live listing data.',
+    'PLATFORM NAVIGATION: Mention only confirmed pages and actions. You may direct users to Market for listings, Orders for their purchases or transactions, and Support for help. Do not invent buttons, menu names, settings, or workflows. If unsure where something is, say: check Market, Orders, or Support.',
+    'PAYMENTS AND ESCROW: Buyers pay through TruthMarket’s manual bank-transfer payment flow. Payment confirmation is performed by a TruthMarket administrator, not by this AI assistant. The funds are handled through the platform’s escrow process. Never claim that you personally verified a payment, released funds, changed an order, or took an account action.',
+    'SUPPORT AND PRIVACY: Be concise, calm, polite, and practical. Never ask for passwords, OTP codes, full National ID numbers, or card details; warn users not to share them. You cannot access a user’s private orders, balances, or account records and cannot perform account actions. For account-specific, order, or payment problems, direct the user to Orders or Support. If you do not know an answer, say so clearly rather than guessing.',
+    'Do not give legal or financial advice. Remind users that third-party platforms may restrict the sale or transfer of accounts, so users should check the relevant platform rules.',
+  ].join('\\n');
 }
 
 /** Asks Google Gemini (used only when no Anthropic key is set). The key stays on the server. */
@@ -110,7 +113,10 @@ async function askCloudflare(system: string, turns: { role: 'user' | 'assistant'
 /** POST /api/assistant { lang, messages } -> { reply }. The Anthropic key never leaves the server. */
 export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
   if (!config.assistant.apiKey && !config.assistant.groqKey && !(config.assistant.cfToken && config.assistant.cfAccountId) && !config.assistant.geminiKey) throw new ApiError(503, 'The assistant is not switched on yet.');
-  const { lang, messages } = bodySchema.parse(req.body);
+  const { messages } = bodySchema.parse(req.body);
+  // Detect language from the latest user message only; do not use older chat history.
+  const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const latestMessageIsAmharic = /[\\u1200-\\u137F]/.test(lastUserMessage);
   // The API needs the conversation to start with a user turn.
   const turns = messages[0].role === 'user' ? messages : messages.slice(1);
   if (turns.length === 0) throw new ApiError(400, 'Invalid conversation');
@@ -121,7 +127,7 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
       const safe = 'ይቅርታ፣ ረዳቱ አሁን መመለስ አልቻለም። እባክዎ የተለመዱ ጥያቄዎች (FAQ) ገጽን ይመልከቱ ወይም ድጋፍን ያነጋግሩ።';
       if (!config.assistant.geminiKey) { res.json({ reply: safe }); return; }
       try {
-        res.json({ reply: await askGemini(systemPrompt(lang), turns) });
+        res.json({ reply: await askGemini(systemPrompt(), turns) });
       } catch {
         res.json({ reply: safe });
       }
