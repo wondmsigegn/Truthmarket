@@ -79,15 +79,43 @@ async function askGroq(system: string, turns: { role: 'user' | 'assistant'; cont
   return reply;
 }
 
+/** Asks Cloudflare Workers AI (free daily allowance). Used when there is no Anthropic or Groq key. The token stays on the server. */
+async function askCloudflare(system: string, turns: { role: 'user' | 'assistant'; content: string }[]): Promise<string> {
+  let r: Response;
+  try {
+    r = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(config.assistant.cfAccountId)}/ai/run/${config.assistant.cfModel}`,
+      {
+        method: 'POST',
+        signal: AbortSignal.timeout(25_000),
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${config.assistant.cfToken}` },
+        body: JSON.stringify({ messages: [{ role: 'system', content: system }, ...turns], max_tokens: config.assistant.maxOutputTokens }),
+      },
+    );
+  } catch (e) {
+    console.error('Assistant request failed', (e as Error).message);
+    throw new ApiError(502, 'The assistant could not be reached. Please try again.');
+  }
+  const data = (await r.json().catch(() => ({}))) as { result?: { response?: string; choices?: { message?: { content?: string } }[] } };
+  if (!r.ok) {
+    console.error('Assistant provider error', r.status);
+    throw new ApiError(r.status === 429 ? 429 : 502, r.status === 429 ? 'The assistant is busy right now. Please try again in a minute.' : 'The assistant is unavailable right now.');
+  }
+  const reply = (data.result?.response ?? data.result?.choices?.[0]?.message?.content ?? '').trim();
+  if (!reply) throw new ApiError(502, 'The assistant gave no answer. Please try again.');
+  return reply;
+}
+
 /** POST /api/assistant { lang, messages } -> { reply }. The Anthropic key never leaves the server. */
 export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
-  if (!config.assistant.apiKey && !config.assistant.groqKey && !config.assistant.geminiKey) throw new ApiError(503, 'The assistant is not switched on yet.');
+  if (!config.assistant.apiKey && !config.assistant.groqKey && !(config.assistant.cfToken && config.assistant.cfAccountId) && !config.assistant.geminiKey) throw new ApiError(503, 'The assistant is not switched on yet.');
   const { lang, messages } = bodySchema.parse(req.body);
   // The API needs the conversation to start with a user turn.
   const turns = messages[0].role === 'user' ? messages : messages.slice(1);
   if (turns.length === 0) throw new ApiError(400, 'Invalid conversation');
   if (!config.assistant.apiKey) {
-    const ask = config.assistant.groqKey ? askGroq : askGemini;
+    const cfOn = Boolean(config.assistant.cfToken && config.assistant.cfAccountId);
+    const ask = config.assistant.groqKey ? askGroq : cfOn ? askCloudflare : askGemini;
     res.json({ reply: await ask(systemPrompt(lang), turns) });
     return;
   }

@@ -158,6 +158,10 @@ export const config = {
     /** Optional free provider (no card): a Groq key from console.groq.com. Used when there is no Anthropic key. Key only in Render. */
     groqKey: process.env.GROQ_API_KEY ?? '',
     groqModel: process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile',
+    /** Optional free provider (no card): Cloudflare Workers AI. Needs the account id and an API token with Workers AI permission. Only in Render. */
+    cfAccountId: process.env.CF_ACCOUNT_ID ?? '',
+    cfToken: process.env.CF_AI_TOKEN ?? '',
+    cfModel: process.env.CF_AI_MODEL ?? '@cf/meta/llama-3.1-8b-instruct',
   },
 
   chapa: {
