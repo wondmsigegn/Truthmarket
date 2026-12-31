@@ -155,6 +155,9 @@ export const config = {
     /** Optional second provider: a Google Gemini key (free key from Google AI Studio). Used only when there is no Anthropic key. */
     geminiKey: process.env.GEMINI_API_KEY ?? '',
     geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
+    /** Optional free provider (no card): a Groq key from console.groq.com. Used when there is no Anthropic key. Key only in Render. */
+    groqKey: process.env.GROQ_API_KEY ?? '',
+    groqModel: process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile',
   },
 
   chapa: {

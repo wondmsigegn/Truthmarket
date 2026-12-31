@@ -2,6 +2,7 @@ import type { Request, Response as ExpressResponse } from 'express';
 import { z } from 'zod';
 import { config } from '../config';
 import { ApiError, asyncHandler } from '../utils/http';
+import { manualPayOn } from '../services/manualPay';
 
 const bodySchema = z.object({
   lang: z.enum(['en', 'am']).default('en'),
@@ -15,7 +16,7 @@ const bodySchema = z.object({
 function systemPrompt(lang: 'en' | 'am'): string {
   return [
     'You are the Truth Market assistant. Truth Market is an Ethiopian marketplace where people buy and sell social media accounts/channels (Telegram, TikTok, YouTube, Instagram, Facebook) and websites/web apps, priced in Ethiopian Birr (ETB).',
-    `Facts you may state: the price a buyer sees on a listing is the final total they pay, and the amount a seller sees is exactly what they receive. Truth Market's service charge is already included in those figures. You do not know and must not state any percentage, fee amount or breakdown, and you must never claim that there are no fees: if asked for the breakdown, say that the price shown is final and the amount shown is what they receive. Buyers pay through Chapa and the money is held in escrow. After the seller reports the handover the buyer has ${config.inspectionMs / 3_600_000} hours to inspect and may open a dispute; with no dispute the seller's money is released. Sellers must pass a National ID + phone-number + SMS-code check before they can list or withdraw. Withdrawals are paid out by the Truth Market team after a check.`,
+    `Facts you may state: the price a buyer sees on a listing is the final total they pay, and the amount a seller sees is exactly what they receive. Truth Market's service charge is already included in those figures. You do not know and must not state any percentage, fee amount or breakdown, and you must never claim that there are no fees: if asked for the breakdown, say that the price shown is final and the amount shown is what they receive. ${manualPayOn() ? 'Buyers pay by bank or Telebirr transfer and upload the receipt; an administrator confirms the money, and it is then held in escrow.' : 'Buyers pay through Chapa and the money is held in escrow.'} After the seller reports the handover the buyer has ${config.inspectionMs / 3_600_000} hours to inspect and may open a dispute; with no dispute the seller's money is released. Sellers must pass a National ID + phone-number + SMS-code check before they can list or withdraw. Withdrawals are paid out by the Truth Market team after a check.`,
     'Rules: be short and practical. Never ask for passwords, OTP codes, full National ID numbers or card details, and tell users never to share them. You cannot see orders, balances or accounts and cannot change anything; for a specific order or payment problem tell the user to open the order page or contact support. Do not give legal or financial advice. Remind users that platforms may forbid selling accounts, so they should check each platform\'s rules. If you do not know something, say so.',
     lang === 'am' ? 'Reply in Amharic (አማርኛ) unless the user writes in English.' : 'Reply in English unless the user writes in Amharic.',
   ].join('\n');
@@ -49,15 +50,45 @@ async function askGemini(system: string, turns: { role: 'user' | 'assistant'; co
   return reply;
 }
 
+/** Asks Groq (free tier, OpenAI-compatible). Used when there is no Anthropic key. The key stays on the server. */
+async function askGroq(system: string, turns: { role: 'user' | 'assistant'; content: string }[]): Promise<string> {
+  let r: Response;
+  try {
+    r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      signal: AbortSignal.timeout(25_000),
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${config.assistant.groqKey}` },
+      body: JSON.stringify({
+        model: config.assistant.groqModel,
+        max_tokens: config.assistant.maxOutputTokens,
+        temperature: 0.3,
+        messages: [{ role: 'system', content: system }, ...turns],
+      }),
+    });
+  } catch (e) {
+    console.error('Assistant request failed', (e as Error).message);
+    throw new ApiError(502, 'The assistant could not be reached. Please try again.');
+  }
+  const data = (await r.json().catch(() => ({}))) as { choices?: { message?: { content?: string } }[] };
+  if (!r.ok) {
+    console.error('Assistant provider error', r.status);
+    throw new ApiError(r.status === 429 ? 429 : 502, r.status === 429 ? 'The assistant is busy right now. Please try again in a minute.' : 'The assistant is unavailable right now.');
+  }
+  const reply = (data.choices?.[0]?.message?.content ?? '').trim();
+  if (!reply) throw new ApiError(502, 'The assistant gave no answer. Please try again.');
+  return reply;
+}
+
 /** POST /api/assistant { lang, messages } -> { reply }. The Anthropic key never leaves the server. */
 export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
-  if (!config.assistant.apiKey && !config.assistant.geminiKey) throw new ApiError(503, 'The assistant is not switched on yet.');
+  if (!config.assistant.apiKey && !config.assistant.groqKey && !config.assistant.geminiKey) throw new ApiError(503, 'The assistant is not switched on yet.');
   const { lang, messages } = bodySchema.parse(req.body);
   // The API needs the conversation to start with a user turn.
   const turns = messages[0].role === 'user' ? messages : messages.slice(1);
   if (turns.length === 0) throw new ApiError(400, 'Invalid conversation');
   if (!config.assistant.apiKey) {
-    res.json({ reply: await askGemini(systemPrompt(lang), turns) });
+    const ask = config.assistant.groqKey ? askGroq : askGemini;
+    res.json({ reply: await ask(systemPrompt(lang), turns) });
     return;
   }
 

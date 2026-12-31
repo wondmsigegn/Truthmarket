@@ -8,7 +8,7 @@ const router = Router();
 
 // The app asks this first, so the assistant button is only shown when an AI key is set on the server.
 router.get('/status', (_req, res) => {
-  res.json({ enabled: Boolean(config.assistant.apiKey || config.assistant.geminiKey) });
+  res.json({ enabled: Boolean(config.assistant.apiKey || config.assistant.groqKey || config.assistant.geminiKey) });
 });
 
 // Each answer costs money, so it is limited per user (or per visitor address when logged out).
