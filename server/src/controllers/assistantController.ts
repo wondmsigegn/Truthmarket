@@ -40,9 +40,10 @@ async function askGemini(system: string, turns: { role: 'user' | 'assistant'; co
     console.error('Assistant request failed', (e as Error).message);
     throw new ApiError(502, 'The assistant could not be reached. Please try again.');
   }
-  const data = (await r.json().catch(() => ({}))) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  const data = (await r.json().catch(() => ({}))) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; error?: { status?: string; message?: string } };
   if (!r.ok) {
-    console.error('Assistant provider error', r.status);
+    // tm-geminilog: Google's message names the cause (API off, key restricted, model not allowed). It never contains our key.
+    console.error('Assistant provider error', r.status, data.error?.status ?? '', String(data.error?.message ?? '').slice(0, 300));
     throw new ApiError(502, 'The assistant is unavailable right now.');
   }
   const reply = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('').trim();
