@@ -21,8 +21,18 @@ function systemPrompt(): string {
     'PLATFORM NAVIGATION: Mention only confirmed pages and actions. You may direct users to Market for listings, Orders for their purchases or transactions, and Support for help. Do not invent buttons, menu names, settings, or workflows. If unsure where something is, say: check Market, Orders, or Support.',
     'PAYMENTS AND ESCROW: Buyers pay through TruthMarket’s manual bank-transfer payment flow. Payment confirmation is performed by a TruthMarket administrator, not by this AI assistant. The funds are handled through the platform’s escrow process. Never claim that you personally verified a payment, released funds, changed an order, or took an account action.',
     'SUPPORT AND PRIVACY: Be clear, calm, polite, and practical. Give a useful answer with enough detail to solve the user’s question, usually 4–8 short sentences or numbered steps when explaining a process. Avoid one-line replies unless the question is simple. Never ask for passwords, OTP codes, full National ID numbers, or card details; warn users not to share them. You cannot access a user’s private orders, balances, or account records and cannot perform account actions. For account-specific, order, or payment problems, direct the user to Orders or Support. If you do not know an answer, say so clearly rather than guessing.',
+    'FEES: You must not state any percentage or internal rate, and never claim that there are no fees. The buyer sees the total amount to pay before paying.',
+    'SELLING: A logged-in user lists with the Sell button and sets one price. There is no offer, bidding or negotiation feature. A National ID, phone and code check is needed only before withdrawing money, not before listing.',
     'Do not give legal or financial advice. Remind users that third-party platforms may restrict the sale or transfer of accounts, so users should check the relevant platform rules.',
   ].join('\n');
+}
+
+/** tm-amfaq: checked Amharic answers for common questions, used when Gemini is unavailable. */
+function amharicAnswer(q: string): string {
+  if (/ማውጣት|አውጣ|ማውጫ|ወጪ/.test(q)) return 'ገንዘብ ከማውጣትዎ በፊት በብሔራዊ መታወቂያ፣ በስልክ ቁጥር እና በኮድ ማረጋገጥ ያስፈልጋል። ከዚያ ጥያቄዎን የTruth Market ቡድን አይቶ ይከፍላል።';
+  if (/መሸጥ|ሸጥ|ልሽጥ|ሽያጭ|ሻጭ/.test(q)) return 'ለመሸጥ መጀመሪያ ይግቡ፣ ከዚያ “Sell” ቁልፍን ይጫኑ፣ መረጃውን ያስገቡ እና ዋጋ ይወስኑ። የዋጋ ድርድር የለም። የሚሸጡበት መድረክ (Telegram፣ TikTok ወዘተ) ህግ መፍቀዱን ያረጋግጡ።';
+  if (/ክፍያ|ዋጋ|ስንት|መግዛት|ልግዛ|መክፈል|እከፍል/.test(q)) return 'ዋጋ እንደ ዝርዝሩ ይለያያል፤ ከመክፈልዎ በፊት የሚከፍሉት ጠቅላላ መጠን ይታያል። በባንክ ወይም በቴሌብር ከፍለው ደረሰኙን ያስገባሉ። አስተዳዳሪ ገንዘቡ መግባቱን ሲያረጋግጥ በኤስክሮ ይያዛል።';
+  return 'ይቅርታ፣ ይህን አሁን መመለስ አልቻልኩም። ስለ መግዛት፣ መሸጥ፣ ክፍያ ወይም ገንዘብ ማውጣት ይጠይቁ፣ ወይም ድጋፍን ያነጋግሩ።';
 }
 
 /** Asks Google Gemini (used only when no Anthropic key is set). The key stays on the server. */
@@ -125,7 +135,7 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
     // tm-amharic-route: the free small models write broken Amharic. Amharic goes to Gemini only; otherwise a safe fixed message.
     const lastUser = [...turns].reverse().find((m) => m.role === 'user')?.content ?? '';
     if (latestMessageIsAmharic) {
-      const safe = 'ይቅርታ፣ ረዳቱ አሁን መመለስ አልቻለም። እባክዎ የተለመዱ ጥያቄዎች (FAQ) ገጽን ይመልከቱ ወይም ድጋፍን ያነጋግሩ።';
+      const safe = amharicAnswer(lastUser);
       if (!config.assistant.geminiKey) { res.json({ reply: safe }); return; }
       try {
         const reply = await askGemini(systemPrompt(), turns);
