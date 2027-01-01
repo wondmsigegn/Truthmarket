@@ -209,10 +209,7 @@ export default function AdminDashboard() {
         })}
       </div>
 
-      <details className="mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-        <summary className="cursor-pointer text-sm font-extrabold">{t('Charts and statistics')}</summary>
-        <AdminAnalytics />
-      </details>
+      <AdminAnalytics />
 
       <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3" role="tablist">
         {TABS.map((tb) => (

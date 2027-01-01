@@ -20,6 +20,8 @@ const VIOLET = '#8B5CF6';
 const PINK = '#EC4899';
 const TEAL = '#14B8A6';
 const GRAY = '#94A3B8';
+const AMBER = '#F3C98B'; // tm-chart-gold: the two lines of the dark chart panel
+const ICE = '#7FB2E5';
 
 const STATUS_COLOR: Record<string, string> = { active: GREEN, pending: GOLD, escrow: BLUE, sold: VIOLET, rejected: RED };
 const PLATFORM_COLOR: Record<string, string> = { telegram: BLUE, tiktok: VIOLET, youtube: GOLD, instagram: PINK, facebook: TEAL, website: GRAY };
@@ -291,8 +293,8 @@ export default function AdminAnalytics() {
   const partial = !daily && m[m.length - 1]?.month === new Date().toISOString().slice(0, 7); // tm-chart-pro: the current month is not finished
   const title = t(RANGE_LIST.find((r) => r.id === range)?.title ?? 'Analytics (last 6 months)');
   const nm = (monthly: string, day: string) => t(daily ? day : monthly);
-  const sales: Series = { name: nm('Sales volume per month', 'Sales volume'), color: BLUE, pick: (x) => x.salesETB };
-  const profit: Series = { name: nm('Profit per month', 'Profit'), color: GREEN, pick: (x) => x.profitETB };
+  const sales: Series = { name: nm('Sales volume per month', 'Sales volume'), color: AMBER, pick: (x) => x.salesETB };
+  const profit: Series = { name: nm('Profit per month', 'Profit'), color: ICE, pick: (x) => x.profitETB };
   const metrics: Metric[] = [
     { id: 'money', label: t('Sales & profit'), money: true, badIsUp: false, series: [sales, profit] },
     { id: 'users', label: t('Users'), money: false, badIsUp: false, series: [{ name: nm('New users per month', 'New users'), color: BLUE, pick: (x) => x.newUsers }] },
@@ -312,7 +314,8 @@ export default function AdminAnalytics() {
       <h2 id="an-title" className="text-lg font-extrabold">{title}</h2>
       <p className="text-sm text-slate-600">{t('All numbers are counted from real records.')}</p>
 
-      <div className="mt-3 flex gap-1 rounded-full border border-slate-200 bg-white p-1" role="group" aria-label={t('Time range')} aria-busy={busy}>
+      <section className="dark mt-3 rounded-2xl border border-[#f3c98b]/30 bg-[#121216] p-3 text-[#f5f5f7] shadow-[0_0_32px_-10px_rgb(243_201_139/0.35)] sm:p-4">
+      <div className="mb-3 flex gap-1 rounded-full border border-slate-200 bg-white p-1" role="group" aria-label={t('Time range')} aria-busy={busy}>
         {RANGE_LIST.map((r) => (
           <button
             key={r.id}
@@ -326,14 +329,6 @@ export default function AdminAnalytics() {
         ))}
       </div>
 
-      <div className={`mt-3 grid grid-cols-2 gap-3 transition-opacity lg:grid-cols-4 ${busy ? 'opacity-60' : ''}`}>
-        <Tile halves={daily} partial={partial} label={nm('Sales volume per month', 'Sales volume')} value={formatETB(sum(sales))} vals={m.map(sales.pick)} color={BLUE} active={metricId === 'money'} onClick={() => setMetricId('money')} />
-        <Tile halves={daily} partial={partial} label={nm('Profit per month', 'Profit')} value={formatETB(sum(profit))} vals={m.map(profit.pick)} color={GREEN} active={false} onClick={() => setMetricId('money')} />
-        <Tile halves={daily} partial={partial} label={nm('Accounts sold per month', 'Accounts sold')} value={String(m.reduce((a, x) => a + x.accountsSold, 0))} vals={m.map((x) => x.accountsSold)} color={VIOLET} active={metricId === 'sold'} onClick={() => setMetricId('sold')} />
-        <Tile halves={daily} partial={partial} label={nm('New users per month', 'New users')} value={String(m.reduce((a, x) => a + x.newUsers, 0))} vals={m.map((x) => x.newUsers)} color={BLUE} active={metricId === 'users'} onClick={() => setMetricId('users')} />
-      </div>
-
-      <section className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label={title}>
           {metrics.map((k) => (
             <button
@@ -360,6 +355,18 @@ export default function AdminAnalytics() {
         </ul>
         <div className="mt-3">
           <TrendChart months={m} series={metric.series} money={metric.money} title={metric.label} />
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {[
+            { label: t('Orders completed'), key: 'completed' },
+            { label: t('Disputed now'), key: 'disputed' },
+            { label: t('Refunded'), key: 'refunded' },
+          ].map((x) => (
+            <div key={x.key} className="rounded-xl border border-white/10 bg-[#16161b] p-2.5">
+              <p className="text-[10px] font-semibold leading-tight text-slate-400">{x.label}</p>
+              <p className="mt-1 text-base font-extrabold tabular-nums">{ordersTotal > 0 ? `${Math.round((count(data.orderStatus, x.key) / ordersTotal) * 100)}%` : '-'}</p>
+            </div>
+          ))}
         </div>
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer font-bold text-[var(--blue-text)]">{t('View as table')}</summary>
@@ -397,6 +404,15 @@ export default function AdminAnalytics() {
         <p className="mt-2 text-xs text-slate-500">{t(daily ? 'Visitors (unique per day).' : 'Visitors per month (unique per day).')}{data.trackingSince ? ` ${t('Counting started on')} ${data.trackingSince}.` : ''}</p>
       </section>
 
+      <details className="mt-3">
+        <summary className="cursor-pointer text-sm font-extrabold text-[var(--blue-text)]">{t('More statistics')}</summary>
+      <div className={`mt-3 grid grid-cols-2 gap-3 transition-opacity lg:grid-cols-4 ${busy ? 'opacity-60' : ''}`}>
+        <Tile halves={daily} partial={partial} label={nm('Sales volume per month', 'Sales volume')} value={formatETB(sum(sales))} vals={m.map(sales.pick)} color={BLUE} active={metricId === 'money'} onClick={() => setMetricId('money')} />
+        <Tile halves={daily} partial={partial} label={nm('Profit per month', 'Profit')} value={formatETB(sum(profit))} vals={m.map(profit.pick)} color={GREEN} active={false} onClick={() => setMetricId('money')} />
+        <Tile halves={daily} partial={partial} label={nm('Accounts sold per month', 'Accounts sold')} value={String(m.reduce((a, x) => a + x.accountsSold, 0))} vals={m.map((x) => x.accountsSold)} color={VIOLET} active={metricId === 'sold'} onClick={() => setMetricId('sold')} />
+        <Tile halves={daily} partial={partial} label={nm('New users per month', 'New users')} value={String(m.reduce((a, x) => a + x.newUsers, 0))} vals={m.map((x) => x.newUsers)} color={BLUE} active={metricId === 'users'} onClick={() => setMetricId('users')} />
+      </div>
+
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <h3 className="text-sm font-extrabold">{t('Conversion')}</h3>
@@ -409,6 +425,7 @@ export default function AdminAnalytics() {
         <Shares title={t('Listings by platform')} parts={data.listingPlatform} label={(k) => t(cap(k))} colorFor={(k) => PLATFORM_COLOR[k] ?? GRAY} />
         <Shares title={t('Order results')} parts={data.orderStatus} label={(k) => t(cap(k))} colorFor={(k) => ORDER_COLOR[k.toLowerCase()] ?? GRAY} />
       </div>
+      </details>
     </section>
   );
 }
