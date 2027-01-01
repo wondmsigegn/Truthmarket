@@ -114,13 +114,13 @@ function Tile({ label, value, vals, color, active, onClick, badIsUp, halves, par
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-2xl border p-3.5 text-left transition ${active ? 'border-[var(--blue)] bg-[var(--blue-soft)]' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+      className={`rounded-xl border p-2.5 text-left transition ${active ? 'border-[var(--blue)] bg-[var(--blue-soft)]' : 'border-slate-200 bg-white hover:border-slate-300'}`}
     >
       <span className="flex items-start gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
         <span aria-hidden="true" className="mt-0.5 h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
         <span className="min-w-0 break-words leading-tight">{label}</span>
       </span>
-      <span className="mt-1.5 block truncate text-2xl font-extrabold leading-tight tabular-nums">{value}</span>
+      <span className="mt-1 block truncate text-lg font-extrabold leading-tight tabular-nums">{value}</span>
       <span className="mt-1.5 flex items-center gap-1.5">
         <Delta vals={vals} badIsUp={badIsUp} halves={halves} partial={partial} />
         {!partial && <span className="text-[11px] text-slate-500">{halves ? t('vs earlier days') : t('vs last month')}</span>}
@@ -222,7 +222,7 @@ function Ring({ value, total, label, color }: { value: number; total: number; la
   const r = 34, c = 2 * Math.PI * r;
   return (
     <div className="flex flex-col items-center text-center">
-      <svg viewBox="0 0 88 88" className="h-24 w-24" role="img" aria-label={`${label} ${pc}%`}>
+      <svg viewBox="0 0 88 88" className="h-16 w-16" role="img" aria-label={`${label} ${pc}%`}>
         <circle cx="44" cy="44" r={r} fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="9" />
         {pc > 0 && <circle cx="44" cy="44" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(c * pc) / 100} ${c}`} transform="rotate(-90 44 44)" />}
         <text x="44" y="49" textAnchor="middle" fontSize="17" fontWeight="800" fill="currentColor">{pc}%</text>

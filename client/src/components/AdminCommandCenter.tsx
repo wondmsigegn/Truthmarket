@@ -60,9 +60,9 @@ export default function AdminCommandCenter() {
         {tiles.map((tile) => {
           const hot = (tile.value ?? 0) > 0;
           return (
-            <Link key={tile.label} to={tile.to} className={`rounded-2xl border p-4 ${hot ? 'border-[#f3c98b]/60 bg-[#1f1a12] shadow-[0_0_26px_-8px_rgb(243_201_139/0.45)]' : 'border-white/10 bg-[#121216]'}`}>
+            <Link key={tile.label} to={tile.to} className={`rounded-xl border p-2.5 ${hot ? 'border-[#f3c98b]/60 bg-[#1f1a12] shadow-[0_0_26px_-8px_rgb(243_201_139/0.45)]' : 'border-white/10 bg-[#121216]'}`}>
               <span className="block text-[11px] font-bold uppercase leading-tight tracking-wide text-slate-400">{t(tile.label)}</span>
-              <span className={`mt-2 block text-3xl font-extrabold tabular-nums ${hot ? 'text-[#f3c98b]' : 'text-[#f5f5f7]'}`}>{tile.value ?? '-'}</span>
+              <span className={`mt-1 block text-xl font-extrabold tabular-nums ${hot ? 'text-[#f3c98b]' : 'text-[#f5f5f7]'}`}>{tile.value ?? '-'}</span>
             </Link>
           );
         })}

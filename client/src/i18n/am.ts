@@ -285,6 +285,7 @@ export const AM: Record<string, string> = {
   'Refund buyer': 'ለገዢው መልስ',
   'Pay seller': 'ሻጩን ክፈል',
   'Audit log': 'የኦዲት መዝገብ',
+  'Charts and statistics': 'ቻርቶችና ስታቲስቲክስ',
   'Needs your attention': 'የእርስዎን ትኩረት የሚፈልጉ',
   'Some numbers could not be loaded. Refresh the page.': 'አንዳንድ ቁጥሮች አልተጫኑም። ገጹን ያድሱ።',
   'Payment receipts to check': 'የሚታዩ የክፍያ ደረሰኞች',

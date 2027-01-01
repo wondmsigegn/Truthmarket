@@ -189,7 +189,7 @@ export default function AdminDashboard() {
 
       {!urlTab && <AdminCommandCenter />}
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="mt-4 flex flex-wrap gap-2">
         {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => {
           const on = tab === tb.id;
           const dot = ({ pending: '#C28A12', active: '#10B981', escrow: '#4F8DFF', sold: '#8B5CF6', rejected: '#EF4444' } as Record<string, string>)[tb.id] ?? '#4F8DFF';
@@ -199,19 +199,20 @@ export default function AdminDashboard() {
               type="button"
               onClick={() => setTab(tb.id)}
               aria-pressed={on}
-              className={`rounded-2xl border p-3.5 text-left transition ${tb.id === 'rejected' ? 'col-span-2 sm:col-span-1' : ''} ${on ? 'border-[var(--blue)] bg-[var(--blue-soft)] shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}`}
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${on ? 'border-[var(--blue)] bg-[var(--blue-soft)]' : 'border-slate-200 bg-white'}`}
             >
-              <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: dot }} />
-                {t(tb.label)}
-              </span>
-              <span className="mt-1.5 block text-3xl font-extrabold tabular-nums">{stats[tb.id] ?? 0}</span>
+              <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: dot }} />
+              {t(tb.label)}
+              <span className="font-extrabold tabular-nums">{stats[tb.id] ?? 0}</span>
             </button>
           );
         })}
       </div>
 
-      <AdminAnalytics />
+      <details className="mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+        <summary className="cursor-pointer text-sm font-extrabold">{t('Charts and statistics')}</summary>
+        <AdminAnalytics />
+      </details>
 
       <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3" role="tablist">
         {TABS.map((tb) => (
