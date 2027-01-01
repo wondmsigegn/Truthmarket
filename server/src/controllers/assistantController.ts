@@ -29,9 +29,10 @@ function systemPrompt(): string {
 
 /** tm-amfaq: checked Amharic answers for common questions, used when Gemini is unavailable. */
 function amharicAnswer(q: string): string {
-  if (/ማውጣት|አውጣ|ማውጫ|ወጪ/.test(q)) return 'ገንዘብ ከማውጣትዎ በፊት በብሔራዊ መታወቂያ፣ በስልክ ቁጥር እና በኮድ ማረጋገጥ ያስፈልጋል። ከዚያ ጥያቄዎን የTruth Market ቡድን አይቶ ይከፍላል።';
-  if (/መሸጥ|ሸጥ|ልሽጥ|ሽያጭ|ሻጭ/.test(q)) return 'ለመሸጥ መጀመሪያ ይግቡ፣ ከዚያ “Sell” ቁልፍን ይጫኑ፣ መረጃውን ያስገቡ እና ዋጋ ይወስኑ። የዋጋ ድርድር የለም። የሚሸጡበት መድረክ (Telegram፣ TikTok ወዘተ) ህግ መፍቀዱን ያረጋግጡ።';
-  if (/ክፍያ|ዋጋ|ስንት|መግዛት|ልግዛ|መክፈል|እከፍል/.test(q)) return 'ዋጋ እንደ ዝርዝሩ ይለያያል፤ ከመክፈልዎ በፊት የሚከፍሉት ጠቅላላ መጠን ይታያል። በባንክ ወይም በቴሌብር ከፍለው ደረሰኙን ያስገባሉ። አስተዳዳሪ ገንዘቡ መግባቱን ሲያረጋግጥ በኤስክሮ ይያዛል።';
+  if (/ማውጣ|አውጣ|ላውጣ|ማውጫ|ወጪ/.test(q)) return 'ገንዘብ ከማውጣትዎ በፊት በብሔራዊ መታወቂያ፣ በስልክ ቁጥር እና በኮድ ማረጋገጥ ያስፈልጋል። ከዚያ ጥያቄዎን የTruth Market ቡድን አይቶ ይከፍላል።';
+  if (/ሸ[ጠጡጣጥጦ]|ሽ[ጠጡጣጥጦያ]|ሻጭ/.test(q)) return 'ለመሸጥ መጀመሪያ ይግቡ፣ ከዚያ “Sell” ቁልፍን ይጫኑ፣ መረጃውን ያስገቡ እና ዋጋ ይወስኑ። የዋጋ ድርድር የለም። የሚሸጡበት መድረክ (Telegram፣ TikTok ወዘተ) ህግ መፍቀዱን ያረጋግጡ።';
+  if (/ክፍያ|ዋጋ|ስንት|ግዛ|ገዛ|ግዢ|ገዢ|መክፈል|እከፍል/.test(q)) return 'ዋጋ እንደ ዝርዝሩ ይለያያል፤ ከመክፈልዎ በፊት የሚከፍሉት ጠቅላላ መጠን ይታያል። በባንክ ወይም በቴሌብር ከፍለው ደረሰኙን ያስገባሉ። አስተዳዳሪ ገንዘቡ መግባቱን ሲያረጋግጥ በኤስክሮ ይያዛል።';
+  if (/truth\s?market|ትሩዝ/i.test(q)) return 'Truth Market የማህበራዊ ሚዲያ አካውንቶችን፣ ቻናሎችን እና ድረ-ገጾችን ለመግዛትና ለመሸጥ የሚያገለግል የኢትዮጵያ ገበያ ነው። ክፍያው አስተዳዳሪ ካረጋገጠ በኋላ በኤስክሮ ይያዛል።';
   return 'ይቅርታ፣ ይህን አሁን መመለስ አልቻልኩም። ስለ መግዛት፣ መሸጥ፣ ክፍያ ወይም ገንዘብ ማውጣት ይጠይቁ፣ ወይም ድጋፍን ያነጋግሩ።';
 }
 
@@ -136,6 +137,8 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
     const lastUser = [...turns].reverse().find((m) => m.role === 'user')?.content ?? '';
     if (latestMessageIsAmharic) {
       const safe = amharicAnswer(lastUser);
+      // Common topics always get the checked text; Gemini is only for other questions.
+      if (!safe.startsWith('ይቅርታ')) { res.json({ reply: safe }); return; }
       if (!config.assistant.geminiKey) { res.json({ reply: safe }); return; }
       try {
         const reply = await askGemini(systemPrompt(), turns);
@@ -149,7 +152,9 @@ export const chat = asyncHandler(async (req: Request, res: ExpressResponse) => {
     const cfOn = Boolean(config.assistant.cfToken && config.assistant.cfAccountId);
     const ask = config.assistant.groqKey ? askGroq : cfOn ? askCloudflare : askGemini;
     const provider = config.assistant.groqKey ? 'groq' : cfOn ? 'cloudflare' : 'gemini';
-    const reply = await ask(systemPrompt(), turns);
+    // Earlier Amharic turns make the small models answer English in broken Amharic, so leave them out.
+    const plain = turns.filter((m) => !/[\u1200-\u137F]/.test(m.content));
+    const reply = await ask(systemPrompt(), plain.slice(plain.findIndex((m) => m.role === 'user')));
     console.info(`[assistant] provider=${provider} elapsed_ms=${Date.now() - startedAt}`);
     res.json({ reply });
     return;
