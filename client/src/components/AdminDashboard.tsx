@@ -7,6 +7,7 @@ import { orderTotal } from '../lib/money';
 import { ORDER_STATUS_META } from '../lib/orderStatus';
 import { pct } from '../lib/config';
 import KycReviewPanel from './KycReviewPanel';
+import AdminCommandCenter from './AdminCommandCenter';
 import AdminAnalytics, { AdminGreeting } from './AdminAnalytics';
 import { CATEGORIES, PLATFORMS, PLATFORM_META, TRANSFER_META, SITE_TYPE_LABEL, displayHandle, type EscrowOrder, type Listing, type ListingPage, type ListingStatus, type OrderStatus } from '../types';
 
@@ -185,6 +186,8 @@ export default function AdminDashboard() {
       <AdminGreeting />
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Admin dashboard')}</h1>
       <p className="text-sm text-slate-600">{t('Review new listings, manage inventory and move escrow orders forward.')}</p>
+
+      {!urlTab && <AdminCommandCenter />}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => {
