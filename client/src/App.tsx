@@ -30,6 +30,7 @@ import WalletPage from './components/WalletPage';
 import { useI18n } from './i18n/I18nContext';
 import Header from './components/Header';
 import AdminNav from './components/AdminNav';
+import GennaBanner from './components/GennaBanner';
 import CheckoutReturnPage from './components/CheckoutReturnPage';
 import KycPage from './components/KycPage';
 import Marketplace from './components/Marketplace';
@@ -74,6 +75,7 @@ function Layout() {
         </p>
       )}
       <Header />
+      <GennaBanner />
       {pathname.startsWith('/admin') && <AdminNav />}
       <div className="flex-1">
         <Outlet />
