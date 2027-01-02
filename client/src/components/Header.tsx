@@ -121,7 +121,7 @@ export default function Header() {
                 className="flex items-center gap-2 rounded-full border border-slate-300 py-1 pl-1 pr-3 transition hover:border-slate-900"
               >
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-600 text-xs font-bold text-white">{initials(user.name)}</span>
-                <span className="hidden max-w-[8rem] truncate text-sm font-semibold sm:block">{user.name.split(' ')[0]}</span>
+                <span className="hidden max-w-[8rem] truncate text-sm font-semibold lg:block">{user.name.split(' ')[0]}</span>
                 <svg viewBox="0 0 20 20" className="h-4 w-4 fill-slate-500" aria-hidden="true">
                   <path d="M5.5 7.5l4.5 5 4.500-5z" />
                 </svg>
