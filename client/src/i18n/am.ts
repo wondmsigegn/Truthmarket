@@ -284,6 +284,7 @@ export const AM: Record<string, string> = {
   'Reason for your decision (shown to both sides)': 'የውሳኔዎ ምክንያት (ለሁለቱም ወገኖች ይታያል)',
   'Refund buyer': 'ለገዢው መልስ',
   'Pay seller': 'ሻጩን ክፈል',
+  'Overview': 'አጠቃላይ እይታ',
   'Audit log': 'የኦዲት መዝገብ',
   'Disputed now': 'አሁን በክርክር ላይ',
   'More statistics': 'ተጨማሪ ስታቲስቲክስ',
