@@ -4,9 +4,21 @@ import { api, errorMessage } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { formatETB } from '../lib/format';
+import { useWide } from '../lib/useWide';
 import type { SellerEarnings, Wallet, WithdrawalRow } from '../types';
 
 const DAY = 24 * 3600 * 1000;
+
+// Desktop side menu: the pages a member already has.
+const SIDE_MENU = [
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/sell', label: 'Sell an account' },
+  { to: '/my-listings', label: 'My channels' },
+  { to: '/orders', label: 'My orders' },
+  { to: '/wallet', label: 'My wallet' },
+  { to: '/support', label: 'Support' },
+  { to: '/account', label: 'Account' },
+];
 
 function Icon({ d }: { d: string }) {
   return (
@@ -18,7 +30,7 @@ function Icon({ d }: { d: string }) {
 
 function Tile({ label, value, icon, spark }: { label: string; value: ReactNode; icon: string; spark?: number[] }) {
   return (
-    <div className="tm-gold-card tm-blue tm-fixed rounded-3xl border-2 border-[var(--blue)] bg-white p-4 shadow-sm">
+    <div className="tm-gold-card tm-blue tm-fixed rounded-3xl border-2 border-[var(--blue)] bg-white p-4 shadow-sm min-[900px]:!border min-[900px]:!border-[#F3C98B]/30 min-[900px]:!bg-[#121216]">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-bold uppercase leading-tight tracking-wide text-slate-600">{label}</p>
         <span className="text-[var(--blue-text)]"><Icon d={icon} /></span>
@@ -72,15 +84,16 @@ function Spark({ values }: { values: number[] }) {
 }
 
 function AreaChart({ labels, values }: { labels: string[]; values: number[] }) {
+  const wide = useWide();
   const max = Math.max(...values, 1);
-  const w = 300, h = 120, pad = 6;
+  const w = wide ? 520 : 300, h = wide ? 190 : 120, pad = 6;
   const x = (i: number) => pad + (i / Math.max(values.length - 1, 1)) * (w - pad * 2);
   const y = (v: number) => h - pad - (v / max) * (h - pad * 2);
   const line = values.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i)},${y(v)}`).join(' ');
   const area = `${line} L${x(values.length - 1)},${h - pad} L${x(0)},${h - pad} Z`;
   return (
     <div>
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-36 w-full text-emerald-500" role="img" aria-label="Sales over time">
+      <svg viewBox={`0 0 ${w} ${h}`} className={`${wide ? 'h-auto' : 'h-36'} w-full text-emerald-500`} role="img" aria-label="Sales over time">
         <defs>
           <linearGradient id="tm-area" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
@@ -119,6 +132,7 @@ function Gauge({ percent, label }: { percent: number; label: string }) {
 export default function DashboardPage() {
   const { user } = useAuth();
   const { t, lang } = useI18n();
+  const wide = useWide();
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>([]);
   const [earn, setEarn] = useState<SellerEarnings | null>(null);
@@ -211,7 +225,17 @@ export default function DashboardPage() {
   const empty = <p className="tm-tile grid min-h-24 place-items-center text-center text-sm text-slate-500">{t('No activity in the last 30 days.')}</p>;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
+    <main className={wide ? 'dark grid w-full grid-cols-[190px_minmax(0,1fr)] items-start gap-4 bg-[#0b0b0e] p-4 text-slate-100' : 'mx-auto w-full max-w-3xl px-4 py-6'}>
+      {wide && (
+        <nav aria-label={t('Dashboard')} className="sticky top-20 rounded-2xl border border-[#F3C98B]/25 bg-[#121216] p-2">
+          {SIDE_MENU.map((x) => (
+            <Link key={x.to} to={x.to} aria-current={x.to === '/dashboard' ? 'page' : undefined} className={`mb-1 block rounded-xl px-3 py-2 text-sm font-bold ${x.to === '/dashboard' ? 'bg-[#F3C98B] text-[#121216]' : 'text-slate-300 hover:bg-white/5'}`}>
+              {t(x.label)}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <div className="min-w-0">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
         {greet} <span className="text-[var(--blue-text)]">{first}</span>
       </h1>
@@ -221,8 +245,8 @@ export default function DashboardPage() {
       {loading && !error && <p className="mt-6 text-sm text-slate-500">{t('Loading...')}</p>}
 
       {!loading && !error && (
-        <>
-          <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="min-[900px]:grid min-[900px]:grid-cols-6 min-[900px]:gap-x-3">
+          <div className="mt-5 grid grid-cols-2 gap-3 min-[900px]:col-span-6 min-[900px]:grid-cols-4">
             <Tile label={t('Available balance')} value={formatETB(wallet?.availableETB ?? 0)} icon="M3 7h18v12H3zM3 7l2-3h14l2 3M16 13h2" />
             <Tile label={t('Income')} value={formatETB(earn?.totals.netProceedsETB ?? 0)} icon="M4 19V9M10 19V5M16 19v-7M22 19H2" spark={weekly} />
             <Tile label={t('Payout in progress')} value={formatETB(earn?.totals.pendingPayoutETB ?? 0)} icon="M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18" />
@@ -231,9 +255,9 @@ export default function DashboardPage() {
             <Tile label={t('Total listings')} value={stats.total} icon="M4 6h16M4 12h16M4 18h10" />
             <Tile label={t('You paid (confirmed)')} value={formatETB(paid?.totalETB ?? 0)} icon="M3 7h18v12H3zM3 7l2-3h14l2 3M12 11v4M10 13h4" />
           </div>
-          <Link to="/wallet" className="mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-base font-extrabold text-white dark:text-[#050505]">{t('Request a payout')}</Link>
+          <Link to="/wallet" className="min-[900px]:col-span-6 mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-[var(--blue)] bg-[var(--blue)] px-5 text-base font-extrabold text-white dark:text-[#050505]">{t('Request a payout')}</Link>
 
-          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="chart-title">
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm min-[900px]:mt-3 min-[900px]:col-span-4 min-[900px]:self-stretch min-[900px]:!border min-[900px]:!border-[#F3C98B]/30 min-[900px]:!bg-[#121216]" aria-labelledby="chart-title">
             <h2 id="chart-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Sales over time')}</h2>
             <p className="text-sm text-slate-600">{t('What you receive from sales each month. Refunds are not counted.')}</p>
             <div className="mt-4">
@@ -241,13 +265,13 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="gauge-title">
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm min-[900px]:mt-3 min-[900px]:col-span-2 min-[900px]:self-stretch min-[900px]:!border min-[900px]:!border-[#F3C98B]/30 min-[900px]:!bg-[#121216]" aria-labelledby="gauge-title">
             <h2 id="gauge-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Sold listings')}</h2>
             <p className="text-sm text-slate-600">{stats.sold} / {stats.total} {t('of your listings are sold')}</p>
             <div className="mt-4"><Gauge percent={soldPct} label={t('Sold')} /></div>
           </section>
 
-          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="recent-title">
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm min-[900px]:mt-3 min-[900px]:col-span-3 min-[900px]:self-stretch min-[900px]:!border min-[900px]:!border-[#F3C98B]/30 min-[900px]:!bg-[#121216]" aria-labelledby="recent-title">
             <h2 id="recent-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Recent sales')}</h2>
             <ul className="mt-3 space-y-2">
               {recent.length === 0 && <li className="tm-tile grid min-h-24 place-items-center text-center text-sm text-slate-500">{t('No sales yet.')}</li>}
@@ -266,7 +290,7 @@ export default function DashboardPage() {
             </ul>
           </section>
 
-          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="paid-title">
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm min-[900px]:mt-3 min-[900px]:col-span-3 min-[900px]:self-stretch min-[900px]:!border min-[900px]:!border-[#F3C98B]/30 min-[900px]:!bg-[#121216]" aria-labelledby="paid-title">
             <h2 id="paid-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Your purchases')}</h2>
             <p className="text-sm text-slate-600">{t('Money you paid, confirmed by the administrator.')}</p>
             <ul className="mt-3 space-y-2">
@@ -286,7 +310,7 @@ export default function DashboardPage() {
             </ul>
           </section>
 
-          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="wd-title">
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm min-[900px]:mt-3 min-[900px]:col-span-3 min-[900px]:self-stretch min-[900px]:!border min-[900px]:!border-[#F3C98B]/30 min-[900px]:!bg-[#121216]" aria-labelledby="wd-title">
             <h2 id="wd-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Withdrawal analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Your payout requests over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
@@ -299,7 +323,7 @@ export default function DashboardPage() {
             <Link to="/wallet" className="mt-4 inline-block text-sm font-bold text-[var(--blue-text)] hover:underline">{t('Request a payout')} →</Link>
           </section>
 
-          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm" aria-labelledby="es-title">
+          <section className="mt-6 rounded-3xl border-2 border-[var(--blue)] bg-white p-5 shadow-sm min-[900px]:mt-3 min-[900px]:col-span-3 min-[900px]:self-stretch min-[900px]:!border min-[900px]:!border-[#F3C98B]/30 min-[900px]:!bg-[#121216]" aria-labelledby="es-title">
             <h2 id="es-title" className="text-base font-extrabold uppercase tracking-wide text-[var(--blue-text)]">{t('Earning analytics')}</h2>
             <p className="text-sm text-slate-600">{t('Sales released to you, or still held in escrow, over the last 30 days')}</p>
             <div className="mt-4 space-y-3">
@@ -310,8 +334,9 @@ export default function DashboardPage() {
               {!stats.es.any && empty}
             </div>
           </section>
-        </>
+        </div>
       )}
+      </div>
     </main>
   );
 }
