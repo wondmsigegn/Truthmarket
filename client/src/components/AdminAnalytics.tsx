@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { formatCompact, formatETB } from '../lib/format';
 
-/* tm-admin-pro: one tabbed trend chart, four headline tiles, two progress rings and three share bars. */
+/* tm-admin-pro: one tabbed trend chart, four headline tiles, two conversion meters and one tabbed donut. */
 
 interface Month { month: string; newUsers: number; listingsCreated: number; accountsSold: number; salesETB: number; profitETB: number; refundedETB: number; visitors: number; returningVisitors?: number }
 interface Part { key: string; count: number }
@@ -219,48 +219,57 @@ function TrendChart({ months, series, money, title }: { months: Month[]; series:
   );
 }
 
-function Ring({ value, total, label, color }: { value: number; total: number; label: string; color: string }) {
+function Meter({ value, total, label, color }: { value: number; total: number; label: string; color: string }) {
   const pc = total > 0 ? Math.round((value / total) * 100) : 0;
-  const r = 34, c = 2 * Math.PI * r;
   return (
-    <div className="flex flex-col items-center text-center">
-      <svg viewBox="0 0 88 88" className="h-16 w-16" role="img" aria-label={`${label} ${pc}%`}>
-        <circle cx="44" cy="44" r={r} fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="9" />
-        {pc > 0 && <circle cx="44" cy="44" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(c * pc) / 100} ${c}`} transform="rotate(-90 44 44)" />}
-        <text x="44" y="49" textAnchor="middle" fontSize="17" fontWeight="800" fill="currentColor">{pc}%</text>
-      </svg>
-      <p className="mt-1 text-sm font-extrabold">{label}</p>
-      <p className="text-xs text-slate-500 tabular-nums">{value} / {total}</p>
+    <div>
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-xs font-semibold text-slate-400">{label}</p>
+        <p className="text-xs tabular-nums text-slate-400">{value} / {total} <span className="ml-1 text-sm font-extrabold text-slate-100">{pc}%</span></p>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${label} ${pc}%`}>
+        <span className="block h-full rounded-full" style={{ width: `${pc}%`, background: color }} />
+      </div>
     </div>
   );
 }
 
-function Shares({ title, parts, label, colorFor }: { title: string; parts: Part[]; label: (k: string) => string; colorFor: (k: string) => string }) {
+function Donut({ parts, label, colorFor }: { parts: Part[]; label: (k: string) => string; colorFor: (k: string) => string }) {
   const total = parts.reduce((s, p) => s + p.count, 0);
   const rows = [...parts].filter((p) => p.count > 0).sort((a, b) => b.count - a.count);
+  if (total === 0) return <p className="py-6 text-center text-sm text-slate-400">-</p>;
+  const r = 40, c = 2 * Math.PI * r, gap = rows.length > 1 ? 3 : 0;
+  let start = 0;
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="text-sm font-extrabold">{title}</h3>
-      {total === 0 ? <p className="mt-3 text-sm text-slate-500">-</p> : (
-        <>
-          <div className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={rows.map((p) => `${label(p.key)} ${Math.round((p.count / total) * 100)}%`).join(', ')}>
-            {rows.map((p) => <span key={p.key} title={`${label(p.key)}: ${p.count}`} style={{ flexGrow: p.count, background: colorFor(p.key), minWidth: 4 }} />)}
-          </div>
-          <ul className="mt-3 space-y-1.5">
-            {rows.map((p) => (
-              <li key={p.key} className="flex items-center gap-2 text-sm">
-                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: colorFor(p.key) }} />
-                <span className="min-w-0 flex-1 truncate font-semibold">{label(p.key)}</span>
-                <span className="tabular-nums text-slate-500">{p.count}</span>
-                <span className="w-10 text-right font-extrabold tabular-nums">{Math.round((p.count / total) * 100)}%</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </section>
+    <div className="flex items-center gap-4">
+      <svg viewBox="0 0 100 100" className="h-28 w-28 shrink-0" role="img" aria-label={rows.map((p) => `${label(p.key)} ${Math.round((p.count / total) * 100)}%`).join(', ')}>
+        {rows.map((p) => {
+          const len = (c * p.count) / total;
+          const arc = <circle key={p.key} cx="50" cy="50" r={r} fill="none" stroke={colorFor(p.key)} strokeWidth="11" strokeDasharray={`${Math.max(1, len - gap)} ${c}`} strokeDashoffset={-start} transform="rotate(-90 50 50)" />;
+          start += len;
+          return arc;
+        })}
+        <text x="50" y="57" textAnchor="middle" fontSize="20" fontWeight="800" fill="currentColor">{total}</text>
+      </svg>
+      <ul className="min-w-0 flex-1 divide-y divide-white/10">
+        {rows.map((p) => (
+          <li key={p.key} className="flex items-center gap-2 py-1.5 text-sm">
+            <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: colorFor(p.key) }} />
+            <span className="min-w-0 flex-1 truncate font-semibold">{label(p.key)}</span>
+            <span className="tabular-nums text-slate-400">{p.count}</span>
+            <span className="w-10 text-right font-extrabold tabular-nums">{Math.round((p.count / total) * 100)}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
+
+const BREAKDOWNS = [
+  { id: 'status', label: 'Status' },
+  { id: 'platform', label: 'Platform' },
+  { id: 'orders', label: 'Orders' },
+] as const;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase().replace(/_/g, ' ');
 
@@ -268,6 +277,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase().
 export default function AdminAnalytics() {
   const { t } = useI18n();
   const [data, setData] = useState<Analytics | null>(null);
+  const [breakdown, setBreakdown] = useState<(typeof BREAKDOWNS)[number]['id']>('status');
   const [error, setError] = useState('');
   const [metricId, setMetricId] = useState('money');
   const [range, setRange] = useState<RangeId>(loadRange);
@@ -404,8 +414,6 @@ export default function AdminAnalytics() {
         <p className="mt-2 text-xs text-slate-500">{t(daily ? 'Visitors (unique per day).' : 'Visitors per month (unique per day).')}{data.trackingSince ? ` ${t('Counting started on')} ${data.trackingSince}.` : ''}</p>
       </section>
 
-      <details className="mt-3">
-        <summary className="cursor-pointer text-sm font-extrabold text-[var(--blue-text)]">{t('More statistics')}</summary>
       <div className={`mt-3 grid grid-cols-2 gap-3 transition-opacity lg:grid-cols-4 ${busy ? 'opacity-60' : ''}`}>
         <Tile halves={daily} partial={partial} label={nm('Sales volume per month', 'Sales volume')} value={formatETB(sum(sales))} vals={m.map(sales.pick)} color={BLUE} active={metricId === 'money'} onClick={() => setMetricId('money')} />
         <Tile halves={daily} partial={partial} label={nm('Profit per month', 'Profit')} value={formatETB(sum(profit))} vals={m.map(profit.pick)} color={GREEN} active={false} onClick={() => setMetricId('money')} />
@@ -413,19 +421,23 @@ export default function AdminAnalytics() {
         <Tile halves={daily} partial={partial} label={nm('New users per month', 'New users')} value={String(m.reduce((a, x) => a + x.newUsers, 0))} vals={m.map((x) => x.newUsers)} color={BLUE} active={metricId === 'users'} onClick={() => setMetricId('users')} />
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 className="text-sm font-extrabold">{t('Conversion')}</h3>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <Ring value={count(data.listingStatus, 'sold')} total={listingsTotal} label={t('Listings sold')} color={VIOLET} />
-            <Ring value={count(data.orderStatus, 'completed')} total={ordersTotal} label={t('Orders completed')} color={GREEN} />
-          </div>
-        </section>
-        <Shares title={t('Listings by status')} parts={data.listingStatus} label={(k) => t(cap(k))} colorFor={(k) => STATUS_COLOR[k] ?? GRAY} />
-        <Shares title={t('Listings by platform')} parts={data.listingPlatform} label={(k) => t(cap(k))} colorFor={(k) => PLATFORM_COLOR[k] ?? GRAY} />
-        <Shares title={t('Order results')} parts={data.orderStatus} label={(k) => t(cap(k))} colorFor={(k) => ORDER_COLOR[k.toLowerCase()] ?? GRAY} />
-      </div>
-      </details>
+      <section className="dark mt-3 rounded-2xl border border-[#F3C98B]/30 bg-[#121216] p-4 text-slate-100 shadow-sm">
+        <h3 className="text-sm font-extrabold text-[#F3C98B]">{t('Conversion')}</h3>
+        <div className="mt-3 space-y-3">
+          <Meter value={count(data.listingStatus, 'sold')} total={listingsTotal} label={t('Listings sold')} color={AMBER} />
+          <Meter value={count(data.orderStatus, 'completed')} total={ordersTotal} label={t('Orders completed')} color={ICE} />
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-1 rounded-full bg-white/5 p-1">
+          {BREAKDOWNS.map((b) => (
+            <button key={b.id} type="button" aria-pressed={breakdown === b.id} onClick={() => setBreakdown(b.id)} className={`rounded-full px-2 py-1.5 text-xs font-extrabold ${breakdown === b.id ? 'bg-[#F3C98B] text-[#121216]' : 'text-slate-400'}`}>{t(b.label)}</button>
+          ))}
+        </div>
+        <div className="mt-4">
+          {breakdown === 'status' && <Donut parts={data.listingStatus} label={(k) => t(cap(k))} colorFor={(k) => STATUS_COLOR[k] ?? GRAY} />}
+          {breakdown === 'platform' && <Donut parts={data.listingPlatform} label={(k) => t(cap(k))} colorFor={(k) => PLATFORM_COLOR[k] ?? GRAY} />}
+          {breakdown === 'orders' && <Donut parts={data.orderStatus} label={(k) => t(cap(k))} colorFor={(k) => ORDER_COLOR[k.toLowerCase()] ?? GRAY} />}
+        </div>
+      </section>
     </section>
   );
 }
