@@ -7,6 +7,7 @@ import { orderTotal } from '../lib/money';
 import { ORDER_STATUS_META } from '../lib/orderStatus';
 import { pct } from '../lib/config';
 import { useWide } from '../lib/useWide';
+import { ADMIN_PAGES } from './AdminNav';
 import KycReviewPanel from './KycReviewPanel';
 import AdminCommandCenter from './AdminCommandCenter';
 import AdminAnalytics, { AdminGreeting } from './AdminAnalytics';
@@ -187,14 +188,11 @@ export default function AdminDashboard() {
   return (
     <main className={wide ? 'dark grid w-full grid-cols-[190px_minmax(0,1fr)] items-start gap-4 bg-[#0b0b0e] p-4 text-slate-100' : 'mx-auto w-full max-w-6xl px-4 py-8'}>
       {wide && (
-        <nav aria-label={t('Admin dashboard')} className="sticky top-20 rounded-2xl border border-[#F3C98B]/25 bg-[#121216] p-2">
+        <nav aria-label={t('Admin dashboard')} className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl border border-[#F3C98B]/25 bg-[#121216] p-2">
           {[
             { to: '/admin', label: 'Overview', on: !urlTab, n: undefined as number | undefined },
             ...TABS.map((tb) => ({ to: `/admin?tab=${tb.id}`, label: tb.label, on: urlTab === tb.id, n: stats[tb.id] as number | undefined })),
-            { to: '/admin/receipts', label: 'Payment receipts to check', on: false, n: undefined },
-            { to: '/admin/disputes', label: 'Open disputes', on: false, n: undefined },
-            { to: '/admin/refunds', label: 'Refunds to send', on: false, n: undefined },
-            { to: '/admin/audit', label: 'Audit log', on: false, n: undefined },
+            ...ADMIN_PAGES.map((x) => ({ ...x, on: false, n: undefined })),
           ].map((x) => (
             <Link key={x.to} to={x.to} aria-current={x.on ? 'page' : undefined} className={`mb-1 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-bold ${x.on ? 'bg-[#F3C98B] text-[#121216]' : 'text-slate-300 hover:bg-white/5'}`}>
               <span className="min-w-0 leading-tight">{t(x.label)}</span>

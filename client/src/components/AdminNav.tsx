@@ -2,17 +2,33 @@ import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
+import { useWide } from '../lib/useWide';
 
 interface Item { to: string; label: string; on: (path: string, tab: string) => boolean }
 
 const LISTING_TABS = ['pending', 'active', 'escrow', 'sold', 'rejected'];
 const page = (path: string, label: string): Item => ({ to: path, label, on: (p) => p === path });
 
+/** The admin pages, shared by this row and the desktop side menu of the dashboard. */
+export const ADMIN_PAGES = [
+  { to: '/admin/users', label: 'Users' },
+  { to: '/admin/revenue', label: 'Commission & Revenue' },
+  { to: '/admin/disputes', label: 'Disputes' },
+  { to: '/admin/refunds', label: 'Refunds' },
+  { to: '/admin/receipts', label: 'Payment receipts' },
+  { to: '/admin/payouts', label: 'Seller payouts' },
+  { to: '/admin/reports', label: 'Reports' },
+  { to: '/admin/support', label: 'Support inbox' },
+  { to: '/admin/audit', label: 'Audit log' },
+  { to: '/admin/settings', label: 'Settings' },
+];
+
 /** Menu shown on every admin page: the dashboard sections and the admin pages in one scrollable row (tm-admin-nav). */
 export default function AdminNav() {
   const { user } = useAuth();
   const { t } = useI18n();
   const { pathname, search } = useLocation();
+  const wide = useWide();
   const row = useRef<HTMLDivElement>(null);
   const tab = new URLSearchParams(search).get('tab') ?? '';
 
@@ -22,22 +38,14 @@ export default function AdminNav() {
   }, [pathname, tab]);
 
   if (!user || user.role !== 'admin') return null;
+  if (wide && pathname === '/admin') return null; // the dashboard has its own side menu on desktop
 
   const items: Item[] = [
     { to: '/admin', label: 'Dashboard', on: (p, tb) => p === '/admin' && tb === '' },
     { to: '/admin?tab=pending', label: 'Listings', on: (p, tb) => p === '/admin' && LISTING_TABS.includes(tb) },
     { to: '/admin?tab=orders', label: 'Escrow orders', on: (p, tb) => p === '/admin' && tb === 'orders' },
     { to: '/admin?tab=identity', label: 'Identity checks', on: (p, tb) => p === '/admin' && tb === 'identity' },
-    page('/admin/users', 'Users'),
-    page('/admin/revenue', 'Commission & Revenue'),
-    page('/admin/disputes', 'Disputes'),
-    page('/admin/refunds', 'Refunds'),
-    page('/admin/receipts', 'Payment receipts'),
-    page('/admin/payouts', 'Seller payouts'),
-    page('/admin/reports', 'Reports'),
-    page('/admin/support', 'Support inbox'),
-    page('/admin/audit', 'Audit log'),
-    page('/admin/settings', 'Settings'),
+    ...ADMIN_PAGES.map((x) => page(x.to, x.label)),
   ];
   const initials = user.name.trim().split(/\s+/).map((w) => w[0] ?? '').slice(0, 2).join('').toUpperCase() || 'A';
 
