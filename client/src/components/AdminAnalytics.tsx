@@ -144,7 +144,7 @@ function TrendChart({ months, series, money, title }: { months: Month[]; series:
   const fmt = (v: number) => (money ? formatCompact(v) : String(v));
   const full = (v: number) => (money ? formatETB(v) : String(v));
   const empty = series.every((s) => months.every((m) => s.pick(m) === 0));
-  const ticks = [0, 0.5, 1];
+  const ticks = max < 2 ? [0, 1] : [0, 0.5, 1]; // no repeated labels on tiny scales
   const point = (clientX: number, rect: DOMRect) => {
     const px = ((clientX - rect.left) / rect.width) * W;
     let best = 0;
@@ -385,13 +385,13 @@ export default function AdminAnalytics() {
         <div className="mt-3">
           <TrendChart months={m} series={metric.series} money={metric.money} title={metric.label} />
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-3 gap-2 min-[900px]:grid-cols-2">
           {[
             { label: t('Orders completed'), key: 'completed' },
             { label: t('Disputed now'), key: 'disputed' },
             { label: t('Refunded'), key: 'refunded' },
           ].map((x) => (
-            <div key={x.key} className="rounded-xl border border-white/10 bg-[#16161b] p-2.5">
+            <div key={x.key} className={`rounded-xl border border-white/10 bg-[#16161b] p-2.5 ${x.key === 'completed' ? 'min-[900px]:hidden' : ''}`}>
               <p className="text-[10px] font-semibold leading-tight text-slate-400">{x.label}</p>
               <p className="mt-1 text-base font-extrabold tabular-nums">{ordersTotal > 0 ? `${Math.round((count(data.orderStatus, x.key) / ordersTotal) * 100)}%` : '-'}</p>
             </div>
@@ -447,7 +447,10 @@ export default function AdminAnalytics() {
         </div>
         <div className="mt-3 space-y-3">
           <Meter value={count(data.listingStatus, 'sold')} total={listingsTotal} label={t('Listings sold')} color={AMBER} />
-          <Meter value={count(data.orderStatus, 'completed')} total={ordersTotal} label={t('Orders completed')} color={ICE} />
+          {/* on desktop the gauge above already shows this */}
+          <div className="min-[900px]:hidden">
+            <Meter value={count(data.orderStatus, 'completed')} total={ordersTotal} label={t('Orders completed')} color={ICE} />
+          </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-1 rounded-full bg-white/5 p-1">
           {BREAKDOWNS.map((b) => (
