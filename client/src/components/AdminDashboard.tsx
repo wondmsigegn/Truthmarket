@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { api, errorMessage, qs } from '../api';
 import { formatCompact, formatDate, formatETB } from '../lib/format';
 import { orderTotal } from '../lib/money';
 import { ORDER_STATUS_META } from '../lib/orderStatus';
 import { pct } from '../lib/config';
+import { useWide } from '../lib/useWide';
 import KycReviewPanel from './KycReviewPanel';
 import AdminCommandCenter from './AdminCommandCenter';
 import AdminAnalytics, { AdminGreeting } from './AdminAnalytics';
@@ -63,6 +64,8 @@ export default function AdminDashboard() {
   const [params, setParams] = useSearchParams();
   const urlTab = params.get('tab');
   const tab: Tab = isTab(urlTab) ? urlTab : 'pending';
+  const wide = useWide();
+  const overview = wide && !urlTab; // desktop home: statistics only, lists open from the side menu
   const setTab = (id: Tab) => setParams({ tab: id }, { replace: true });
   const [stats, setStats] = useState<Record<string, number>>({});
   const [listings, setListings] = useState<Listing[]>([]);
@@ -182,14 +185,32 @@ export default function AdminDashboard() {
   const sellerName = (l: Listing) => (typeof l.seller === 'string' ? l.seller : l.seller.name);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8">
+    <main className={wide ? 'dark grid w-full grid-cols-[190px_minmax(0,1fr)] items-start gap-4 bg-[#0b0b0e] p-4 text-slate-100' : 'mx-auto w-full max-w-6xl px-4 py-8'}>
+      {wide && (
+        <nav aria-label={t('Admin dashboard')} className="sticky top-20 rounded-2xl border border-[#F3C98B]/25 bg-[#121216] p-2">
+          {[
+            { to: '/admin', label: 'Overview', on: !urlTab, n: undefined as number | undefined },
+            ...TABS.map((tb) => ({ to: `/admin?tab=${tb.id}`, label: tb.label, on: urlTab === tb.id, n: stats[tb.id] as number | undefined })),
+            { to: '/admin/receipts', label: 'Payment receipts to check', on: false, n: undefined },
+            { to: '/admin/disputes', label: 'Open disputes', on: false, n: undefined },
+            { to: '/admin/refunds', label: 'Refunds to send', on: false, n: undefined },
+            { to: '/admin/audit', label: 'Audit log', on: false, n: undefined },
+          ].map((x) => (
+            <Link key={x.to} to={x.to} aria-current={x.on ? 'page' : undefined} className={`mb-1 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-bold ${x.on ? 'bg-[#F3C98B] text-[#121216]' : 'text-slate-300 hover:bg-white/5'}`}>
+              <span className="min-w-0 leading-tight">{t(x.label)}</span>
+              {x.n !== undefined && <span className="text-xs tabular-nums opacity-70">{x.n}</span>}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <div className="min-w-0">
       <AdminGreeting />
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('Admin dashboard')}</h1>
       <p className="text-sm text-slate-600">{t('Review new listings, manage inventory and move escrow orders forward.')}</p>
 
-      {!urlTab && <AdminCommandCenter />}
+      {!wide && !urlTab && <AdminCommandCenter />}
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      {!wide && <div className="mt-4 flex flex-wrap gap-2">
         {TABS.filter((tb) => tb.id !== 'orders' && tb.id !== 'identity').map((tb) => {
           const on = tab === tb.id;
           const dot = ({ pending: '#C28A12', active: '#10B981', escrow: '#4F8DFF', sold: '#8B5CF6', rejected: '#EF4444' } as Record<string, string>)[tb.id] ?? '#4F8DFF';
@@ -207,11 +228,14 @@ export default function AdminDashboard() {
             </button>
           );
         })}
-      </div>
+      </div>}
 
-      <AdminAnalytics />
+      {(!wide || overview) && <AdminAnalytics />}
+      {overview && <AdminCommandCenter />}
 
-      <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3" role="tablist">
+      {!overview && <>
+
+      {!wide && <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3" role="tablist">
         {TABS.map((tb) => (
           <button
             key={tb.id}
@@ -223,7 +247,7 @@ export default function AdminDashboard() {
             {t(tb.label)}
           </button>
         ))}
-      </div>
+      </div>}
 
       {tab !== 'orders' && tab !== 'identity' && (
         <div className="mt-4">
@@ -539,6 +563,8 @@ export default function AdminDashboard() {
           <button type="button" disabled={page >= pages || loading} onClick={() => setPage(page + 1)} className={`${btn} border border-slate-300 py-2 hover:bg-slate-100`}>{t('Next')}{' →'}</button>
         </nav>
       )}
+      </>}
+      </div>
     </main>
   );
 }

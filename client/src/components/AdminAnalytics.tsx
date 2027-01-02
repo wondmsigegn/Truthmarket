@@ -3,6 +3,7 @@ import { api, errorMessage } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { formatCompact, formatETB } from '../lib/format';
+import { useWide } from '../lib/useWide';
 
 /* tm-admin-pro: one tabbed trend chart, four headline tiles, two conversion meters and one tabbed donut. */
 
@@ -134,7 +135,8 @@ function Tile({ label, value, vals, color, active, onClick, badIsUp, halves, par
 function TrendChart({ months, series, money, title }: { months: Month[]; series: Series[]; money: boolean; title: string }) {
   const { t } = useI18n();
   const [hover, setHover] = useState<number | null>(null);
-  const W = 320, H = 180, L = 40, R = 22, T = 14, B = 26;
+  const wide = useWide();
+  const W = wide ? 520 : 320, H = wide ? 230 : 180, L = 40, R = 22, T = 14, B = 26;
   const n = months.length;
   const max = niceMax(Math.max(0, ...series.flatMap((s) => months.map(s.pick))));
   const x = (i: number) => (n <= 1 ? L : L + (i * (W - L - R)) / (n - 1));
@@ -234,6 +236,21 @@ function Meter({ value, total, label, color }: { value: number; total: number; l
   );
 }
 
+/** Segmented half-circle gauge for one percentage. */
+function Gauge({ value, total, label }: { value: number; total: number; label: string }) {
+  const pc = total > 0 ? Math.round((value / total) * 100) : 0;
+  const N = 21;
+  return (
+    <svg viewBox="0 0 200 112" className="mx-auto w-full max-w-[220px]" role="img" aria-label={`${label} ${pc}%`}>
+      {Array.from({ length: N }, (_, i) => (
+        <rect key={i} x="12" y="96" width="24" height="7" rx="3.5" fill={(i + 0.5) / N <= pc / 100 ? AMBER : '#2a2a31'} transform={`rotate(${(i * 180) / (N - 1)} 100 99.5)`} />
+      ))}
+      <text x="100" y="88" textAnchor="middle" fontSize="28" fontWeight="800" fill="currentColor">{pc}%</text>
+      <text x="100" y="106" textAnchor="middle" fontSize="10" fill="#94a3b8">{label}</text>
+    </svg>
+  );
+}
+
 function Donut({ parts, label, colorFor }: { parts: Part[]; label: (k: string) => string; colorFor: (k: string) => string }) {
   const total = parts.reduce((s, p) => s + p.count, 0);
   const rows = [...parts].filter((p) => p.count > 0).sort((a, b) => b.count - a.count);
@@ -241,8 +258,8 @@ function Donut({ parts, label, colorFor }: { parts: Part[]; label: (k: string) =
   const r = 40, c = 2 * Math.PI * r, gap = rows.length > 1 ? 3 : 0;
   let start = 0;
   return (
-    <div className="flex items-center gap-4">
-      <svg viewBox="0 0 100 100" className="h-28 w-28 shrink-0" role="img" aria-label={rows.map((p) => `${label(p.key)} ${Math.round((p.count / total) * 100)}%`).join(', ')}>
+    <div className="flex items-center gap-4 min-[900px]:flex-col min-[900px]:items-stretch">
+      <svg viewBox="0 0 100 100" className="h-28 w-28 shrink-0 min-[900px]:self-center" role="img" aria-label={rows.map((p) => `${label(p.key)} ${Math.round((p.count / total) * 100)}%`).join(', ')}>
         {rows.map((p) => {
           const len = (c * p.count) / total;
           const arc = <circle key={p.key} cx="50" cy="50" r={r} fill="none" stroke={colorFor(p.key)} strokeWidth="11" strokeDasharray={`${Math.max(1, len - gap)} ${c}`} strokeDashoffset={-start} transform="rotate(-90 50 50)" />;
@@ -320,11 +337,13 @@ export default function AdminAnalytics() {
   const ordersTotal = data.orderStatus.reduce((a, p) => a + p.count, 0);
 
   return (
-    <section className="mt-7" aria-labelledby="an-title">
-      <h2 id="an-title" className="text-lg font-extrabold">{title}</h2>
-      <p className="text-sm text-slate-600">{t('All numbers are counted from real records.')}</p>
+    <section className="mt-7 min-[900px]:mt-4 min-[900px]:grid min-[900px]:grid-cols-3 min-[900px]:items-start min-[900px]:gap-x-3" aria-labelledby="an-title">
+      <div className="min-[900px]:order-1 min-[900px]:col-span-3">
+        <h2 id="an-title" className="text-lg font-extrabold">{title}</h2>
+        <p className="text-sm text-slate-600">{t('All numbers are counted from real records.')}</p>
+      </div>
 
-      <section className="dark mt-3 rounded-2xl border border-[#f3c98b]/30 bg-[#121216] p-3 text-[#f5f5f7] shadow-[0_0_32px_-10px_rgb(243_201_139/0.35)] sm:p-4">
+      <section className="dark mt-3 min-w-0 rounded-2xl min-[900px]:order-3 min-[900px]:col-span-2 border border-[#f3c98b]/30 bg-[#121216] p-3 text-[#f5f5f7] shadow-[0_0_32px_-10px_rgb(243_201_139/0.35)] sm:p-4">
       <div className="mb-3 flex gap-1 rounded-full border border-slate-200 bg-white p-1" role="group" aria-label={t('Time range')} aria-busy={busy}>
         {RANGE_LIST.map((r) => (
           <button
@@ -414,15 +433,18 @@ export default function AdminAnalytics() {
         <p className="mt-2 text-xs text-slate-500">{t(daily ? 'Visitors (unique per day).' : 'Visitors per month (unique per day).')}{data.trackingSince ? ` ${t('Counting started on')} ${data.trackingSince}.` : ''}</p>
       </section>
 
-      <div className={`mt-3 grid grid-cols-2 gap-3 transition-opacity lg:grid-cols-4 ${busy ? 'opacity-60' : ''}`}>
+      <div className={`mt-3 grid grid-cols-2 gap-3 transition-opacity lg:grid-cols-4 min-[900px]:order-2 min-[900px]:col-span-3 min-[900px]:grid-cols-4 ${busy ? 'opacity-60' : ''}`}>
         <Tile halves={daily} partial={partial} label={nm('Sales volume per month', 'Sales volume')} value={formatETB(sum(sales))} vals={m.map(sales.pick)} color={BLUE} active={metricId === 'money'} onClick={() => setMetricId('money')} />
         <Tile halves={daily} partial={partial} label={nm('Profit per month', 'Profit')} value={formatETB(sum(profit))} vals={m.map(profit.pick)} color={GREEN} active={false} onClick={() => setMetricId('money')} />
         <Tile halves={daily} partial={partial} label={nm('Accounts sold per month', 'Accounts sold')} value={String(m.reduce((a, x) => a + x.accountsSold, 0))} vals={m.map((x) => x.accountsSold)} color={VIOLET} active={metricId === 'sold'} onClick={() => setMetricId('sold')} />
         <Tile halves={daily} partial={partial} label={nm('New users per month', 'New users')} value={String(m.reduce((a, x) => a + x.newUsers, 0))} vals={m.map((x) => x.newUsers)} color={BLUE} active={metricId === 'users'} onClick={() => setMetricId('users')} />
       </div>
 
-      <section className="dark mt-3 rounded-2xl border border-[#F3C98B]/30 bg-[#121216] p-4 text-slate-100 shadow-sm">
+      <section className="dark mt-3 min-w-0 min-[900px]:order-4 rounded-2xl border border-[#F3C98B]/30 bg-[#121216] p-4 text-slate-100 shadow-sm">
         <h3 className="text-sm font-extrabold text-[#F3C98B]">{t('Conversion')}</h3>
+        <div className="mt-3 hidden min-[900px]:block">
+          <Gauge value={count(data.orderStatus, 'completed')} total={ordersTotal} label={t('Orders completed')} />
+        </div>
         <div className="mt-3 space-y-3">
           <Meter value={count(data.listingStatus, 'sold')} total={listingsTotal} label={t('Listings sold')} color={AMBER} />
           <Meter value={count(data.orderStatus, 'completed')} total={ordersTotal} label={t('Orders completed')} color={ICE} />
